@@ -2435,7 +2435,7 @@ if(EMBED){document.documentElement.classList.add('embed');
  const toTab=tb=>{if(!tb)return;if(tb==='settings'||tb==='me'||tb==='today'||tb==='matches'||tb==='conn'){if(S.me&&S.me.complete&&(S.screen==='done'||S.screen==='home')){S.tab=tb==='settings'?'settings':tb;S.screen='done';render()}}};
  window.addEventListener('message',ev=>{const m=ev.data;if(!m||m.om!==true)return;
   if(m.type==='tab'){S.wantTab=m.tab;toTab(m.tab)}
-  if(m.type==='session'&&m.access_token){SES=m;db.auth={a:m.access_token,r:m.refresh_token,exp:m.expires_at};if(m.lang&&!S.me)S.lang=m.lang;save();
+  if(m.type==='session'&&m.access_token){SES=m;db.auth={a:m.access_token,r:m.refresh_token,exp:m.expires_at};if(m.lang&&!S.me&&!HOSTLANG)S.lang=(m.lang==='en'?'en':'es');save();
    fetch(ONEID+'/rest/v1/rpc/match_state_get',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+m.access_token},body:'{}'}).then(r=>r.ok?r.json():null).then(bl=>{
     if(bl&&bl.me&&(!S.me||S.me.id!==bl.me.id)){db.profiles=Object.assign({},db.profiles,bl.profiles||{});db.profiles[bl.me.id]=bl.me;db.invites=Object.assign({},bl.invites||{},db.invites);db.wallet=Object.assign({promo:{},unlocked:{}},bl.wallet||{});ls.set('om_me',bl.me.id);S.me=bl.me;S.lang=S.me.lang||S.lang}
     if(S.me){embAcct();persist();if(S.me.complete){S.tab=S.wantTab&&['settings','me','today','matches','conn'].includes(S.wantTab)?S.wantTab:(S.tab==='me'?'today':S.tab);S.screen=needTrial(S.me)?'trial':'done'}}
