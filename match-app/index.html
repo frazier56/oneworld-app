@@ -658,6 +658,17 @@ html.embed .setuph{display:none}
 .bar .btn{min-width:0;padding-left:10px;padding-right:10px;line-height:1.2;overflow-wrap:anywhere}
 @media(max-width:340px){.bar .btn{font-size:15px}.card{padding-left:14px;padding-right:14px}}
 @media(max-width:360px){.board .zone .zh{font-size:11.5px;padding:6px 5px;gap:4px}.board .zone .zh em{font-size:11.5px}}
+@media(max-width:300px){.board .zone .zh{font-size:10.5px;padding:6px 4px;gap:2px}.board .zone .zh em{font-size:10.5px}}
+/* sorter polish 29 Nov late: neutral list never splits words, bullets align to first line, headers stand out */
+.board .zone.zn .zcols{grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:0 12px}
+.zcols .chip.bl{align-self:start;overflow-wrap:normal;word-break:normal;hyphens:none;min-width:0}
+.zcols .chip.bl::before{top:.62em}
+.board .zone .zh{padding:6px 14px 6px 14px;font-size:13.5px;font-weight:900;letter-spacing:.05em;background:rgba(124,58,237,.15);box-shadow:0 3px 8px rgba(76,29,149,.24),0 1px 0 rgba(255,255,255,.7) inset,0 -1px 0 rgba(76,29,149,.12) inset}
+:root[data-theme=dark] .board .zone .zh{background:rgba(167,139,250,.2);box-shadow:0 3px 10px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.14) inset}
+.board .zone .zh em{margin-left:6px}
+@media(max-width:360px){.board .zone .zh{font-size:11.5px;padding:6px 10px;gap:4px}.board .zone .zh em{font-size:11.5px;margin-left:2px}}
+@media(max-width:300px){.board .zone .zh{font-size:10.5px;padding:6px 8px;gap:2px;letter-spacing:.02em}.board .zone .zh em{font-size:10.5px}}
+.bn{width:100%}
 </style></head><body><div id="app"></div><script>// ===== DATA: traits, negatives, dilemmas, market, i18n =====
 const TRAITS=[
 ['safety','Emotional safety','Feeling free to be myself, laugh, and be vulnerable without judgment.','Seguridad emocional','Poder ser auténtico, reír y mostrarse vulnerable sin ser juzgado.'],
