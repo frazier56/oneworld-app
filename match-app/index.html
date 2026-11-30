@@ -2274,7 +2274,7 @@ function nextStep(){const P=S.me;P.tips=P.tips||{};const cs=STEPS[P.step];P.iqBa
   if(!tip){advance();return}
   S.grade={tip};S.tip=tip;render()}
 function advance(){const P=S.me;let i=P.step+1;if(STEPS[i]&&STEPS[i].k==='points'&&!P.must.length)i++;S.coach=null;
-  if(i>=STEPS.length){P.complete=true;snapshot(P);if(S.invite)attach(S.invite,P);S.tab='me';S.dfin=0;S.screen='think';persist();render();setTimeout(()=>{if(S.screen==='think'){if(!P.acct){S.screen='teaser';render();return}S.screen='reveal';render();runReveal()}},2900);return}
+  if(i>=STEPS.length){P.complete=true;snapshot(P);if(S.invite)attach(S.invite,P);S.tab='me';S.dfin=0;S.screen='think';persist();render();setTimeout(()=>{if(S.screen==='think'){if(!P.acct){S.screen='teaser';render();return}if(needTrial(P)){S.screen='trial';render();window.scrollTo(0,0);return}S.screen='reveal';render();runReveal()}},2900);return}
   P.step=i;S.dfin=0;S.dq=0;S.mq=0;S.sq=0;S.rq=0;S.mqd=undefined;S.sqd=undefined;S.tph='pick';persist();render()}
 function prevStep(){const P=S.me;let i=P.step-1;if(STEPS[i]&&STEPS[i].k==='points'&&!P.must.length)i--;S.coach=null;if(i<0){S.setup=P;S.screen='setup'}else{P.step=i;S.mq=0;S.sq=0;S.rq=0;S.mqd=undefined;S.sqd=undefined;S.tph='pick'}persist();render()}
 function demoPartner(code){const inv=db.invites[code];const o=db.profiles[inv.owner];const rr=a=>a[Math.floor(Math.random()*a.length)];
