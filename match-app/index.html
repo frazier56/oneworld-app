@@ -451,7 +451,7 @@ a{color:var(--hue);text-decoration:underline;text-underline-offset:2px}
 .board .zone{position:relative;margin:0;min-height:168px;padding:46px 10px 12px;border-width:2px;border-radius:20px;transition:background .15s,transform .15s}
 .board:not(.fin) .zone.zl,.board:not(.fin) .zone.zr{padding-bottom:84px}
 .board .zone.zl{border-color:var(--ok)}.board .zone.zl.red{border-color:var(--bad)}.board .zone.zr{border-color:var(--state)}
-.board .zone .zh{position:absolute;left:10px;right:10px;top:10px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 13.5px Inter,sans-serif;color:var(--tx);background:none;border:0;padding:6px 8px;border-radius:10px;text-align:left;min-height:32px}
+.board .zone .zh{position:absolute;left:10px;right:10px;top:10px;margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 13.5px Inter,sans-serif;color:var(--tx);background:none;border:0;padding:6px 8px;border-radius:10px;text-align:left;min-height:32px;white-space:nowrap;overflow:hidden;letter-spacing:0}
 .board .zone .zh em{font-style:normal;font-weight:800;color:var(--mut);font-size:13px}
 .board .zone .zhb{cursor:pointer;background:rgba(124,58,237,.08)}.board .zone .zhb:active{background:rgba(124,58,237,.22)}
 .bmid{position:relative;height:0;z-index:5}
@@ -648,7 +648,7 @@ a{color:var(--hue);text-decoration:underline;text-underline-offset:2px}
 html.embed body::before{display:none}
 html.embed #app{max-width:none;padding:0 0 8px}
 html.embed .tipbg,html.embed .drawerbg{top:var(--vt,0px);bottom:auto;height:var(--vh,100vh)}
-/* Max 29 Nov: the Step 6 Got it / Entendido button sat below the iframe edge. The sheet scrolls and centres only when it fits, so a short iframe can never hide the button. */
+/* Max 29 Nov: the Step 6 Got it / Entendido button sat below the iframe edge. The sheet scrolls and centres only when it fits, so a short iframe can never hide the button. (orchestrator b8f9241, kept verbatim) */
 html.embed .tipbg{overflow-y:auto;align-content:safe center;max-height:100%}
 html.embed .tipcard{max-height:none;margin:auto}
 html.embed .toast{bottom:auto;top:calc(var(--vt,0px) + var(--vh,100vh) - 180px)}
@@ -657,6 +657,7 @@ html.embed .setuph{display:none}
 
 .bar .btn{min-width:0;padding-left:10px;padding-right:10px;line-height:1.2;overflow-wrap:anywhere}
 @media(max-width:340px){.bar .btn{font-size:15px}.card{padding-left:14px;padding-right:14px}}
+@media(max-width:360px){.board .zone .zh{font-size:11.5px;padding:6px 5px;gap:4px}.board .zone .zh em{font-size:11.5px}}
 </style></head><body><div id="app"></div><script>// ===== DATA: traits, negatives, dilemmas, market, i18n =====
 const TRAITS=[
 ['safety','Emotional safety','Feeling free to be myself, laugh, and be vulnerable without judgment.','Seguridad emocional','Poder ser auténtico, reír y mostrarse vulnerable sin ser juzgado.'],
@@ -1070,15 +1071,15 @@ setupTitle:'Sobre ti',name:'Tu nombre',lang:'Idioma',iam:'Soy',seek:'Busco',man:
 kidsNow:'Hijos actuales',k0:'Ninguno',k1:'1',k2:'2+',wantsKids:'Quiero hijos',wy:'Sí',wo:'Abierto',wn:'No',cont:'Continuar',back:'Atrás',finish:'Terminar',
 stepOf:'Paso {a} de {b}',minLeft:'faltan unos {n} min',picked:'{a} de {b} elegidos',pickedFree:'{a} elegidos',noLimit:'Sin límite',
 add:'Añadir',addPh:'Añade el tuyo (opcional)',addNote:'Tus propias entradas se muestran a tu pareja pero no se puntúan.',
-inList:'Ya está en tus imprescindibles',inDeal:'Ya es un límite absoluto',
-must_t:'Tus imprescindibles',must_s:'Lo que necesitas de una pareja. Puedes elegir hasta 7 de 24. No se puede tener todo, así que elige lo que de verdad defenderías.',
-nice_t:'Lo que te gustaría tener',nice_s:'Maravilloso pero no obligatorio. Hasta 7. Lo que ya está en tus imprescindibles queda bloqueado.',
+inList:'Ya está en tus esenciales',inDeal:'Ya es un límite absoluto',
+must_t:'Tus esenciales',must_s:'Lo que necesitas de una pareja. Puedes elegir hasta 7 de 24. No se puede tener todo, así que elige lo que de verdad defenderías.',
+nice_t:'Lo que te gustaría tener',nice_s:'Maravilloso pero no obligatorio. Hasta 7. Lo que ya está en tus esenciales queda bloqueado.',
 market_t:'El medidor de realidad',market_s:'Cada requisito reduce el grupo. Responde una pregunta a la vez y mira cuántos quedan. Elige Sin preferencia en lo que no te importe.',
 deal_t:'Tus límites absolutos',deal_s:'Lo que no puedes aceptar, sin importar lo demás. Sin límite, pero cada uno saca gente de tu grupo.',
 tol_t:'Con lo que puedes vivir',tol_s:'Cosas que no te gustan pero podrías aceptar. Hasta 8. Cada una que toleras amplía tu grupo.',
 bring_t:'Lo que aportas',bring_s:'Tu valor real para una pareja. Elige hasta 8 que puedas reclamar con honestidad y di qué tan constante eres.',
 imp_t:'Tus imperfecciones',imp_s:'Lo que una pareja tendrá que aguantar. Hasta 8. Nombrarlas con honestidad es atractivo y justo.',
-points_t:'El reto de los 100 puntos',points_s:'Reparte 100 puntos entre tus imprescindibles. Lo que subas, otra cosa baja. Es lo que protegerías cuando la vida te obligue a elegir.',
+points_t:'El reto de los 100 puntos',points_s:'Reparte 100 puntos entre tus esenciales. Lo que subas, otra cosa baja. Es lo que protegerías cuando la vida te obligue a elegir.',
 dil_t:'Cinco dilemas de la vida real',dil_s:'No hay respuestas correctas. Elige lo que harías de verdad.',
 lvl1:'En proceso',lvl2:'Casi siempre',lvl3:'Siempre',
 remaining:'Restan',spread:'Repartir parejo',pts:'pts',
@@ -1109,7 +1110,7 @@ matchTitle:'Tu compatibilidad con {n}',bothDone:'Ambos terminaron.',lockedSub:'D
 buy1:'1 comparación',buy3:'3 comparaciones',buy5:'5 comparaciones',save:'Ahorra {s}',useCredit:'Usar 1 crédito',credits:'Créditos: {n}',
 promoPh:'Código promocional',apply:'Aplicar',promoOk:'Código aceptado. Tus resultados son gratis.',promoBad:'Ese código no es válido.',cardSoon:'El pago con tarjeta se activa en el lanzamiento',
 overall:'Puntaje de Alineación de Pareja',youMeet:'Cómo {n} cumple tus necesidades',theyMeet:'Cómo cumples las necesidades de {n}',
-cat_must:'Imprescindibles',cat_shared:'Valores y futuro',cat_accept:'Aceptar defectos',cat_recip:'Dar y recibir',cat_nice:'Deseables',
+cat_must:'Esenciales',cat_shared:'Valores y futuro',cat_accept:'Aceptar defectos',cat_recip:'Dar y recibir',cat_nice:'Deseables',
 scale:'Qué significa el número',bs_excellent:'Excelente',bs_strong:'Fuerte',bs_partial:'Parcial',bs_weak:'Débil',bs_none:'Ninguna',legendA:'Cómo {n} cumple tus necesidades',legendB:'Cómo cumples las de {n}',
 b_excellent:'Compatibilidad excelente',b_strong:'Compatibilidad fuerte',b_partial:'Compatibilidad parcial',b_weak:'Compatibilidad débil',b_none:'Sin compatibilidad',
 bt_excellent:'Lo que necesitan y lo que aportan encaja muy bien, y aceptan los defectos del otro. Sigan hablando y hagan planes.',
@@ -1144,7 +1145,7 @@ editT:'Edit your answers',editSub:'Change anything, anytime. Your matches update
 photoSoon:'Photos are coming in the next version.',previewNote:'Preview build. Data stays in this browser only.',
 resetAll:'Test: erase everything'});
 Object.assign(T.es,{why_t:'Por qué jugar',
-w1t:'Mira los costos reales',w1d:'Cada imprescindible reduce tu grupo. Ve cuánto, con números reales.',
+w1t:'Mira los costos reales',w1d:'Cada esencial reduce tu grupo. Ve cuánto, con números reales.',
 w2t:'Conoce lo que ofreces',w2d:'El amor es dar y recibir. Descubre qué aportas y qué pides a cambio.',
 w3t:'Compara con alguien',w3d:'Invita a una cita. Ambos responden en privado y luego comparan con honestidad.',
 w4t:'Crece con el tiempo',w4d:'Repite y edita cuando quieras. Tu Puntaje de Crecimiento muestra cuánto te has vuelto más flexible, sin bajar tus estándares de seguridad y respeto.',
@@ -1193,10 +1194,10 @@ mePrivate:'Solo tú ves tus respuestas.',
 lightMode:'Claro',darkMode:'Oscuro'});
 Object.assign(T.en,{anyone:'Anyone',aboutYou:'Who I am and who I seek',restart:'Change who I seek',restartQ:'Go back to the first screen? Your answers are kept.',scope_man:'Counting only men.',scope_woman:'Counting only women.',scope_any:'Counting men and women together. Height needs a specific choice, so it is hidden.'});
 Object.assign(T.es,{anyone:'Cualquiera',aboutYou:'Quién soy y a quién busco',restart:'Cambiar a quién busco',restartQ:'¿Volver a la primera pantalla? Tus respuestas se guardan.',scope_man:'Contando solo hombres.',scope_woman:'Contando solo mujeres.',scope_any:'Contando hombres y mujeres juntos. La estatura necesita una elección concreta, por eso se oculta.'});
-Object.assign(T.en,{must_t:'Must-haves and nice-to-haves',must_s:'Sort what you want in a partner. Tap Must or Nice on any card, or drag it. Up to 7 of each, so full means move one out first.',deal_t:'Deal-breakers and what you can live with',deal_s:'Sort what you cannot accept from what you could live with. Pick up to 7 deal-breakers and up to 8 you can live with. Safety limits are placed for you.',
- tag2:'AI social assessment',safetyB:'Safety · no limit',swipeHint:'Slide the card left or right',swLeft:'{n} left to place',lab_must:'Must have',lab_nice:'Nice to have',lab_deal:'Deal-breaker',lab_tol:'Can live with',sortEmpty:'Empty',sortHint:'Anything left below stays undecided and counts as neutral.',sortDone:'Everything is placed. Tap a chip above to move it back.',addOwn:'add your own'});
-Object.assign(T.es,{must_t:'Imprescindibles y deseables',must_s:'Ordena lo que quieres en una pareja. Toca Imprescindible o Deseable en cada tarjeta, o arrástrala. Hasta 7 de cada uno; si está lleno, saca uno primero.',deal_t:'Límites absolutos y lo que toleras',deal_s:'Separa lo que no puedes aceptar de lo que podrías tolerar. Elige hasta 7 límites absolutos y hasta 8 que toleras. Los límites de seguridad se colocan solos.',
- tag2:'Evaluación social con IA',safetyB:'Seguridad · sin límite',swipeHint:'Desliza la tarjeta a izquierda o derecha',swLeft:'Faltan {n}',lab_must:'Imprescindible',lab_nice:'Deseable',lab_deal:'Límite',lab_tol:'Tolerable',sortEmpty:'Vacío',sortHint:'Lo que quede abajo queda sin decidir y cuenta como neutral.',sortDone:'Todo está ubicado. Toca una etiqueta arriba para devolverla.',addOwn:'agrega el tuyo'});
+Object.assign(T.en,{must_t:'Required and preferred',must_s:'Sort what you want in a partner. Tap Required or Preferred on any card, or drag it. Up to 7 of each, so full means move one out first.',deal_t:'Deal-breakers and what you can live with',deal_s:'Sort what you cannot accept from what you could live with. Pick up to 7 deal-breakers and up to 8 you can live with. Safety limits are placed for you.',
+ tag2:'AI social assessment',safetyB:'Safety · no limit',swipeHint:'Slide the card left or right',swLeft:'{n} left to place',lab_must:'Required',lab_nice:'Preferred',lab_deal:'Deal-breaker',lab_tol:'Tolerable',sortEmpty:'Empty',sortHint:'Anything left below stays undecided and counts as neutral.',sortDone:'Everything is placed. Tap a chip above to move it back.',addOwn:'add your own'});
+Object.assign(T.es,{must_t:'Esenciales y deseables',must_s:'Ordena lo que quieres en una pareja. Toca Esencial o Deseable en cada tarjeta, o arrástrala. Hasta 7 de cada uno; si está lleno, saca uno primero.',deal_t:'Límites absolutos y lo que toleras',deal_s:'Separa lo que no puedes aceptar de lo que podrías tolerar. Elige hasta 7 límites absolutos y hasta 8 que toleras. Los límites de seguridad se colocan solos.',
+ tag2:'Evaluación social con IA',safetyB:'Seguridad · sin límite',swipeHint:'Desliza la tarjeta a izquierda o derecha',swLeft:'Faltan {n}',lab_must:'Esencial',lab_nice:'Deseable',lab_deal:'Límite',lab_tol:'Tolerable',sortEmpty:'Vacío',sortHint:'Lo que quede abajo queda sin decidir y cuenta como neutral.',sortDone:'Todo está ubicado. Toca una etiqueta arriba para devolverla.',addOwn:'agrega el tuyo'});
 Object.assign(T.en,{iqScale:'Out of 100. Explorer under 40, Grounded 40 to 64, Strategist 65 and up. It rises with safety limits, flexibility, honest flaws and good trade-offs. It is a coaching measure, not a clinical IQ.'});
 Object.assign(T.es,{iqScale:'Sobre 100. Explorador menos de 40, Con los pies en la tierra 40 a 64, Estratega 65 o más. Sube con límites de seguridad, flexibilidad, defectos honestos y buenas decisiones. Es una medida de coaching, no un IQ clínico.'});
 Object.assign(T.en,{aboutYou_s:'About you',sh_must:'Must & nice',sh_market:'Reality meter',sh_deal:'Deal-breakers',sh_bring:'What you bring',sh_imp:'Imperfections',sh_social:'Everyday you',sh_points:'100 points',sh_dil:'Trade-offs',
@@ -1204,7 +1205,7 @@ Object.assign(T.en,{aboutYou_s:'About you',sh_must:'Must & nice',sh_market:'Real
  thinkT:'Analyzing your answers',think1:'Weighing your must-haves',think2:'Running the numbers on your pool',think3:'Reading your everyday patterns',think4:'Building your scores'});
 Object.assign(T.es,{aboutYou_s:'Sobre ti',sh_must:'Imprescind. y deseables',sh_market:'Medidor de realidad',sh_deal:'Límites absolutos',sh_bring:'Lo que aportas',sh_imp:'Imperfecciones',sh_social:'Tú en el día a día',sh_points:'100 puntos',sh_dil:'Decisiones',
  growthOf:'Tu puntaje de crecimiento es {n} sobre 100. Compara lo que ofreces con lo que pides. Cincuenta es equilibrio. Por encima de cincuenta das más de lo que pides. Cambia cuando editas tus respuestas.',
- thinkT:'Analizando tus respuestas',think1:'Sopesando tus imprescindibles',think2:'Calculando tu grupo de personas',think3:'Leyendo tus patrones del día a día',think4:'Construyendo tus puntajes'});
+ thinkT:'Analizando tus respuestas',think1:'Sopesando tus esenciales',think2:'Calculando tu grupo de personas',think3:'Leyendo tus patrones del día a día',think4:'Construyendo tus puntajes'});
 Object.assign(T.en,{tipOk:'Got it',tipReview:'Review answers',tip_back:'You can go back and change anything at any time.',
  lvlT_explorer:'Explorer means you are still working out what you want and what you offer.',lvlT_grounded:'Grounded means you are clear on what matters and flexible where it counts.',lvlT_strategist:'Strategist means you are clear, flexible and realistic about trade-offs.',
  sc_man:'men',sc_woman:'women',sc_any:'people',tip_char_yes:'Most of your must-haves are about character, which tends to last longer than looks or money.',tip_char_no:'Several of your must-haves are about surface traits. Ask yourself whether character belongs higher up.',
@@ -1214,8 +1215,8 @@ Object.assign(T.en,{tipOk:'Got it',tipReview:'Review answers',tip_back:'You can 
  tip_social_t:'That was the honest part',tip_social:'Everyday You is about how you treat people when it counts, not how you look. Nobody scores 100. Noticing the pattern is the first step of emotional IQ, and your Coach will give you one small exercise a day to build it.'});
 Object.assign(T.es,{tipOk:'Entendido',tipReview:'Revisar respuestas',tip_back:'Puedes volver y cambiar lo que quieras en cualquier momento.',
  lvlT_explorer:'Explorador significa que aún estás descubriendo lo que quieres y lo que ofreces.',lvlT_grounded:'Con los pies en la tierra significa que tienes claro lo que importa y eres flexible donde cuenta.',lvlT_strategist:'Estratega significa que eres claro, flexible y realista con las decisiones.',
- sc_man:'hombres',sc_woman:'mujeres',sc_any:'personas',tip_char_yes:'La mayoría de tus imprescindibles son de carácter, que suele durar más que el físico o el dinero.',tip_char_no:'Varios de tus imprescindibles son de apariencia. Pregúntate si el carácter debería ir más arriba.',
- tip_must_t:'Buen trabajo',tip_must:'Elegiste {n} imprescindibles. Elegir lo que de verdad importa, y aceptar que no se puede tener todo, es lo que sube tu IQ emocional. {char}',
+ sc_man:'hombres',sc_woman:'mujeres',sc_any:'personas',tip_char_yes:'La mayoría de tus esenciales son de carácter, que suele durar más que el físico o el dinero.',tip_char_no:'Varios de tus esenciales son de apariencia. Pregúntate si el carácter debería ir más arriba.',
+ tip_must_t:'Buen trabajo',tip_must:'Elegiste {n} esenciales. Elegir lo que de verdad importa, y aceptar que no se puede tener todo, es lo que sube tu IQ emocional. {char}',
  tip_market_t:'Estos son los números reales',tip_market:'Aproximadamente {pct} de {scope} cumple cada línea que pusiste. Un grupo pequeño no es malo. Solo significa que cada persona importa más. Soltar una línea puede cambiarlo mucho.',
  tip_deal_t:'Buenos límites',tip_deal:'Los límites de seguridad te protegen. Lo demás son elecciones. Todo lo que puedes tolerar amplía tu grupo y suma a tu puntaje de crecimiento, que ahora es {flex}/100. Cincuenta es equilibrio.',
  tip_social_t:'Esa fue la parte honesta',tip_social:'Tú en el día a día trata de cómo tratas a la gente cuando cuenta, no de cómo te ves. Nadie saca 100. Notar el patrón es el primer paso de la inteligencia emocional, y tu Coach te dará un pequeño ejercicio diario para fortalecerla.'});
@@ -1266,7 +1267,7 @@ Object.assign(T.es,{lab_neu:'Neutro',swipeHint:'Desliza la tarjeta a la izquierd
 Object.assign(T.en,{trayT:'Still to place · {n} of {m}',trayDone:'All placed',iqEarly:'estimate'});
 Object.assign(T.es,{trayT:'Por ubicar · {n} de {m}',trayDone:'Todo ubicado',iqEarly:'estimación'});
 Object.assign(T.en,{must_s:'Slide each card left, right or down, or tap the buttons. Up to 7 must-haves and 7 nice-to-haves. Anything neutral goes down.'});
-Object.assign(T.es,{must_s:'Desliza cada tarjeta a la izquierda, derecha o hacia abajo, o toca los botones. Hasta 7 imprescindibles y 7 deseables. Lo neutral va hacia abajo.'});
+Object.assign(T.es,{must_s:'Desliza cada tarjeta a la izquierda, derecha o hacia abajo, o toca los botones. Hasta 7 esenciales y 7 deseables. Lo neutral va hacia abajo.'});
 
 Object.assign(T.en,{tip_char_yes:'Mostly character. That lasts.',tip_char_no:'Several are surface traits. Does character belong higher?',
  tip_must_t:'Nice work!',tip_must:'{n} must-haves. Choosing what matters lifts your <b class="pp">Emotional IQ</b>. {char}',
@@ -1274,7 +1275,7 @@ Object.assign(T.en,{tip_char_yes:'Mostly character. That lasts.',tip_char_no:'Se
  tip_deal_t:'Good boundaries',tip_deal:'Safety limits protect you. Whatever you can live with widens your pool and lifts your <b class="pp">Growth Score, {flex}/100</b>.',
  tip_social_t:'Honest answers!',tip_social:'This is how you treat people when it counts. Nobody scores 100. Your Coach gives you one small daily exercise.',tipReview:'Review'});
 Object.assign(T.es,{tip_char_yes:'Sobre todo carácter. Eso dura.',tip_char_no:'Varios son de apariencia. ¿El carácter debería ir más arriba?',
- tip_must_t:'¡Buen trabajo!',tip_must:'{n} imprescindibles. Elegir lo que importa sube tu <b class="pp">IQ emocional</b>. {char}',
+ tip_must_t:'¡Buen trabajo!',tip_must:'{n} esenciales. Elegir lo que importa sube tu <b class="pp">IQ emocional</b>. {char}',
  tip_market_t:'Números reales',tip_market:'Eso es cerca de <b class="pp">1 de cada {one}</b> {scope}. Un grupo pequeño está bien. Cada persona importa más.',
  tip_deal_t:'Buenos límites',tip_deal:'Los límites de seguridad te protegen. Lo que puedes tolerar amplía tu grupo y sube tu <b class="pp">puntaje de crecimiento, {flex}/100</b>.',
  tip_social_t:'¡Respuestas honestas!',tip_social:'Así tratas a la gente cuando cuenta. Nadie saca 100. Tu Coach te da un pequeño ejercicio diario.',tipReview:'Revisar'});
@@ -1502,16 +1503,16 @@ rs_impSub:'Dos cosas mueven tus probabilidades: ampliar tu grupo de opciones y s
 pl_req:'Elegiste {k}: "{req}". Solo cerca del {s}% de los {w} cumple eso.',
 pl_peaceMis:'Tus respuestas te dan {n} de 100 en mantener la calma cuando hay tensión. Exigir una pareja tranquila y sin drama sin ser constante tú mismo/a reduce tu grupo sin ofrecer nada a cambio.',
 pl_supMis:'Exiges una pareja que te apoye, pero no marcaste el ánimo como algo que tú aportas. Te pedirán lo mismo.',
-pl_surf:'Filtras por {k}, pero solo elegiste {n} cualidades base (como respeto, honestidad, constancia) como imprescindibles. Un filtro de apariencia o estatus sin base de carácter es el peor predictor de una relación duradera, así que flexibilizarlo te cuesta muy poco.',
+pl_surf:'Filtras por {k}, pero solo elegiste {n} cualidades base (como respeto, honestidad, constancia) como esenciales. Un filtro de apariencia o estatus sin base de carácter es el peor predictor de una relación duradera, así que flexibilizarlo te cuesta muy poco.',
 pl_loose:'Flexibilízalo a "{lo}" ({s}% cumple) y pasas de 1 de cada {a} a 1 de cada {b}.',
-pl_drop:'Hazlo deseable en lugar de imprescindible y pasas de 1 de cada {a} a 1 de cada {b}.',
+pl_drop:'Hazlo deseable en lugar de esencial y pasas de 1 de cada {a} a 1 de cada {b}.',
 pl_overlap:'{x} está en tu propia lista de defectos, y también es un punto que descarta a tu pareja. Pedir un estándar que tú no cumples te quita credibilidad y saca gente de tu grupo de opciones.',
 pl_asking:'Tus respuestas piden más de lo que ofrecen. Las personas que quieres lo notarán y menos dirán que sí.',
 pl_consT:'Chequeo de realismo',
 pl_poolLift:'Ampliar tu grupo de opciones también sube tu puntaje unos {g} puntos, porque el tamaño del grupo forma parte de las expectativas de relación.',
 pl_safety:'Agrega {x} como punto que descarta. Proteger tu seguridad es el estándar que todos respetan: unos +{g}.',
 pl_work:'Listaste {x} como tus propios puntos débiles. Activa "trabajando en ello" para cada uno: asumir un defecto que nombraste vale unos +{g}.',
-pl_must:'Agrega {x} a tus imprescindibles de base: unos +{g}.',
+pl_must:'Agrega {x} a tus esenciales de base: unos +{g}.',
 pl_tol:'Nombraste {x} como tu propio punto débil. Aceptarlo en tu pareja es coherente y muestra realismo: unos +{g}.',
 pl_bring:'Sube un nivel lo que aportas en {x}, solo si es verdad: unos +{g}.',
 pl_weak:'Tu área cotidiana más baja es {d}, con {n} de 100. Ahí es donde primero conviene esforzarte.',
@@ -1562,14 +1563,14 @@ tv_social_quiet_t:'Better close than in public',tv_social_quiet:'You are warmer 
 tv_social_grow_t:'Room to grow',tv_social_grow:'Your answers show some patterns that could cost you in a relationship. This is not a verdict. Your Coach turns them into small daily exercises.',
 tv_social_mid_t:'Honest answers',tv_social_mid:'Nobody scores 100. Noticing your patterns is step one. Your Coach gives you one small daily exercise.'});
 Object.assign(T.es,{
-tv_market_tiny_t:'Muy pocas personas encajan',tv_market_tiny:'Cerca de 1 de cada {one} {scope} cumple todo lo que pusiste. Es difícil de lograr, y es tu decisión. Suaviza un imprescindible y el grupo crece rápido. Tu Coach te ayuda a elegir cuál.',
+tv_market_tiny_t:'Muy pocas personas encajan',tv_market_tiny:'Cerca de 1 de cada {one} {scope} cumple todo lo que pusiste. Es difícil de lograr, y es tu decisión. Suaviza un esencial y el grupo crece rápido. Tu Coach te ayuda a elegir cuál.',
 tv_market_small_t:'Un grupo reducido',tv_market_small:'Cerca de 1 de cada {one} {scope} encaja. Es posible, pero conocerás pocas personas que cumplan todo. Bajar un deseable cuesta poco.',
 tv_market_ok_t:'Un grupo sano',tv_market_ok:'Cerca de 1 de cada {one} {scope} encaja. Tus estándares son claros sin cerrar la puerta a casi todos.',
-tv_market_wide_t:'Muy abierto',tv_market_wide:'La mayoría de {scope} encaja con lo que pusiste. Bien para tener opciones. Verifica que tus imprescindibles digan de verdad lo que necesitas.',
-tv_must_good_t:'Imprescindibles sólidos',tv_must_good:'{n} imprescindibles. {char} Elegir lo que importa, y aceptar que no se puede tener todo, sube tu <b class="pp">IQ emocional</b>.',
-tv_must_surface_t:'Muy de apariencia',tv_must_surface:'Más de tus imprescindibles son de físico, dinero o estatus que de carácter. Eso se desgasta más rápido en una relación larga. Vale la pena revisar el orden.',
+tv_market_wide_t:'Muy abierto',tv_market_wide:'La mayoría de {scope} encaja con lo que pusiste. Bien para tener opciones. Verifica que tus esenciales digan de verdad lo que necesitas.',
+tv_must_good_t:'Esenciales sólidos',tv_must_good:'{n} esenciales. {char} Elegir lo que importa, y aceptar que no se puede tener todo, sube tu <b class="pp">IQ emocional</b>.',
+tv_must_surface_t:'Muy de apariencia',tv_must_surface:'Más de tus esenciales son de físico, dinero o estatus que de carácter. Eso se desgasta más rápido en una relación larga. Vale la pena revisar el orden.',
 tv_must_few_t:'Lista muy corta',tv_must_few:'Solo {n}. Es flexible, pero asegúrate de no dejar fuera algo en lo que luego no cederías.',
-tv_must_full_t:'Lista llena',tv_must_full:'Usaste los {n} lugares. No todo puede ser imprescindible. Si todo lo es, la próxima pantalla te muestra lo pequeño que queda el grupo.',
+tv_must_full_t:'Lista llena',tv_must_full:'Usaste los {n} lugares. No todo puede ser esencial. Si todo lo es, la próxima pantalla te muestra lo pequeño que queda el grupo.',
 tv_deal_rigid_t:'Muy poca flexibilidad',tv_deal_rigid:'Casi nada de esa lista lo puedes tolerar. Los límites de seguridad están bien. En lo demás, puede dejarte con pocas opciones reales.',
 tv_deal_mid_t:'Límites equilibrados',tv_deal_mid:'Los límites de seguridad te protegen. Lo que puedes tolerar amplía tu grupo y sube tu <b class="pp">IQ emocional</b>.',
 tv_deal_open_t:'Muy abierto',tv_deal_open:'Toleras muchas cosas. Ser flexible es sano, mientras sean tolerancias reales y no cosas que luego te pesen.',
@@ -1639,9 +1640,6 @@ const mkCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STEPS=[{k:'must',kind:'sort',pool:'want',max:7,b:'nice',bmax:7},{k:'market',kind:'market'},{k:'deal',kind:'sort',pool:'deal',max:7,b:'tol',bmax:8},{k:'bring',kind:'bring',pool:'give',max:8},{k:'social',kind:'social'},{k:'imp',kind:'pick',pool:'imp',max:8},{k:'points',kind:'points'},{k:'dil',kind:'dil'}];
 const S={open:{everyday:true},tab:'me',chat:[],ci:null,savedMsg:null,busy:false,screen:'home',me:null,lang:(navigator.language||'en').startsWith('es')?'es':'en',invite:null,coach:null,matchCode:null,promoMsg:null,copied:null};
-/* Host language wins (Max 29 Nov: the page ignored ?lang= and kept the browser or a saved profile language). */
-const HOSTLANG=(()=>{try{const v=new URLSearchParams(location.search).get('lang');return v==='co'||v==='es'||v==='en'?v:null}catch(e){return null}})();
-if(HOSTLANG)S.lang=HOSTLANG==='en'?'en':'es';
 const t=(k,v)=>{let s=(T[S.lang]&&T[S.lang][k])||T.en[k]||k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const li=S.lang==='es'?3:1,ld=S.lang==='es'?4:2;
 const nm=(arr,id)=>{const r=arr.find(x=>x[0]===id);return r?r[S.lang==='es'?(arr===TRAITS?3:3):1]:id};
@@ -1654,7 +1652,7 @@ function poolItems(p){
   const f=p==='deal'?ok:p==='tol'?n=>ok(n)&&(n[5]==='beh'||n[5]==='fact'):n=>ok(n)&&n[5]==='beh';
   return NEGS.filter(f).map(r=>({id:r[0],n:S.lang==='es'?r[3]:r[1],d:S.lang==='es'?r[4]:r[2],safety:r[5]==='safety'}))}
 const newProfile=o=>Object.assign({id:uid(),name:'',lang:S.lang,gender:'woman',seek:'man',kids:0,wantsKids:'open',must:[],nice:[],deal:[],tol:[],bring:{},imp:[],points:{},pointsDone:false,dil:{},scen:[],custom:{},mk:{single:0},soc:{},coach:{log:{},points:0},step:0,complete:false,history:[]},o||{});
-const EMBED=/[?&]embed=1/.test(location.search);let SES=null;
+const EMBED=/[?&]embed=1/.test(location.search);let SES=null;let LOADWAIT=true;setTimeout(()=>{if(LOADWAIT){LOADWAIT=false;try{render()}catch(e){}}},3500);const normLang=l=>/^(es|co|mx|ar|cl|pe|ec|ve|uy|py|bo|cr|pa|do|gt|hn|ni|sv|cu|pr)(-|$)/i.test(String(l||''))?'es':'en';const URLLANG=(()=>{try{return new URLSearchParams(location.search).get('lang')}catch(e){return null}})();if(EMBED&&URLLANG)S.lang=normLang(URLLANG);
 const embAcct=()=>{if(!(EMBED&&SES&&S.me&&!S.me.acct))return;const u=SES.user||{},ph=u.phone?('+'+String(u.phone).replace(/\D/g,'')):'',nm=(u.name||S.me.name||'').trim().split(/\s+/);S.me.acct={first:nm[0]||'',last:nm.slice(1).join(' '),phone:ph,email:u.email||'',via:ph?'phone':'email',uid:u.id||'',loc:'',cc:/^\+57/.test(ph)?'CO':'US',at:Date.now()}};
 let stT=null;const stUp=()=>{if(!(db.auth&&db.auth.a&&S.me))return;clearTimeout(stT);stT=setTimeout(()=>{const b={me:S.me,wallet:db.wallet,profiles:Object.fromEntries(Object.entries(db.profiles).slice(0,40)),invites:db.invites};fetch(ONEID+'/rest/v1/rpc/match_state_put',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+db.auth.a},body:JSON.stringify({b})}).catch(()=>{});try{if(iqFinal(S.me))fetch(ONEID+'/rest/v1/rpc/match_score_put',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+db.auth.a},body:JSON.stringify({p_score:iq(S.me)})}).catch(()=>{})}catch(e){}},1200)};
 const me=()=>S.me;const persist=()=>{embAcct();db.profiles[S.me.id]=S.me;save();stUp()};
@@ -1670,7 +1668,7 @@ function boot(){applyTheme();
   const h=(location.hash||'').replace('#','');const q=new URLSearchParams(location.search).get('i');
   const m=/^i-([A-Z0-9]{6})(?:~([^~]*)~([a-z]+))?$/i.exec(h);S.invite=(m&&m[1].toUpperCase())||(q&&q.toUpperCase())||null;if(m&&m[2]){try{S.inviter={n:decodeURIComponent(m[2]),k:m[3].toLowerCase()}}catch(e){}}
   S.ccy=ls.get('om_ccy')||undefined;fxLoad();
-  const id=ls.get('om_me');if(id&&db.profiles[id]){S.me=db.profiles[id];if(HOSTLANG){S.me.lang=S.lang}else{S.lang=S.me.lang||S.lang};
+  const id=ls.get('om_me');if(id&&db.profiles[id]){S.me=db.profiles[id];S.lang=S.me.lang||S.lang;if(EMBED&&URLLANG){S.lang=normLang(URLLANG);S.me.lang=S.lang}
     if(S.invite&&S.me.complete)attach(S.invite,S.me);S.screen=S.me.complete?'done':'home';if(S.me.complete)S.tab='today';if(S.me.complete&&needTrial(S.me))S.screen='trial'}
   const qp=new URLSearchParams(location.search),pid=ls.get('om_pend');
   if(S.me&&PAID_RET&&pid&&(db.wallet.pending||{})[pid])settlePaid(pid);
@@ -1701,7 +1699,7 @@ function tog(k,id){const P=S.me,st=stOf(k),before=iq(P);
   if(k==='must'&&i>=0)delete P.points[id];P.pointsDone=false;persist()}
 // ---------- render helpers ----------
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>';
-try{S.flag=ls.get('om_flag')||null;if(HOSTLANG)S.flag=HOSTLANG;if(S.flag&&(S.flag==='co'?'es':S.flag)!==S.lang)S.flag=null}catch(_){}
+try{S.flag=ls.get('om_flag')||null;if(EMBED&&URLLANG)S.flag=URLLANG;if(S.flag&&(S.flag==='co'?'es':S.flag)!==S.lang)S.flag=null}catch(_){}
 const MQ=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function parentDark(){try{return window.parent!==window&&window.parent.document.documentElement.classList.contains('dark')}catch(e){return false}}
 function applyTheme(){let v=ls.get('om_theme');if(v!=='light'&&v!=='dark')v='light';if(EMBED)v=parentDark()?'dark':'light';document.documentElement.setAttribute('data-theme',v);document.documentElement.style.colorScheme=v;return v}
@@ -2227,7 +2225,7 @@ function renderGate(){const G=S.gt=S.gt||{cc:'US',st:0,f:'',l:'',ph:'',em:'',loc
 function gateRead(){const G=S.gt,v=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
   if(G.st===0){G.f=v('g-f');G.l=v('g-l');if(document.getElementById('g-p'))G.ph=v('g-p');if(document.getElementById('g-e'))G.em=v('g-e')}if(G.st===2)G.loc=v('g-loc')}
 // ---------- main render ----------
-function render(){document.body.classList.remove('hidebars');try{document.documentElement.lang=S.lang==='es'?'es':'en'}catch(e){}if(EMBED&&S.screen==='home'&&!S.invite){if(S.me){S.screen=S.me.complete?'done':'step'}else{S.setup=newProfile({lang:S.lang});if(SES&&SES.user&&SES.user.name)S.setup.name=firstName(SES.user.name);S.screen='setup'}}const y=window.scrollY;const root=document.getElementById('app');let h='';
+function render(){document.body.classList.remove('hidebars');try{document.documentElement.lang=S.lang==='es'?'es':'en'}catch(e){}if(EMBED&&LOADWAIT&&!S.me&&!(SES&&SES.ready)){document.getElementById('app').innerHTML='<div style="min-height:70vh" aria-busy="true"></div>';return}if(EMBED&&S.screen==='home'&&!S.invite){if(S.me){S.screen=S.me.complete?'done':'step'}else{S.setup=newProfile({lang:S.lang});if(SES&&SES.user&&SES.user.name)S.setup.name=firstName(SES.user.name);S.screen='setup'}}const y=window.scrollY;const root=document.getElementById('app');let h='';
   if(S.screen==='home')h=renderHome();else if(S.screen==='setup')h=renderSetup();else if(S.screen==='think')h=renderThink();else if(S.screen==='gate')h=renderGate();else if(S.screen==='done')h=renderDone();else if(S.screen==='trial')h=renderTrial();else if(S.screen==='match')h=renderMatch();else if(S.screen==='review')h=renderReview();else if(S.screen==='packs')h=renderPacks();else if(S.screen==='teaser')h=renderTeaser();else if(S.screen==='reveal')h=renderReveal();else if(S.screen==='pay')h=renderPay();else if(S.screen==='paid')h=renderPaid();else if(S.screen==='terms')h=renderTerms();
   else{const i=S.me.step,st=STEPS[i];h=st.kind==='pick'?(st.k==='imp'?renderTwo(i,'imp'):renderPick(i)):st.kind==='bring'?renderBring(i):st.kind==='market'?renderMarket(i):st.kind==='sort'?renderSort(i):st.kind==='social'?renderSocial(i):st.kind==='points'?renderPoints(i):renderDil(i)}
   root.className=(S.screen==='done'?'wide':'');document.body.classList.toggle('tipopen',!!S.tip);root.innerHTML=h+(S.tip?tipHtml():'')+(S.revise?reviseHtml():'')+(S.nameQ?nameQHtml():'');window.scrollTo(0,S.keepScroll?y:0);S.keepScroll=false;document.title='OneSocial · '+t('tagline');if(S.screen==='gate')tsMount();mpAnim()}
@@ -2435,9 +2433,9 @@ if(EMBED){document.documentElement.classList.add('embed');
  const toTab=tb=>{if(!tb)return;if(tb==='settings'||tb==='me'||tb==='today'||tb==='matches'||tb==='conn'){if(S.me&&S.me.complete&&(S.screen==='done'||S.screen==='home')){S.tab=tb==='settings'?'settings':tb;S.screen='done';render()}}};
  window.addEventListener('message',ev=>{const m=ev.data;if(!m||m.om!==true)return;
   if(m.type==='tab'){S.wantTab=m.tab;toTab(m.tab)}
-  if(m.type==='session'&&m.access_token){SES=m;db.auth={a:m.access_token,r:m.refresh_token,exp:m.expires_at};if(m.lang&&!S.me&&!HOSTLANG)S.lang=(m.lang==='en'?'en':'es');save();
+  if(m.type==='session'&&m.access_token){SES=m;db.auth={a:m.access_token,r:m.refresh_token,exp:m.expires_at};if(m.lang){S.lang=normLang(m.lang);if(S.me)S.me.lang=S.lang}save();
    fetch(ONEID+'/rest/v1/rpc/match_state_get',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+m.access_token},body:'{}'}).then(r=>r.ok?r.json():null).then(bl=>{
-    if(bl&&bl.me&&(!S.me||S.me.id!==bl.me.id)){db.profiles=Object.assign({},db.profiles,bl.profiles||{});db.profiles[bl.me.id]=bl.me;db.invites=Object.assign({},bl.invites||{},db.invites);db.wallet=Object.assign({promo:{},unlocked:{}},bl.wallet||{});ls.set('om_me',bl.me.id);S.me=bl.me;S.lang=S.me.lang||S.lang}
+    if(bl&&bl.me&&(!S.me||S.me.id!==bl.me.id)){db.profiles=Object.assign({},db.profiles,bl.profiles||{});db.profiles[bl.me.id]=bl.me;db.invites=Object.assign({},bl.invites||{},db.invites);db.wallet=Object.assign({promo:{},unlocked:{}},bl.wallet||{});ls.set('om_me',bl.me.id);S.me=bl.me;S.lang=m.lang?normLang(m.lang):(S.me.lang||S.lang);S.me.lang=S.lang;if(!S.me.complete&&(S.screen==='setup'||S.screen==='home'))S.screen='step'}
     if(S.me){embAcct();persist();if(S.me.complete){S.tab=S.wantTab&&['settings','me','today','matches','conn'].includes(S.wantTab)?S.wantTab:(S.tab==='me'?'today':S.tab);S.screen=needTrial(S.me)?'trial':'done'}}
     SES.ready=1;fillName();render()}).catch(()=>{SES.ready=1;fillName();render()})}});
  const postT=()=>{try{window.parent.postMessage({om:true,type:'title',title:(S.screen==='setup'?setupTitle().replace(/&amp;/g,'&'):'')},'*')}catch(e){}};let lastT=null;const postT2=()=>{const x=S.screen==='setup'?setupTitle().replace(/&amp;/g,'&'):'';if(x!==lastT){lastT=x;postT()}};setInterval(postT2,400);
