@@ -730,6 +730,16 @@ html.embed #app{padding-bottom:8px}
 
 .mkc{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:10px 0}.mkc .mkl{flex:1;min-width:0}.mkc .mkrest{white-space:normal;margin:1px 0 0;font-size:12.5px}.mkc .mkcity{margin:2px 0 0;font-size:11.5px;color:var(--mut)}.mkc .mkp{text-align:right;flex:none;align-items:flex-end}.mkc .mkp b{font-size:20px!important;line-height:1}.mkc .mkp small{font-size:10.5px;color:var(--mut)}.mkc .mknote b{font-size:15px}
 .mkc .mknote b{white-space:nowrap}.mkc .mkrest .scope{display:inline;font:800 12px Inter,sans-serif;color:#6D28D9;white-space:normal}.dark .mkc .mkrest .scope{color:#C4B5FD}
+
+/* sorter: vertical divider between the two lists + touch-and-hold hint */
+.brow{position:relative}
+.brow::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;margin-left:-1px;border-radius:2px;background:var(--mut);opacity:.55;pointer-events:none;z-index:1}
+.holdhint{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px;font:600 13px/1.3 Inter,sans-serif;color:var(--mut);text-align:left}
+.holdhint .hhd{position:relative;flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:var(--state);animation:hhp 1.8s ease-in-out infinite}
+.holdhint .hhd::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--state);opacity:0;animation:hhr 1.8s ease-out infinite}
+@keyframes hhp{0%,35%{transform:scale(1)}50%,80%{transform:scale(.8)}100%{transform:scale(1)}}
+@keyframes hhr{0%,35%{transform:scale(.6);opacity:0}50%{opacity:.8}100%{transform:scale(1.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.holdhint .hhd,.holdhint .hhd::after{animation:none}.holdhint .hhd::after{opacity:.5;transform:none}}
 </style></head><body><div id="app"></div><script>// ===== DATA: traits, negatives, dilemmas, market, i18n =====
 const TRAITS=[
 ['safety','Emotional safety','Feeling free to be myself, laugh, and be vulnerable without judgment.','Seguridad emocional','Poder ser auténtico, reír y mostrarse vulnerable sin ser juzgado.'],
@@ -1739,6 +1749,8 @@ Object.assign(T.en,{rvAgreeW:'I agree to the Terms and understand this is a sing
 Object.assign(T.es,{rvAgreeW:'Acepto los Términos y entiendo que es un solo pago de {p} por 30 días que no se renueva. '+CO_CONSENT.es});
 Object.assign(T.en,{rvAgreeWOne:'I agree to the Terms and understand this is a single payment of {p}. '+CO_CONSENT.en});
 Object.assign(T.es,{rvAgreeWOne:'Acepto los Términos y entiendo que es un solo pago de {p}. '+CO_CONSENT.es});
+
+Object.assign(T.en,{holdHint:'Touch and hold an item, then drag it to a list.'});Object.assign(T.es,{holdHint:'Toque y mantenga un elemento, luego arrástrelo a una lista.'});
 // ===== APP =====
 const ONEID='https://auth.oneworldlabs.ai',ONEID_KEY='sb_publishable_hO1MOsFr6lk0XDC6gizF8g_WfBZ68Tc';
 const PREVIEW=!/(^|\.)onesocial\.ai$/.test(location.hostname);
@@ -1905,7 +1917,7 @@ function sortMove(k,id,to){const P=S.me,st=STEPS.find(s=>s.k===k),b=st.b,before=
   P.neu=P.neu||[];const cur=P[k].includes(id)?k:P[b].includes(id)?b:P.neu.includes(id)?'neu':null;if(cur===to)return;
   if(to&&to!=='neu'){const mx=to===k?st.max:st.bmax;const used=(to==='deal')?dealUsed(P):P[to].length+(P.custom[to]||[]).length;if(!(to==='deal'&&isSafe(id))&&used>=mx){blockToast(k,id,to)||coach('c_full',{m:mx});return}if(blockToast(k,id,to))return}
   [k,b,'neu'].forEach(x=>{const j=P[x].indexOf(id);if(j>=0)P[x].splice(j,1)});delete P.points[id];
-  if(to==='neu'){P.neu.push(id);(P.sortHist=P.sortHist||[]).push({k,id,to});S.coach=null}else if(to){P[to].push(id);(P.sortHist=P.sortHist||[]).push({k,id,to});fbPick(to,id,true,before);if(to==='deal'&&(id==='nokids'||id==='wantkids'))toast(t('bk_aside',{x:negName(id),y:negName(CONFX[id])}),2600)}else S.coach=null;reconcile(P);persist()}
+  if(to==='neu'){P.neu.push(id);(P.sortHist=P.sortHist||[]).push({k,id,to});S.coach=null}else if(to){P[to].push(id);(P.sortHist=P.sortHist||[]).push({k,id,to});fbPick(to,id,true,before);if(to==='deal'&&(id==='nokids'||id==='wantkids'))toast(t('bk_aside',{x:negName(id),y:negName(CONFX[id])}),2600)}else S.coach=null;P.heldOnce=1;reconcile(P);persist()}
 const CHV='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const UNDOI='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 010 11H11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const DRG=(window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)').matches)?' draggable="true"':'';
@@ -1971,7 +1983,7 @@ function renderSort(i){const st=STEPS[i],P=S.me,k=st.k,b=st.b;{const g=g4State(k
   const tray=`<div class="tray ${S.trayOpen?'open':''}"><button class="trh" data-a="tray"><b>${t('trayT',{n:mid.length,m:items.length})}</b><i class="tgl">${CHV}</i></button><div class="trlist">${mid.length?mid.map(it=>`<button class="chip tr ${S.focus===it.id?'cur':''} ${k==='deal'&&isSafe(it.id)?'safechip':''}" ${DRG} data-drag="${it.id}" data-a="focus" data-id="${it.id}">${esc(it.n)}</button>`).join(''):`<small class="zempty">${t('trayDone')}</small>`}</div></div>`;
   if(!cur&&!(P.rvTip||{})[k]&&!S.tip&&S.revise!==k)S.revise=k;if(cur&&S.revise===k)S.revise=null;
   const safeNote=k==='deal'?`<div class="safefree"><b>${t('safeFreeT')}</b> ${t('safeFree',{n:SAFE.length})}<div class="sfl">${SAFE.map(id=>`<span>${esc(negName(id))}</span>`).join('')}</div></div>`:'';
-  return stepHead(i)+`<div class="board ${cur?'':'fin'}"><div class="brow">${zone(k)}${zone(b)}</div><div class="bmid"><div class="bdeck swstage">${stage}</div></div><div class="bn">${zone('neu')}</div></div><button class="swundo" data-a="sortundo" ${hist.length?'':'disabled'}>${UNDOI}<span>${t('undo')}</span></button>${tray}${noteImpl}<p class="sm" style="margin:2px 0 8px">${cur?t('tapHint')+' '+t('sortHint'):t('tapHint')}</p>${safeNote}`+
+  return stepHead(i)+`<div class="board ${cur?'':'fin'}"><div class="brow">${zone(k)}${zone(b)}</div><div class="bmid"><div class="bdeck swstage">${stage}</div></div><div class="bn">${zone('neu')}</div></div>${P.heldOnce?'':`<p class="holdhint" role="note"><i class="hhd" aria-hidden="true"></i><span>${t('holdHint')}</span></p>`}<button class="swundo" data-a="sortundo" ${hist.length?'':'disabled'}>${UNDOI}<span>${t('undo')}</span></button>${tray}${noteImpl}<p class="sm" style="margin:2px 0 8px">${cur?t('tapHint')+' '+t('sortHint'):t('tapHint')}</p>${safeNote}`+
    (FEATURES.custom?[k,b].map(x=>`<h3 style="margin:14px 0 4px">${lab(x)} · ${t('addOwn')}</h3>`+customBlock(x).replace(/<button class="row on"[^]*?<\/button>/g,'')).join(''):'')+navBar(i)+foot()}
 function renderPick(i){const st=STEPS[i],P=S.me,k=st.k;const items=poolItems(st.pool);const sel=P[k];const cnt=sel.length+(P.custom[k]||[]).length;
   const cntTxt=st.max>=99?t('pickedFree',{a:cnt}):t('picked',{a:cnt,b:st.max});
