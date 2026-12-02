@@ -1,0 +1,1 @@
+import{aj as o,j as e,f5 as r}from"./index-Bly9E2TQ.js";import{R as a}from"./RentalRequests-D0Q6KZFw.js";import"./requestDisplay-CQiEM-Pz.js";function d(){const{id:t}=o();return e.jsx(r,{product:"onerental",contextSlot:t?e.jsx(a,{conversationId:t}):void 0})}export{d as default};
