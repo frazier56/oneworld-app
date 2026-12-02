@@ -432,6 +432,7 @@ a{color:var(--hue);text-decoration:underline;text-underline-offset:2px}
 .bar div{gap:12px!important;max-width:none!important}
 .bar .btn{flex:1;min-height:54px;font-size:17px}
 .bar .btn.ghost:not(:only-child){flex:0 0 36%}
+.bar.eq .btn.ghost:not(:only-child){flex:1 1 0}
 .btn.sm2,.srmore,.lnk,.foot a,.sm a{min-height:44px}
 .foot a,.sm a{display:inline-flex;align-items:center}
 .mkends span,.lvrow .mkends span{font-size:12px}
@@ -2286,7 +2287,7 @@ function renderReview(){const r=S.rev;if(!r)return renderDone();const it=reviewI
   <div class="card"><p class="sm" style="margin:0">${TR?t('rvTermsTrial',{p:pr,d:dFmt(Date.now()+7*864e5)}):it.sub?t(W?'rvTermsSubW':'rvTermsSub',{p:pr}):r.pack==='retake'?t('rvTermsRt'):t('rvTermsOne')}</p><p class="sm" style="margin:8px 0 0">${t(pv==='wompi'?'payNoteW':WAL?'payNoteWal':'payNote')} ${t('consent')} <a href="#" data-a="terms">${t('termsLink')}</a>.</p></div>
   ${(()=>{const key=r.pack+'|'+(r.code||'')+'|'+provOf();if(S.rvAgree&&S.rvAgree!==key)S.rvAgree=null;const on=S.rvAgree===key,k=W?(it.sub?'rvAgreeW':'rvAgreeWOne'):it.sub?'rvAgreeSub':'rvAgreeOne';return `<button class="rvagree ${on?'on':''} ${S.rvErr&&!on?'bad':''}" data-a="rvagree" role="checkbox" aria-checked="${on}"><span class="chk"></span><span>${t(k,{p:pr})} <a href="#" data-a="terms">${t('termsLink')}</a></span></button>${S.rvErr&&!on?`<p class="sm" style="color:#D93A3A;margin:6px 4px 0">${t('rvAgreeErr')}</p>`:''}`})()}
   <p class="sm rvfin" style="text-align:center;margin:10px 0 0;opacity:.75">${t('salesFinal')}</p>
-  <div class="bar"><div><button class="btn ghost" data-a="revcancel">${t('payCancel')}</button><button class="btn" data-a="revpay">${TR?t('trialStartShort'):t('rvPay',{p:pr})}</button></div></div>`+foot()}
+  <div class="bar eq"><div><button class="btn ghost" data-a="revcancel">${t('payCancel')}</button><button class="btn" data-a="revpay">${TR?t('trialStartShort'):t('rvPay',{p:pr})}</button></div></div>`+foot()}
 function renderPay(){return head()+`<div class="card" style="text-align:center"><div class="spin"></div><h2>${t('payWaitT')}</h2><p>${t('payWaitS')}</p></div>`+(DEV?`<p class="sm" style="text-align:center"><a href="#" data-a="paidtest" style="color:var(--mut)">${t('payTest')}</a></p>`:'')+`<div class="bar"><div><button class="btn ghost" data-a="paycancel">${t('payCancel')}</button></div></div>`+foot()}
 function renderPaid(){const o=(db.wallet.pending||{})[S.order]||{};const sub=o.pack==='sub'||o.pack==='pair',n=PACKS[o.pack]||0,now=o.t||Date.now(),w=o.prov==='wompi';
   const row=(a,b)=>`<div class="rcrow"><span>${a}</span><b>${b}</b></div>`;
