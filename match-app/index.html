@@ -740,6 +740,10 @@ html.embed #app{padding-bottom:8px}
 @keyframes hhp{0%,35%{transform:scale(1)}50%,80%{transform:scale(.8)}100%{transform:scale(1)}}
 @keyframes hhr{0%,35%{transform:scale(.6);opacity:0}50%{opacity:.8}100%{transform:scale(1.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.holdhint .hhd,.holdhint .hhd::after{animation:none}.holdhint .hhd::after{opacity:.5;transform:none}}
+
+.relhd{margin:10px 0 2px;padding:0 2px}.relhd b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}.relhd span{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--mut)}
+
+.ctabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px}.ctabs button{padding:10px 8px;line-height:1.2;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font:inherit;font-size:13px;font-weight:600;cursor:pointer}.ctabs button.on{background:linear-gradient(180deg,var(--act1),var(--act2));color:var(--actx);border-color:transparent}.coachbtns{display:grid;gap:8px;margin-top:10px}.cact{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}.cact .btn{flex:1 1 0;min-width:90px}
 </style></head><body><div id="app"></div><script>// ===== DATA: traits, negatives, dilemmas, market, i18n =====
 const TRAITS=[
 ['safety','Emotional safety','Feeling free to be myself, laugh, and be vulnerable without judgment.','Seguridad emocional','Poder ser auténtico, reír y mostrarse vulnerable sin ser juzgado.'],
@@ -1753,6 +1757,16 @@ Object.assign(T.es,{rvAgreeWOne:'Acepto los Términos y entiendo que es un solo 
 Object.assign(T.en,{holdHint:'Touch and hold an item, then drag it to a list.'});Object.assign(T.es,{holdHint:'Toque y mantenga un elemento, luego arrástrelo a una lista.'});
 Object.assign(T.en,{must_s:'You will see traits in small groups. In each group, check the ones that matter more to you. We keep narrowing until your lists are ready: up to 7 Required and 7 Preferred. You can change them at the end.',deal_s:'You will see traits in small groups. In each group, check the ones that would be worse for you. We keep narrowing until your lists are ready: up to 7 Deal-breakers and 8 Tolerable. Safety limits are placed for you. You can change them at the end.'});
 Object.assign(T.es,{must_s:'Verá los rasgos en grupos pequeños. En cada grupo, marque los que más le importan. Seguimos reduciendo hasta que sus listas estén listas: hasta 7 Esenciales y 7 Deseables. Podrá cambiarlas al final.',deal_s:'Verá los rasgos en grupos pequeños. En cada grupo, marque los que serían peores para usted. Seguimos reduciendo hasta que sus listas estén listas: hasta 7 No tolerables y 8 Tolerables. Los límites de seguridad se colocan solos. Podrá cambiarlas al final.'});
+Object.assign(T.en,{rel_partner:'Romantic relationships',rel_partner_s:'These questions are about a romantic partner.',rel_friend:'Friends',rel_friend_s:'These questions are about a friend.',rel_family:'Family',rel_family_s:'These questions are about family.',rel_work:'Work and clients',rel_work_s:'These questions are about coworkers and clients.',rel_any:'All your relationships',rel_any_s:'This test covers every kind of interaction, not only romance: friends, family, work and clients.',rel_other:'Other relationships',rel_other_s:'These questions are about someone in your life.'});
+Object.assign(T.es,{rel_partner:'Relaciones de pareja',rel_partner_s:'Estas preguntas son sobre una pareja romántica.',rel_friend:'Amistades',rel_friend_s:'Estas preguntas son sobre un amigo o amiga.',rel_family:'Familia',rel_family_s:'Estas preguntas son sobre la familia.',rel_work:'Trabajo y clientes',rel_work_s:'Estas preguntas son sobre compañeros de trabajo y clientes.',rel_any:'Todas sus relaciones',rel_any_s:'Este test cubre todo tipo de interacciones, no solo el romance: amistades, familia, trabajo y clientes.',rel_other:'Otras relaciones',rel_other_s:'Estas preguntas son sobre alguien de su vida.'});
+Object.assign(T.en,{cmpIntroT:'Analyze and compare personalities with {n}',cmpIntroS:'See where you fit, where you differ, and what you could each work on. It takes a minute and stays between the two of you.',cmpNow:'Compare now',cmpFinal:'All sales are final.',ct_sim:'Similarities',ct_dif:'Differences',ct_imp:'What you could improve',ct_coach:'Coaching',cmpCoachS:'Turn this comparison with {n} into daily practice.',cmpSolo:'Improve on my own',cmpPair:'Coach together',cmpSave:'Save',cmpSaved:'Saved',cmpDl:'Download',cmpShare:'Share',cmpSavedT:'Saved to your account',cmpUnsavedT:'Removed from saved',cmpShareMsg:'We compared our personalities on OneSocial: {b}.',cmpCopied:'Link copied'});
+Object.assign(T.es,{cmpIntroT:'Analiza y compara personalidades con {n}',cmpIntroS:'Mira dónde coinciden, dónde se diferencian y en qué puede trabajar cada uno. Toma un minuto y queda entre los dos.',cmpNow:'Comparar ahora',cmpFinal:'Todas las ventas son definitivas.',ct_sim:'Similitudes',ct_dif:'Diferencias',ct_imp:'Qué podrían mejorar',ct_coach:'Coaching',cmpCoachS:'Convierte esta comparación con {n} en práctica diaria.',cmpSolo:'Mejorar por mi cuenta',cmpPair:'Coaching en pareja',cmpSave:'Guardar',cmpSaved:'Guardado',cmpDl:'Descargar',cmpShare:'Compartir',cmpSavedT:'Guardado en tu cuenta',cmpUnsavedT:'Quitado de guardados',cmpShareMsg:'Comparamos nuestras personalidades en OneSocial: {b}.',cmpCopied:'Enlace copiado'});
+
+Object.assign(T.en,{must_sc:'The good qualities you are looking for. Required means you need it. Preferred means it would be nice. Slide each card left, right or down, or tap the buttons. Up to 7 of each; anything neutral goes down.',deal_sc:'The opposite list: habits and traits you do not want in a partner. Deal-breaker means you walk away. Tolerable means it bothers you but you can live with it. Up to 7 deal-breakers and 8 tolerable. Safety limits are placed for you.'});
+Object.assign(T.es,{must_sc:'Las cualidades que buscas. Esencial es lo que necesitas. Deseable es lo que sería bueno. Desliza cada tarjeta a la izquierda, derecha o hacia abajo, o toca los botones. Hasta 7 de cada uno; lo neutral va hacia abajo.',deal_sc:'La lista opuesta: hábitos y rasgos que no quieres en una pareja. No tolerable es lo que te hace irte. Tolerable es lo que te molesta pero puedes aguantar. Hasta 7 no tolerables y 8 tolerables. Los límites de seguridad ya están puestos.'});
+
+Object.assign(T.en,{cmpSaveFail:'Could not save. Try again.',cmpSavedLocal:'Saved on this device'});
+Object.assign(T.es,{cmpSaveFail:'No se pudo guardar. Inténtalo de nuevo.',cmpSavedLocal:'Guardado en este dispositivo'});
 // ===== APP =====
 const ONEID='https://auth.oneworldlabs.ai',ONEID_KEY='sb_publishable_hO1MOsFr6lk0XDC6gizF8g_WfBZ68Tc';
 const PREVIEW=!/(^|\.)onesocial\.ai$/.test(location.hostname);
@@ -1788,6 +1802,14 @@ function snapshot(P){const f=flex(P),p=funnel(P.seek,P.mk||{}).slice(-1)[0].rem;
 const isOpen=(P,code)=>{const inv=db.invites[code];if(!inv)return false;const U=db.wallet.unlocked;return !!((U[P.id]||{})[code]||(U[inv.owner]||{})[code]||(inv.invitee&&(U[inv.invitee]||{})[code]))};
 const unlockFor=code=>{const inv=db.invites[code];const U=db.wallet.unlocked;[inv.owner,inv.invitee].filter(Boolean).forEach(id=>{(U[id]=U[id]||{})[code]=true})};
 const KINDS=['partner','parent','child','sibling','cousin','friend','coworker','other'];
+/* Question segmentation (Lee, 1 Dec 2026): every question carries a relationship tag. Default 'any' = fits every relationship. */
+const REL_KIND={partner:'partner',friend:'friend',parent:'family',child:'family',sibling:'family',cousin:'family',coworker:'work',other:'other'};
+const DIL_REL={work:'partner',income:'partner',blunt:'partner',space:'partner',kidsview:'partner',texting:'partner',spend:'partner',social:'partner',romance:'partner',cooloff:'partner',familyties:'partner',type:'partner'};
+const relOf=id=>DIL_REL[id]||'any';
+const relOk=(rel,kind)=>!rel||rel==='any'||rel===(REL_KIND[kind]||'other');
+const dilFor=(ids,kind)=>ids.filter(id=>relOk(relOf(id),kind));
+const QTAGS=()=>[...DILEMMAS.map(d=>[d[0],relOf(d[0])]),['wantsKids','partner'],...Object.keys(typeof TRAITS!=='undefined'?TRAITS:{}).map(k=>[k,'any'])];
+const relHead=rel=>`<div class="relhd"><b>${t('rel_'+rel)}</b><span>${t('rel_'+rel+'_s')}</span></div>`;
 function invitesOf(P){return Object.values(db.invites).filter(i=>i.owner===P.id)}
 function matchesOf(P){const out=[];Object.values(db.invites).forEach(i=>{if(i.owner===P.id&&i.invitee)out.push({code:i.code,label:i.label,partner:db.profiles[i.invitee]});if(i.invitee===P.id)out.push({code:i.code,label:db.profiles[i.owner]?.name,partner:db.profiles[i.owner]})});return out}
 function attach(code,P){const inv=db.invites[code];if(inv&&!inv.invitee&&inv.owner!==P.id){inv.invitee=P.id;save();return true}return false}
@@ -1884,7 +1906,7 @@ function renderSetup(){const P=S.setup;const seg=(k,opts)=>`<div class="seg" sty
   <div class="bar"><div><button class="btn ghost" data-a="${S.me&&S.me.complete?'done':'home'}">${t('back')}</button><button class="btn" data-a="setupGo">${t('cont')}</button></div></div>`+foot()}
 function stepHead(i){const st=STEPS[i];const left=Math.max(1,Math.round((STEPS.length-i)*0.85));
   return head()+`<div class="meta"><span>${t('stepOf',{a:i+2,b:STEPS.length+1})}</span><span>${t('minLeft',{n:left})}</span></div><div class="prog"><i style="width:${Math.round(100*(i+2)/(STEPS.length+1))}%"></i></div>
-  <h2 style="margin-top:12px">${t(st.k+'_t')}</h2><p class="stsub">${st.k==='market'?t('market_s'):t(st.k+'_s')}</p>
+  <h2 style="margin-top:12px">${t(st.k+'_t')}</h2><p class="stsub">${st.k==='market'?t('market_s'):((st.k==='must'||st.k==='deal')&&!g4State(st.k)?t(st.k+'_sc'):t(st.k+'_s'))}</p>
   ${i===0||st.k==='points'||st.k==='dil'||st.k==='market'?'':meter()}`}
 const ivf=v=>{const r=Math.round(v*10)/10,i=Math.floor(r);return {i,d:r>=100?0:Math.round((r-i)*10),r}};
 const fmtIq=v=>{const o=ivf(v);return o.r>=100?'100':o.i+(S.lang==='es'?',':'.')+o.d};
@@ -2046,7 +2068,7 @@ function renderDil(i){const P=S.me,es=S.lang==='es',ids=P.scen,n=ids.length;cons
   const dots=ids.map((x,j)=>`<i class="${j===q?'on':P.dil[x]!=null?'done':''}"></i>`).join('');
   const anim=S.dslide?' '+S.dslide:'';S.dslide='';
   if(S.dfin&&P.scen.every(x=>P.dil[x]!=null))return stepHead(i)+`<div class="dqmeta"><span>${t('qOf',{a:n,b:n})}</span><span class="dqdots">${ids.map(()=>'<i class="done"></i>').join('')}</span></div><div class="card dqdone"><div class="dqchk">✓</div><h3>${t('dqAll')}</h3><p class="sm">${t('dqAllS')}</p></div>`+navBar(i)+foot();
-  return stepHead(i)+`<div class="dqmeta"><span>${t('qOf',{a:q+1,b:n})}</span><span class="dqdots">${dots}</span></div><div class="dqwrap"><div class="card dqcard${anim}" id="dqc"><h3>${esc(es?d[2]:d[1])}</h3>${(es?d[4]:d[3]).map((o,j)=>`<button class="opt ${P.dil[id]===j?'on':''}" data-a="dil" data-id="${id}" data-v="${j}">${esc(o)}</button>`).join('')}</div></div>`+navBar(i)+foot()}
+  return stepHead(i)+relHead(relOf(id))+`<div class="dqmeta"><span>${t('qOf',{a:q+1,b:n})}</span><span class="dqdots">${dots}</span></div><div class="dqwrap"><div class="card dqcard${anim}" id="dqc"><h3>${esc(es?d[2]:d[1])}</h3>${(es?d[4]:d[3]).map((o,j)=>`<button class="opt ${P.dil[id]===j?'on':''}" data-a="dil" data-id="${id}" data-v="${j}">${esc(o)}</button>`).join('')}</div></div>`+navBar(i)+foot()}
 // ---------- done screen ----------
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -2331,14 +2353,16 @@ async function sendChat(){const el=document.getElementById('chatin');const txt=(
   try{await SAMPLE(msgs,{cache:false,onText:({text})=>{ans.c=text;paintChat()}})}catch(e){if(!ans.c)ans.c=t('chatErr');paintChat()}S.busy=false;render()}
 function renderSocial(i){const P=S.me,L=SOC[S.lang],n=SOCIAL_IDS.length;const q=Math.max(0,Math.min(n-1,S.sq||0));S.sq=q;const id=SOCIAL_IDS[q];const anim=S.dslide?' '+S.dslide:'';S.dslide='';
   const done=S.sqd===undefined?SOCIAL_IDS.every(x=>P.soc[x]!=null):S.sqd;const card=`<div class="card dqcard${anim}" id="dqc"><h3>${esc(L[Number(id.slice(1))-1])}</h3><div class="sc5">${[1,2,3,4,5].map(x=>`<button data-a="socans" data-id="${id}" data-v="${x}" class="${P.soc[id]===x?'on':''}">${x}</button>`).join('')}</div><div class="sc5l"><span>${t('scNever')}</span><span>${t('scAlways')}</span></div></div>`;
-  return stepHead(i)+(done?cqDone('sq'):cqMeta('sq',n,q,P.soc[id]!=null)+`<div class="dqwrap">${card}</div>`)+navBar(i)+foot()}
+  return stepHead(i)+(done?'':relHead('any'))+(done?cqDone('sq'):cqMeta('sq',n,q,P.soc[id]!=null)+`<div class="dqwrap">${card}</div>`)+navBar(i)+foot()}
 // ---------- match / report ----------
 function renderMatch(){const P=S.me,code=S.matchCode,inv=db.invites[code];if(!inv)return head()+foot();
   const other=db.profiles[inv.owner===P.id?inv.invitee:inv.owner];const open=isOpen(P,code);const credits=(db.wallet.credits||{})[P.id]||0;const promo=!!db.wallet.promo[P.id];
   const nameO=esc(other.name||'—');
   if(!open){const pk=(key,lbl,price,cop,sv)=>`<div class="pack"><div><b>${lbl}</b>${sv?`<br><small>${t('save',{s:'$'+sv})}</small>`:''}</div><div style="text-align:right"><b>$${price}</b>${S.lang==='es'?`<br><small>≈ COP ${cop.toLocaleString('es-CO')}</small>`:''}<br><span style="display:inline-block;margin-top:6px">${buyBtn(key,code)}</span></div></div>`;
-    return head()+`<h2>${t('matchTitle',{n:nameO})}</h2><p>${t('bothDone')} ${t('lockedSub')}</p>
-    <div class="card blur"><div class="big">88</div><p>Strong Match</p></div>
+    if(S.cmpgo!==code)return head()+`<h2>${t('cmpIntroT',{n:nameO})}</h2><p>${t('cmpIntroS')}</p><div class="card blur" aria-hidden="true"><div class="big">88</div><p>Strong Match</p></div><button class="btn" data-a="cmpgo" data-code="${code}">${t('cmpNow')}</button>
+    <div class="bar"><div><button class="btn ghost" data-a="backm">${t('back')}</button></div></div>`+foot();
+    return head()+`<h2>${t('matchTitle',{n:nameO})}</h2><p>${t('bothDone')} ${t('lockedSub')}</p><p class="sm"><b>${t('cmpFinal')}</b></p>
+    <div class="card blur" aria-hidden="true"><div class="big">88</div><p>Strong Match</p></div>
     ${credits>0?`<button class="btn" data-a="usecredit" data-code="${code}">${t('useCredit')}</button><p class="sm">${t('credits',{n:credits})}</p>`:''}
     <div class="card">${packPicker(code)}</div>
     <p class="sm">${t('packTxt')}</p><div class="addrow"><input id="promo" placeholder="${t('promoPh')}" autocomplete="off"><button class="btn sm2" data-a="promo" data-code="${code}">${t('apply')}</button></div>${S.promoMsg?`<p class="sm" style="color:${S.promoMsg==='promoOk'?'var(--ok)':'var(--bad)'}">${t(S.promoMsg)}</p>`:''}
@@ -2351,8 +2375,8 @@ function renderMatch(){const P=S.me,code=S.matchCode,inv=db.invites[code];if(!in
   const strA=R.ab.strengths.map(x=>`<span class="tag">${esc(traitName(x.id))}</span>`).join('');const strB=R.ba.strengths.map(x=>`<span class="tag">${esc(traitName(x.id))}</span>`).join('');
   const conf=R.conflicts.map(c=>{const byMe=c.by==='A';return `<li>${t('confLine',{who:byMe?t('whoYou'):nameO,x:esc(negName(c.id)),w:byMe?t('whoYou'):nameO,w2:byMe?nameO:t('whoYou')})}</li>`}).join('');
   const gaps=R.ab.gaps.map(x=>x.id);const gapsB=R.ba.gaps.map(x=>x.id);
-  const diffs=R.shared.diffs.map(id=>{const d=DILEMMAS.find(x=>x[0]===id);return S.lang==='es'?d[2]:d[1]});
-  const kidsDiff=P.wantsKids&&other.wantsKids&&kidsCompat(P,other)===0;
+  const diffs=dilFor(R.shared.diffs,kind).map(id=>{const d=DILEMMAS.find(x=>x[0]===id);return S.lang==='es'?d[2]:d[1]});
+  const kidsDiff=relOk('partner',kind)&&P.wantsKids&&other.wantsKids&&kidsCompat(P,other)===0;
   const qs=[];gaps.slice(0,2).forEach(id=>qs.push(t('q_gap',{x:esc(traitName(id)).toLowerCase(),n:nameO,l:lvTxt(bl(other,id)).toLowerCase()})));
   R.conflicts.slice(0,1).forEach(c=>qs.push(t('q_conf',{x:esc(negName(c.id)).toLowerCase(),w:c.by==='A'?t('whoYou'):nameO})));
   diffs.slice(0,2).forEach(s=>qs.push(t('q_diff',{s:esc(s)})));qs.push(t('q_gen'));
@@ -2360,21 +2384,25 @@ function renderMatch(){const P=S.me,code=S.matchCode,inv=db.invites[code];if(!in
   const qa=Math.round(iqExact(P)),qb=Math.round(iqExact(other));const tg=a=>a.slice(0,2).map(x=>`<span class="tag">${esc(traitName(x.id))}</span>`).join('')||'<span class="sm">–</span>';
   const mem=P.mem&&P.mem.start&&!P.mem.cancelled;
   const hero=`<div class="card mhero"><div class="mpair"><div class="mp">${avatar(P,'xl')}<b>${t('whoYou')}</b><span class="eq">${qa}</span><small>${t('eqLbl')}</small></div><div class="mmid">${ring(R.overall)}<span class="band b-${R.band}">${t('b_'+R.band)}</span></div><div class="mp">${avatar(other,'xl')}<b>${nameO}</b><span class="eq" style="color:var(--teal)">${qb}</span><small>${t('eqLbl')}</small></div></div><p class="mbt">${t('bt_'+R.band)}</p>
-  <div class="mqs"><div><small>${t('qsStr')}</small>${tg(R.ab.strengths)}${tg(R.ba.strengths)}</div><div><small>${t('qsWk')}</small>${(gaps.length||gapsB.length)?[...gaps.slice(0,1),...gapsB.slice(0,1)].map(id=>`<span class="tag">${esc(traitName(id))}</span>`).join(''):'<span class="sm">–</span>'}</div></div></div>
-  <div class="card coachc"><h3>${t('coachT')}</h3><p class="sm">${t('coachS')}</p>${mem?`<p class="sm"><b>${t('coachOn')}</b></p>`:`<div class="coachrow"><b>${t('memPrice')}</b>${buyBtn('sub',code)}</div>`}</div>
-  <button class="btn ghost sm2 mtog" data-a="mfull">${t(S.mfull?'mHide':'mShow')}</button><div class="mdet" ${S.mfull?'':'hidden'}>`
-  return head()+`<h2>${t('matchTitle',{n:nameO})}</h2>${hero}
-  <div class="card" style="text-align:center">${R.capped?`<p class="sm" style="color:var(--warn)">${t('capNote')}</p>`:''}
+  <div class="mqs"><div><small>${t('qsStr')}</small>${tg(R.ab.strengths)}${tg(R.ba.strengths)}</div><div><small>${t('qsWk')}</small>${(gaps.length||gapsB.length)?[...gaps.slice(0,1),...gapsB.slice(0,1)].map(id=>`<span class="tag">${esc(traitName(id))}</span>`).join(''):'<span class="sm">–</span>'}</div></div></div>`
+  const ct=S.ctab||'sim';const tabs=[['sim','ct_sim'],['dif','ct_dif'],['imp','ct_imp'],['coach','ct_coach']];
+  const tabSim=`  <div class="card" style="text-align:center">${R.capped?`<p class="sm" style="color:var(--warn)">${t('capNote')}</p>`:''}
    <div class="meta" style="margin-top:10px"><span>${t('scale')}</span></div><div class="scale">${bands.map(b=>`<div class="${b===R.band?'on':''}">${ranges[b]}<br>${t('bs_'+b)}</div>`).join('')}</div></div>
   <div class="grid2"><div class="card"><small>${t('youMeet',{n:nameO})}</small><div class="big">${A.score}</div></div><div class="card"><small>${t('theyMeet',{n:nameO})}</small><div class="big" style="color:var(--teal)">${B.score}</div></div></div>
   <div class="card"><p class="sm" style="margin:0 0 6px"><span style="color:var(--pink)">■</span> ${t('legendA',{n:nameO})}<br><span style="color:var(--teal)">■</span> ${t('legendB',{n:nameO})}</p>${cats.map(catRow).join('')}<p class="sm">${t('complete')}: ${R.complete}%</p></div>
-  <div class="card ${R.conflicts.length?'bad':'good'}"><h3>${t('conflictsT')}</h3>${R.conflicts.length?`<ul>${conf}</ul>`:`<p>${t('noConf')}</p>`}</div>
   ${(()=>{const a1=socialProfile(P.soc),b1=socialProfile(other.soc);return a1&&b1?`<div class="card"><h3>${t('steadyT')}</h3>${bar(t('eqYou'),a1.steady)}${bar(t('eqThem',{n:nameO}),b1.steady)}<p class="sm">${t('eqNote')}</p></div>`:''})()}<div class="card"><h3>${t('strT')}</h3><p class="sm">${t('youMeet',{n:nameO})}</p>${strA||'<p class="sm">–</p>'}<p class="sm" style="margin-top:8px">${t('theyMeet',{n:nameO})}</p>${strB||'<p class="sm">–</p>'}</div>
-  ${gaps.length||gapsB.length?`<div class="card warn"><h3>${t('gapT')}</h3><p class="sm">${t('gapNote')}</p>${gaps.map(id=>`<span class="tag">${esc(traitName(id))}</span>`).join('')}${gapsB.length?`<p class="sm" style="margin-top:8px">${nameO}:</p>${gapsB.map(id=>`<span class="tag">${esc(traitName(id))}</span>`).join('')}`:''}</div>`:''}
-  ${(R.ab.accepted.length||R.ba.accepted.length)?`<div class="card"><h3>${t('accT')}</h3>${[...new Set([...R.ab.accepted,...R.ba.accepted])].map(id=>`<span class="tag">${esc(negName(id))}</span>`).join('')}</div>`:''}
-  ${(diffs.length||kidsDiff)?`<div class="card warn"><h3>${t('diffT')}</h3><ul>${diffs.map(s=>`<li>${esc(s)}</li>`).join('')}${kidsDiff?`<li>${t('kidsDiff')}</li>`:''}</ul></div>`:''}
-  <div class="card"><h3>${t('askT')}</h3><ul>${qs.map(q=>`<li>${q}</li>`).join('')}</ul>${tips.length?`<h3 style="margin-top:12px">${t('tryT')}</h3><ul>${tips.map(q=>`<li>${q}</li>`).join('')}</ul>`:''}</div>
-  </div><p class="sm">${t('disc')}</p><p class="sm">${t('keepNote')}</p><div class="bar"><div><button class="btn ghost" data-a="backm">${t('back')}</button> <button class="btn ghost" data-a="print">${t('saveCopy')}</button></div></div>`+foot()}
+  ${(R.ab.accepted.length||R.ba.accepted.length)?`<div class="card"><h3>${t('accT')}</h3>${[...new Set([...R.ab.accepted,...R.ba.accepted])].map(id=>`<span class="tag">${esc(negName(id))}</span>`).join('')}</div>`:''}`;
+  const tabDif=`  <div class="card ${R.conflicts.length?'bad':'good'}"><h3>${t('conflictsT')}</h3>${R.conflicts.length?`<ul>${conf}</ul>`:`<p>${t('noConf')}</p>`}</div>
+  ${(diffs.length||kidsDiff)?`<div class="card warn"><h3>${t('diffT')}</h3><ul>${diffs.map(s=>`<li>${esc(s)}</li>`).join('')}${kidsDiff?`<li>${t('kidsDiff')}</li>`:''}</ul></div>`:''}`;
+  const tabImp=`  ${gaps.length||gapsB.length?`<div class="card warn"><h3>${t('gapT')}</h3><p class="sm">${t('gapNote')}</p>${gaps.map(id=>`<span class="tag">${esc(traitName(id))}</span>`).join('')}${gapsB.length?`<p class="sm" style="margin-top:8px">${nameO}:</p>${gapsB.map(id=>`<span class="tag">${esc(traitName(id))}</span>`).join('')}`:''}</div>`:''}
+  <div class="card"><h3>${t('askT')}</h3><ul>${qs.map(q=>`<li>${q}</li>`).join('')}</ul>${tips.length?`<h3 style="margin-top:12px">${t('tryT')}</h3><ul>${tips.map(q=>`<li>${q}</li>`).join('')}</ul>`:''}</div>`;
+  const solo=(PREVIEW||PAY_ON)&&canPay(S.me);const tabCoach=`<div class="card coachc"><h3>${t('ct_coach')}</h3><p class="sm">${t('cmpCoachS',{n:nameO})}</p>${mem?`<p class="sm"><b>${t('coachOn')}</b></p>`:''}<div class="coachbtns"><button class="btn" data-a="sub" data-v="csub">${t('cmpSolo')}</button><button class="btn" data-a="sub" data-v="cpair">${t('cmpPair')}</button></div></div>`;
+  const tabBody={sim:tabSim,dif:tabDif,imp:tabImp,coach:tabCoach}[ct]||tabSim;
+  const saved=!!(P.savedCmp&&P.savedCmp[code]);
+  return head()+`<h2>${t('matchTitle',{n:nameO})}</h2>${hero}
+  <div class="ctabs" role="tablist">${tabs.map(x=>`<button role="tab" aria-selected="${ct===x[0]}" class="${ct===x[0]?'on':''}" data-a="ctab" data-v="${x[0]}">${t(x[1])}</button>`).join('')}</div>
+  ${tabBody}
+  <p class="sm">${t('disc')}</p><p class="sm">${t('keepNote')}</p><div class="cact"><button class="btn ghost sm2" data-a="cmpsave" data-code="${code}">${t(saved?'cmpSaved':'cmpSave')}</button><button class="btn ghost sm2" data-a="print">${t('cmpDl')}</button><button class="btn ghost sm2" data-a="cmpshare" data-code="${code}">${t('cmpShare')}</button></div><div class="bar"><div><button class="btn ghost" data-a="backm">${t('back')}</button></div></div>`+foot()}
 
 // ---------- sign-up gate (mock in preview; production = shell One ID + Turnstile) ----------
 const CC_PRI=['US','CO','MX','CA','GB','ES','BR','AR','PE','CL'];
@@ -2554,6 +2582,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='alertn'){const A=S.me.alerts||(S.me.alerts={n:1,t1:'08:00',t2:'19:00'});A.n=Number(d.v);persist();S.keepScroll=true;render();return}
   if(a==='mkinv'){const el=document.getElementById('invn');const label=(el.value||'').trim();if(!label){toast(t('invNeed'));el.focus();return}const code=mkCode();const kd=S.invKind||'partner';db.invites[code]={code,owner:S.me.id,label,kind:KINDS.includes(kd)?kd:'partner',invitee:null,created:Date.now()};save();S.share=code;render();return}
   if(a==='print'){window.print();return}
+  if(a==='cmpgo'){S.cmpgo=d.code;render();window.scrollTo(0,0);return}
+  if(a==='ctab'){S.ctab=d.v;S.keepScroll=true;render();return}
+  if(a==='cmpsave'){const P=S.me,c=d.code;P.savedCmp=P.savedCmp||{};const was=!!P.savedCmp[c];if(was)delete P.savedCmp[c];else P.savedCmp[c]=Date.now();save();render();
+    window.__cmpSeq=window.__cmpSeq||{};const my=(window.__cmpSeq[c]=(window.__cmpSeq[c]||0)+1),latest=()=>window.__cmpSeq[c]===my;
+    window.__cmpAck=window.__cmpAck||{};window.__cmpBase=window.__cmpBase||{};window.__cmpPend=window.__cmpPend||{};let sent=null;const undo=()=>{if(!latest())return;const tgt=(c in window.__cmpAck)?window.__cmpAck[c]:window.__cmpBase[c];if(tgt)P.savedCmp[c]=P.savedCmp[c]||Date.now();else delete P.savedCmp[c];save();render()};
+    if(!(db.auth&&db.auth.a)){toast(t(was?'cmpUnsavedT':'cmpSavedLocal'));return}
+    if(!(window.__cmpPend[c]>0))window.__cmpBase[c]=was;window.__cmpPend[c]=(window.__cmpPend[c]||0)+1;
+    window.__cmpQ=(window.__cmpQ||Promise.resolve()).then(()=>{sent=!!(P.savedCmp&&P.savedCmp[c]);const b={me:S.me,wallet:db.wallet,profiles:Object.fromEntries(Object.entries(db.profiles).slice(0,40)),invites:db.invites};
+    return fetch(ONEID+'/rest/v1/rpc/match_state_put',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+db.auth.a},body:JSON.stringify({b})}).then(r=>{if(!r.ok)throw 0;window.__cmpAck[c]=sent;if(latest())toast(t(was?'cmpUnsavedT':'cmpSavedT'))})}).catch(()=>{if(latest()){undo();toast(t('cmpSaveFail'))}}).then(()=>{window.__cmpPend[c]=Math.max(0,(window.__cmpPend[c]||1)-1)});return}
+  if(a==='cmpshare'){const inv=db.invites[d.code];const R=inv&&matchScore(S.me,db.profiles[inv.owner===S.me.id?inv.invitee:inv.owner],inv.kind||'partner');const m=t('cmpShareMsg',{b:R?t('b_'+R.band):''}),u='https://www.oneworldlabs.ai/match/';if(navigator.share){navigator.share({title:'OneSocial',text:m,url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(m+' '+u)}catch(e){}toast(t('cmpCopied'))}return}
   if(a==='mfull'){S.mfull=!S.mfull;S.keepScroll=true;render();return}
   if(a==='phdel'){delete S.me.photo;if(db.profiles[S.me.id])delete db.profiles[S.me.id].photo;save();persist();S.keepScroll=true;render();return}
   if(a==='tray'){S.trayOpen=!S.trayOpen;S.keepScroll=true;render();return}
