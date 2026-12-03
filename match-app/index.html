@@ -1832,13 +1832,20 @@ const QTAGS=()=>[...DILEMMAS.map(d=>[d[0],relOf(d[0])]),['wantsKids','partner'],
 const relHead=rel=>`<div class="relhd"><b>${t('rel_'+rel)}</b><span>${t('rel_'+rel+'_s')}</span></div>`;
 function invitesOf(P){return Object.values(db.invites).filter(i=>i.owner===P.id)}
 function matchesOf(P){const out=[];Object.values(db.invites).forEach(i=>{if(i.owner===P.id&&i.invitee)out.push({code:i.code,label:i.label,partner:db.profiles[i.invitee]});if(i.invitee===P.id)out.push({code:i.code,label:db.profiles[i.owner]?.name,partner:db.profiles[i.owner]})});return out}
+function rpcAnon(fn,body,cb){fetch(ONEID+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null).then(cb).catch(()=>cb(null))}
+function rpcAuth(fn,body,cb){authTok(tok=>{if(!tok){cb(null);return}fetch(ONEID+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+tok},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null).then(cb).catch(()=>cb(null))})}
+function srvPeek(code){rpcAnon('match_peek_invite',{p_code:code},j=>{if(!j||!j.name||S.invite!==code)return;const k=KINDS.includes(j.kind)?j.kind:'partner';S.inviter={n:String(j.name).slice(0,30),k};S.inviteTaken=!!j.taken;if(S.screen==='home')render()})}
+function srvCreateInvite(label,kind,cb){let done=false;const fin=c=>{if(done)return;done=true;cb(c)};const to=setTimeout(()=>fin(mkCode()),3000);rpcAuth('match_create_invite',{p_label:label,p_kind:kind},j=>{clearTimeout(to);fin(typeof j==='string'&&/^[A-Z0-9]{6}$/.test(j)?j:mkCode())})}
+function srvAccept(code){if(code)rpcAuth('match_accept_invite',{p_code:code},()=>{})}
 function attach(code,P){const inv=db.invites[code];if(inv&&!inv.invitee&&inv.owner!==P.id){inv.invitee=P.id;save();return true}return false}
 function boot(){applyTheme();
-  const h=(location.hash||'').replace('#','');const q=new URLSearchParams(location.search).get('i');
+  const h=(location.hash||'').replace('#','');const QP=new URLSearchParams(PQS),q=QP.get('i')||new URLSearchParams(location.search).get('i'),rq=QP.get('r');
   const m=/^i-([A-Z0-9]{6})(?:~([^~]*)~([a-z]+))?$/i.exec(h);S.invite=(m&&m[1].toUpperCase())||(q&&q.toUpperCase())||null;if(m&&m[2]){try{S.inviter={n:decodeURIComponent(m[2]),k:m[3].toLowerCase()}}catch(e){}}
+  if(!S.inviter&&S.invite&&rq){const i2=rq.lastIndexOf('~');const nn=(i2>0?rq.slice(0,i2):rq).slice(0,30),kk=i2>0?rq.slice(i2+1).toLowerCase():'partner';if(nn)S.inviter={n:nn,k:KINDS.includes(kk)?kk:'partner'}}
+  if(S.invite)srvPeek(S.invite);
   S.ccy=ls.get('om_ccy')||undefined;fxLoad();
   const id=ls.get('om_me');if(id&&db.profiles[id]){S.me=db.profiles[id];S.lang=S.me.lang||S.lang;if(EMBED&&URLLANG){S.lang=normLang(URLLANG);S.me.lang=S.lang}
-    if(S.invite&&S.me.complete)attach(S.invite,S.me);S.screen=S.me.complete?'done':'home';if(S.me.complete)S.tab='today';if(S.me.complete&&needTrial(S.me))S.screen='trial'}
+    if(S.invite&&S.me.complete){attach(S.invite,S.me);srvAccept(S.invite)}S.screen=S.me.complete?'done':'home';if(S.me.complete)S.tab='today';if(S.me.complete&&needTrial(S.me))S.screen='trial'}
   const qp=new URLSearchParams(PQS),pid=ls.get('om_pend');
   if(S.me&&PAID_RET&&pid&&(db.wallet.pending||{})[pid])settlePaid(pid);
   if(qp.get('paid')||qp.get('checkout')){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}try{if(PQS!==location.search)window.parent.history.replaceState(null,'',window.parent.location.pathname)}catch(e){}}
@@ -2316,7 +2323,7 @@ function renderSettings(){const P=S.me;const dark=document.documentElement.getAt
   <p class="sm">${t('disc')}</p>`}
 
 const BASE_PREVIEW='https://www.oneworldlabs.ai/match-preview/';
-const shortUrl=code=>{const v=db.invites[code]||{},o=db.profiles[v.owner]||S.me||{};const x=encodeURIComponent((o.name||'').slice(0,30))+'~'+(v.kind||'partner');return (PREVIEW?BASE_PREVIEW:'https://go.oneworldlabs.ai/m/')+(PREVIEW?'#i-'+code+'~'+x:code+'?r='+x)};
+const shortUrl=code=>{const v=db.invites[code]||{},o=db.profiles[v.owner]||S.me||{};const x=encodeURIComponent((o.name||'').slice(0,30))+'~'+(v.kind||'partner');if(EMBED)return 'https://app.oneworldlabs.ai/match/today?i='+code+'&r='+x;return (PREVIEW?BASE_PREVIEW:'https://go.oneworldlabs.ai/m/')+(PREVIEW?'#i-'+code+'~'+x:code+'?r='+x)};
 const INVK={parent:'child',child:'parent'};
 const shareText=code=>{const k=(db.invites[code]||{}).kind||'partner',n=(S.me&&S.me.name)||'A friend';if(k==='other')return t('shareMsg2',{n});return t('shareMsg3',{n,r:(S.lang==='es'&&k==='friend')?'amigo/a':t('kind_'+(INVK[k]||k)).toLowerCase()})};
 function shareSheet(){const c=S.share;if(!c)return '';const u=shortUrl(c),m=shareText(c)+' '+u;
@@ -2509,7 +2516,7 @@ function nextStep(){const P=S.me;P.tips=P.tips||{};const cs=STEPS[P.step];P.iqBa
   if(!tip){advance();return}
   S.grade={tip};S.tip=tip;render()}
 function advance(){const P=S.me;let i=P.step+1;if(STEPS[i]&&STEPS[i].k==='points'&&!P.must.length)i++;S.coach=null;
-  if(i>=STEPS.length){P.complete=true;snapshot(P);track('test_complete',{inv:S.invite?1:0});if(S.invite&&attach(S.invite,P))track('invitee_complete');S.tab='me';S.dfin=0;S.screen='think';persist();render();setTimeout(()=>{if(S.screen==='think'){if(!P.acct){S.screen='teaser';render();return}if(needTrial(P)){S.screen='trial';render();window.scrollTo(0,0);return}S.screen='reveal';render();runReveal()}},2900);return}
+  if(i>=STEPS.length){P.complete=true;snapshot(P);track('test_complete',{inv:S.invite?1:0});if(S.invite){srvAccept(S.invite);if(attach(S.invite,P))track('invitee_complete')}S.tab='me';S.dfin=0;S.screen='think';persist();render();setTimeout(()=>{if(S.screen==='think'){if(!P.acct){S.screen='teaser';render();return}if(needTrial(P)){S.screen='trial';render();window.scrollTo(0,0);return}S.screen='reveal';render();runReveal()}},2900);return}
   P.step=i;S.dfin=0;S.dq=0;S.mq=0;S.sq=0;S.rq=0;S.mqd=undefined;S.sqd=undefined;S.tph='pick';persist();render()}
 function prevStep(){S.goBack=1;const P=S.me;let i=P.step-1;if(STEPS[i]&&STEPS[i].k==='points'&&!P.must.length)i--;S.coach=null;if(i<0){S.setup=P;S.screen='setup'}else{P.step=i;S.mq=0;S.sq=0;S.rq=0;S.mqd=undefined;S.sqd=undefined;S.tph='pick'}persist();render()}
 function demoPartner(code){const inv=db.invites[code];const o=db.profiles[inv.owner];const rr=a=>a[Math.floor(Math.random()*a.length)];
@@ -2602,7 +2609,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='drawerx'){if(d.a==='drawerx'&&e.target.classList.contains('drawerbg')||e.target.closest('button.x')){S.drawer=false;S.keepScroll=true;render()}return}
   if(a==='bell'){S.tab='today';S.screen='done';render();setTimeout(()=>{const el=document.getElementById('alertsbox');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
   if(a==='alertn'){const A=S.me.alerts||(S.me.alerts={n:1,t1:'08:00',t2:'19:00'});A.n=Number(d.v);persist();const sg=document.querySelector('.seg3');if(sg){sg.style.setProperty('--i',A.n);sg.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===A.n));setTimeout(()=>{S.keepScroll=true;render()},180);return}S.keepScroll=true;render();return}
-  if(a==='mkinv'){const el=document.getElementById('invn');const label=(el.value||'').trim();if(!label){toast(t('invNeed'));el.focus();return}const code=mkCode();const kd=S.invKind||'partner';db.invites[code]={code,owner:S.me.id,label,kind:KINDS.includes(kd)?kd:'partner',invitee:null,created:Date.now()};save();S.share=code;render();return}
+  if(a==='mkinv'){const el=document.getElementById('invn');const label=(el.value||'').trim();if(!label){toast(t('invNeed'));el.focus();return}const kd=S.invKind||'partner',kind=KINDS.includes(kd)?kd:'partner';srvCreateInvite(label,kind,code=>{db.invites[code]={code,owner:S.me.id,label,kind,invitee:null,created:Date.now()};save();S.share=code;render()});return}
   if(a==='print'){window.print();return}
   if(a==='cmpgo'){S.cmpgo=d.code;render();window.scrollTo(0,0);return}
   if(a==='ctab'){S.ctab=d.v;S.keepScroll=true;render();return}
