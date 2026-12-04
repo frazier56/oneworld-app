@@ -1832,13 +1832,26 @@ const QTAGS=()=>[...DILEMMAS.map(d=>[d[0],relOf(d[0])]),['wantsKids','partner'],
 const relHead=rel=>`<div class="relhd"><b>${t('rel_'+rel)}</b><span>${t('rel_'+rel+'_s')}</span></div>`;
 function invitesOf(P){return Object.values(db.invites).filter(i=>i.owner===P.id)}
 function matchesOf(P){const out=[];Object.values(db.invites).forEach(i=>{if(i.owner===P.id&&i.invitee)out.push({code:i.code,label:i.label,partner:db.profiles[i.invitee]});if(i.invitee===P.id)out.push({code:i.code,label:db.profiles[i.owner]?.name,partner:db.profiles[i.owner]})});return out}
+function rpcAnon(fn,body,cb){fetch(ONEID+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null).then(cb).catch(()=>cb(null))}
+function rpcAuth(fn,body,cb){authTok(tok=>{if(!tok){cb(null);return}fetch(ONEID+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+tok},body:JSON.stringify(body)}).then(r=>r.ok?r.json():null).then(cb).catch(()=>cb(null))})}
+function srvPeek(code){rpcAnon('match_peek_invite',{p_code:code},j=>{if(!j||!j.name||S.invite!==code)return;const k=KINDS.includes(j.kind)?j.kind:'partner';S.inviter={n:String(j.name).slice(0,30),k};S.inviteTaken=!!j.taken;if(S.screen==='home'||S.screen==='done')render()})}
+function srvCreateInvite(label,kind,cb){let done=false;const fin=c=>{if(done)return;done=true;cb(c)};const to=setTimeout(()=>fin(mkCode()),3000);rpcAuth('match_create_invite',{p_label:label,p_kind:kind},j=>{clearTimeout(to);fin(typeof j==='string'&&/^[A-Z0-9]{6}$/.test(j)?j:mkCode())})}
+function accKey(tok,code){try{const p=JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p&&p.sub?'om_acc_'+p.sub+'_'+code:null}catch(e){return null}}
+function srvAccept(code){if(!code||S.accDone===code)return;authTok(tok=>{if(!tok||S.accDone===code)return;const key=accKey(tok,code);try{if(key&&localStorage.getItem(key)){S.accDone=code;return}}catch(e){}S.accDone=code;fetch(ONEID+'/rest/v1/rpc/match_accept_invite',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+tok},body:JSON.stringify({p_code:code})}).then(r=>{if(r&&r.ok){try{if(key)localStorage.setItem(key,'1')}catch(e){}}else S.accDone=null}).catch(()=>{S.accDone=null})})}
+function acceptPending(){if(S.invite&&S.me&&S.me.complete){attach(S.invite,S.me);srvAccept(S.invite)}}
 function attach(code,P){const inv=db.invites[code];if(inv&&!inv.invitee&&inv.owner!==P.id){inv.invitee=P.id;save();return true}return false}
+function parentHash(){try{if(window.parent!==window&&/[?&]embed=1/.test(location.search))return window.parent.location.hash||''}catch(e){}return ''}
+function readInvite(){if(S.invite)return;const QP=new URLSearchParams(PQS),q=QP.get('i')||new URLSearchParams(location.search).get('i'),rq=QP.get('r');
+  const rx=/^i-([A-Z0-9]{6})(?:~([^~]*)~([a-z]+))?$/i;let m=rx.exec((location.hash||'').replace('#',''));if(!m)m=rx.exec(parentHash().replace('#',''));
+  S.invite=(m&&m[1].toUpperCase())||(q&&q.toUpperCase())||null;if(!S.invite)return;if(m&&m[2]){try{S.inviter={n:decodeURIComponent(m[2]),k:m[3].toLowerCase()}}catch(e){}}
+  if(!S.inviter&&rq){const i2=rq.lastIndexOf('~');const nn=(i2>0?rq.slice(0,i2):rq).slice(0,30),kk=i2>0?rq.slice(i2+1).toLowerCase():'partner';if(nn)S.inviter={n:nn,k:KINDS.includes(kk)?kk:'partner'}}
+  srvPeek(S.invite)}
+function invBanner(){return S.invite&&S.inviter&&S.inviter.n?`<div class="card good"><h3>${t('invitedBy',{n:esc(S.inviter.n)})}</h3><p class="sm">${t('invitedAs',{k:t('kindAs_'+S.inviter.k)})}</p></div>`:''}
 function boot(){applyTheme();
-  const h=(location.hash||'').replace('#','');const q=new URLSearchParams(location.search).get('i');
-  const m=/^i-([A-Z0-9]{6})(?:~([^~]*)~([a-z]+))?$/i.exec(h);S.invite=(m&&m[1].toUpperCase())||(q&&q.toUpperCase())||null;if(m&&m[2]){try{S.inviter={n:decodeURIComponent(m[2]),k:m[3].toLowerCase()}}catch(e){}}
+  readInvite();
   S.ccy=ls.get('om_ccy')||undefined;fxLoad();
   const id=ls.get('om_me');if(id&&db.profiles[id]){S.me=db.profiles[id];S.lang=S.me.lang||S.lang;if(EMBED&&URLLANG){S.lang=normLang(URLLANG);S.me.lang=S.lang}
-    if(S.invite&&S.me.complete)attach(S.invite,S.me);S.screen=S.me.complete?'done':'home';if(S.me.complete)S.tab='today';if(S.me.complete&&needTrial(S.me))S.screen='trial'}
+    acceptPending();S.screen=S.me.complete?'done':'home';if(S.me.complete)S.tab='today';if(S.me.complete&&needTrial(S.me))S.screen='trial'}
   const qp=new URLSearchParams(PQS),pid=ls.get('om_pend');
   if(S.me&&PAID_RET&&pid&&(db.wallet.pending||{})[pid])settlePaid(pid);
   if(qp.get('paid')||qp.get('checkout')){try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}try{if(PQS!==location.search)window.parent.history.replaceState(null,'',window.parent.location.pathname)}catch(e){}}
@@ -2316,7 +2329,7 @@ function renderSettings(){const P=S.me;const dark=document.documentElement.getAt
   <p class="sm">${t('disc')}</p>`}
 
 const BASE_PREVIEW='https://www.oneworldlabs.ai/match-preview/';
-const shortUrl=code=>{const v=db.invites[code]||{},o=db.profiles[v.owner]||S.me||{};const x=encodeURIComponent((o.name||'').slice(0,30))+'~'+(v.kind||'partner');return (PREVIEW?BASE_PREVIEW:'https://go.oneworldlabs.ai/m/')+(PREVIEW?'#i-'+code+'~'+x:code+'?r='+x)};
+const shortUrl=code=>{const v=db.invites[code]||{},o=db.profiles[v.owner]||S.me||{};const x=encodeURIComponent((o.name||'').slice(0,30))+'~'+(v.kind||'partner');if(EMBED)return 'https://app.oneworldlabs.ai/match/today?i='+code+'&r='+x;return (PREVIEW?BASE_PREVIEW:'https://go.oneworldlabs.ai/m/')+(PREVIEW?'#i-'+code+'~'+x:code+'?r='+x)};
 const INVK={parent:'child',child:'parent'};
 const shareText=code=>{const k=(db.invites[code]||{}).kind||'partner',n=(S.me&&S.me.name)||'A friend';if(k==='other')return t('shareMsg2',{n});return t('shareMsg3',{n,r:(S.lang==='es'&&k==='friend')?'amigo/a':t('kind_'+(INVK[k]||k)).toLowerCase()})};
 function shareSheet(){const c=S.share;if(!c)return '';const u=shortUrl(c),m=shareText(c)+' '+u;
@@ -2354,7 +2367,7 @@ function renderToday(){const P=S.me;if(S.sub==='csub'||S.sub==='cpair')return re
   const cOn=coachOn(P),lim=cOn?PLEN:FREE_DAYS,locked=!cOn&&nd>=FREE_DAYS;
   const planCard=`<div class="card plan"><div class="iqpill">${cOn?(allD?t('plDone'):t('plDay',{n:nd+(dT?0:1)})):t('freeStarter')}</div><h3>${t(cOn?'plT':'plFreeT')}</h3><p class="sm">${cOn?(allD?t('plAll'):t('plSub')):(locked?t('plFreeDone'):t('plFreeSub'))}</p><div class="plbar"><i style="width:${Math.min(100,Math.round(nd/lim*100))}%"></i></div><div class="plrow"><b>${t('plProgN',{n:Math.min(nd,lim),m:lim})}</b><span>${cOn?(allD?t('plUnlocked'):t('plToGo',{n:PLEN-nd})):(locked?'':t('plToGo',{n:FREE_DAYS-nd}))}</span></div>${locked?`<button class="btn sm2" data-a="sub" data-v="csub" style="margin-top:10px">${t('plUnlockBtn')}</button>`:''}${allD&&rtOK(P)?`<button class="btn sm2" data-a="retake" style="margin-top:10px">${t('retakeBtn')}</button>`:''}</div>`;
   const doBtn=allD||locked?'':dT?`<p class="ciok">✓ ${t('plDoneToday')}</p>`:`<button class="btn" data-a="exdone" style="margin-top:6px">${t('plMark')}</button>`;
-  return `<div class="stat"><div class="card"><small>${t('practice')}</small><div class="big">${st.pts}</div></div><div class="card"><small>${t('streak')}</small><div class="big">${st.streak}</div></div></div>${planCard}
+  return invBanner()+`<div class="stat"><div class="card"><small>${t('practice')}</small><div class="big">${st.pts}</div></div><div class="card"><small>${t('streak')}</small><div class="big">${st.streak}</div></div></div>${planCard}
   ${locked?`<div class="card"><small>${t('plTodayEx')}</small><h3 style="margin-top:4px">🔒 ${t('exLocked')}</h3><p class="sm">${t('exLockedS')}</p><button class="btn sm2" data-a="sub" data-v="csub">${t('getStarted')}</button></div>`:`<div class="card"><div class="iqpill">${t('minShort',{n:ex[2]})}</div><small>${dT&&!allD?t('plTomorrow'):t('plTodayEx')}</small><h3 style="margin-top:4px">${esc(exName(ex))}</h3><p class="sm plwhy">${t('plWhy',{a:t('ar_'+ex[1])})}</p><ol class="steps">${exSteps(ex).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${doBtn}</div>`}
   ${alertsCard(P)}${offerCard('mem',P)}${offerCard('pair',P)}<div class="card"><h3>${t('checkT')}</h3><label>${t('howDay')}</label><div class="mood">${mood.map(m=>`<button data-a="mood" data-v="${m}" class="${ci.mood===m?'on':''}">${t('m_'+m)}</button>`).join('')}</div>
    <label>${t('didIt')}</label><div class="mood">${done.map(m=>`<button data-a="didit" data-v="${m}" class="${ci.done===m?'on':''}">${t('d_'+m)}</button>`).join('')}</div>
@@ -2509,7 +2522,7 @@ function nextStep(){const P=S.me;P.tips=P.tips||{};const cs=STEPS[P.step];P.iqBa
   if(!tip){advance();return}
   S.grade={tip};S.tip=tip;render()}
 function advance(){const P=S.me;let i=P.step+1;if(STEPS[i]&&STEPS[i].k==='points'&&!P.must.length)i++;S.coach=null;
-  if(i>=STEPS.length){P.complete=true;snapshot(P);track('test_complete',{inv:S.invite?1:0});if(S.invite&&attach(S.invite,P))track('invitee_complete');S.tab='me';S.dfin=0;S.screen='think';persist();render();setTimeout(()=>{if(S.screen==='think'){if(!P.acct){S.screen='teaser';render();return}if(needTrial(P)){S.screen='trial';render();window.scrollTo(0,0);return}S.screen='reveal';render();runReveal()}},2900);return}
+  if(i>=STEPS.length){P.complete=true;snapshot(P);track('test_complete',{inv:S.invite?1:0});if(S.invite){srvAccept(S.invite);if(attach(S.invite,P))track('invitee_complete')}S.tab='me';S.dfin=0;S.screen='think';persist();render();setTimeout(()=>{if(S.screen==='think'){if(!P.acct){S.screen='teaser';render();return}if(needTrial(P)){S.screen='trial';render();window.scrollTo(0,0);return}S.screen='reveal';render();runReveal()}},2900);return}
   P.step=i;S.dfin=0;S.dq=0;S.mq=0;S.sq=0;S.rq=0;S.mqd=undefined;S.sqd=undefined;S.tph='pick';persist();render()}
 function prevStep(){S.goBack=1;const P=S.me;let i=P.step-1;if(STEPS[i]&&STEPS[i].k==='points'&&!P.must.length)i--;S.coach=null;if(i<0){S.setup=P;S.screen='setup'}else{P.step=i;S.mq=0;S.sq=0;S.rq=0;S.mqd=undefined;S.sqd=undefined;S.tph='pick'}persist();render()}
 function demoPartner(code){const inv=db.invites[code];const o=db.profiles[inv.owner];const rr=a=>a[Math.floor(Math.random()*a.length)];
@@ -2558,7 +2571,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='g4next'){g4Confirm(STEPS[S.me.step].k);window.scrollTo({top:0});render();return}
   if(a==='g4back'){g4Back(STEPS[S.me.step].k);window.scrollTo({top:0});render();return}
   if(a==='g4cyc'){g4Cycle(STEPS[S.me.step].k,d.id);S.keepScroll=true;render();return}
-  if(a==='shareme'){const q=iq(S.me),n=S.me.name||'',m=t('shrMsg',{s:q,n}),u='https://www.oneworldlabs.ai/match/';if(navigator.share){navigator.share({title:'OneSocial',text:m,url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(m+' '+u)}catch(err){}toast&&toast(t('shrCopied'))}return}
+  if(a==='shareme'){const q=iq(S.me),n=S.me.name||'',m=t('shrMsg',{s:q,n}),u='https://app.oneworldlabs.ai/match/today';if(navigator.share){navigator.share({title:'OneSocial',text:m,url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(m+' '+u)}catch(err){}toast&&toast(t('shrCopied'))}return}
   if(a==='g4redo'){g4Init(STEPS[S.me.step].k);window.scrollTo({top:0});render();return}
   if(a==='sortmove'&&S._noclick){return}
   if(a==='sortmove'){sortMove(STEPS[S.me.step].k,d.id,d.to||null);S.keepScroll=true;render();return}
@@ -2602,7 +2615,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='drawerx'){if(d.a==='drawerx'&&e.target.classList.contains('drawerbg')||e.target.closest('button.x')){S.drawer=false;S.keepScroll=true;render()}return}
   if(a==='bell'){S.tab='today';S.screen='done';render();setTimeout(()=>{const el=document.getElementById('alertsbox');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
   if(a==='alertn'){const A=S.me.alerts||(S.me.alerts={n:1,t1:'08:00',t2:'19:00'});A.n=Number(d.v);persist();const sg=document.querySelector('.seg3');if(sg){sg.style.setProperty('--i',A.n);sg.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===A.n));setTimeout(()=>{S.keepScroll=true;render()},180);return}S.keepScroll=true;render();return}
-  if(a==='mkinv'){const el=document.getElementById('invn');const label=(el.value||'').trim();if(!label){toast(t('invNeed'));el.focus();return}const code=mkCode();const kd=S.invKind||'partner';db.invites[code]={code,owner:S.me.id,label,kind:KINDS.includes(kd)?kd:'partner',invitee:null,created:Date.now()};save();S.share=code;render();return}
+  if(a==='mkinv'){const el=document.getElementById('invn');const label=(el.value||'').trim();if(!label){toast(t('invNeed'));el.focus();return}const kd=S.invKind||'partner',kind=KINDS.includes(kd)?kd:'partner';srvCreateInvite(label,kind,code=>{db.invites[code]={code,owner:S.me.id,label,kind,invitee:null,created:Date.now()};save();S.share=code;render()});return}
   if(a==='print'){window.print();return}
   if(a==='cmpgo'){S.cmpgo=d.code;render();window.scrollTo(0,0);return}
   if(a==='ctab'){S.ctab=d.v;S.keepScroll=true;render();return}
@@ -2613,7 +2626,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     if(!(window.__cmpPend[c]>0))window.__cmpBase[c]=was;window.__cmpPend[c]=(window.__cmpPend[c]||0)+1;
     window.__cmpQ=(window.__cmpQ||Promise.resolve()).then(()=>{sent=!!(P.savedCmp&&P.savedCmp[c]);const b={me:S.me,wallet:db.wallet,profiles:Object.fromEntries(Object.entries(db.profiles).slice(0,40)),invites:db.invites};
     return fetch(ONEID+'/rest/v1/rpc/match_state_put',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+db.auth.a},body:JSON.stringify({b})}).then(r=>{if(!r.ok)throw 0;window.__cmpAck[c]=sent;if(latest())toast(t(was?'cmpUnsavedT':'cmpSavedT'))})}).catch(()=>{if(latest()){undo();toast(t('cmpSaveFail'))}}).then(()=>{window.__cmpPend[c]=Math.max(0,(window.__cmpPend[c]||1)-1)});return}
-  if(a==='cmpshare'){const inv=db.invites[d.code];const R=inv&&matchScore(S.me,db.profiles[inv.owner===S.me.id?inv.invitee:inv.owner],inv.kind||'partner');const m=t('cmpShareMsg',{b:R?t('b_'+R.band):''}),u='https://www.oneworldlabs.ai/match/';if(navigator.share){navigator.share({title:'OneSocial',text:m,url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(m+' '+u)}catch(e){}toast(t('cmpCopied'))}return}
+  if(a==='cmpshare'){const inv=db.invites[d.code];const R=inv&&matchScore(S.me,db.profiles[inv.owner===S.me.id?inv.invitee:inv.owner],inv.kind||'partner');const m=t('cmpShareMsg',{b:R?t('b_'+R.band):''}),u='https://app.oneworldlabs.ai/match/today';if(navigator.share){navigator.share({title:'OneSocial',text:m,url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(m+' '+u)}catch(e){}toast(t('cmpCopied'))}return}
   if(a==='mfull'){S.mfull=!S.mfull;S.keepScroll=true;render();return}
   if(a==='phdel'){delete S.me.photo;if(db.profiles[S.me.id])delete db.profiles[S.me.id].photo;save();persist();S.keepScroll=true;render();return}
   if(a==='tray'){S.trayOpen=!S.trayOpen;S.keepScroll=true;render();return}
@@ -2707,13 +2720,13 @@ if(EMBED){document.documentElement.classList.add('embed');
     if(bl&&bl.me&&(!S.me||S.me.id!==bl.me.id)){db.profiles=Object.assign({},db.profiles,bl.profiles||{});db.profiles[bl.me.id]=bl.me;db.invites=Object.assign({},bl.invites||{},db.invites);db.wallet=Object.assign({promo:{},unlocked:{}},bl.wallet||{});ls.set('om_me',bl.me.id);S.me=bl.me;S.lang=m.lang?normLang(m.lang):(S.me.lang||S.lang);S.me.lang=S.lang;if(!S.me.complete&&(S.screen==='setup'||S.screen==='home'))S.screen='step'}
     if(S.me){embAcct();persist();if(S.me.complete){S.tab=S.wantTab&&['settings','me','today','matches','conn'].includes(S.wantTab)?S.wantTab:(S.tab==='me'?'today':S.tab);S.screen=needTrial(S.me)?'trial':'done'}}
     if(PAID_RET){const pid=ls.get('om_pend');if(S.me&&pid&&(db.wallet.pending||{})[pid]&&!(db.wallet.pending[pid]||{}).done){if(!S.order)settlePaid(pid);else S.screen='pay'}else if(S.order&&(db.wallet.pending||{})[S.order]&&(db.wallet.pending[S.order]||{}).done)S.screen='paid'}
-    SES.ready=1;fillName();reGate();render()}).catch(()=>{SES.ready=1;fillName();reGate();render()})}});
+    readInvite();acceptPending();SES.ready=1;fillName();reGate();render()}).catch(()=>{SES.ready=1;fillName();reGate();render()})}});
  const postT=()=>{try{window.parent.postMessage({om:true,type:'title',title:(S.screen==='setup'?setupTitle().replace(/&amp;/g,'&'):'')},'*')}catch(e){}};let lastT=null;const postT2=()=>{const x=S.screen==='setup'?setupTitle().replace(/&amp;/g,'&'):'';if(x!==lastT){lastT=x;postT()}};setInterval(postT2,400);
  const postH=()=>{try{const a=document.getElementById('app');window.parent.postMessage({om:true,type:'height',h:Math.ceil(a.offsetTop+a.offsetHeight+8)},'*')}catch(e){}};
  try{new ResizeObserver(postH).observe(document.getElementById('app'))}catch(e){}setInterval(postH,700);
  window.addEventListener('message',ev=>{const m=ev.data;if(m&&m.om===true&&m.type==='vp'){const r=document.documentElement.style;r.setProperty('--vt',m.top+'px');r.setProperty('--vh',m.h+'px')}});
  try{window.parent.postMessage({om:true,type:'ready'},'*')}catch(e){}}
-function restoreState(tok,cb){fetch(ONEID+'/rest/v1/rpc/match_state_get',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+tok},body:'{}'}).then(r=>r.ok?r.json():null).then(bl=>{if(bl&&bl.me&&(!S.me||S.me.id!==bl.me.id)){db.profiles=Object.assign({},db.profiles,bl.profiles||{});db.profiles[bl.me.id]=bl.me;db.invites=Object.assign({},bl.invites||{},db.invites);db.wallet=Object.assign({promo:{},unlocked:{}},bl.wallet||{});ls.set('om_me',bl.me.id);S.me=bl.me;S.lang=S.me.lang||S.lang;if(S.me.complete){S.tab='today';S.screen=needTrial(S.me)?'trial':'done'}}cb&&cb()}).catch(()=>{cb&&cb()})}
+function restoreState(tok,cb){fetch(ONEID+'/rest/v1/rpc/match_state_get',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+tok},body:'{}'}).then(r=>r.ok?r.json():null).then(bl=>{if(bl&&bl.me&&(!S.me||S.me.id!==bl.me.id)){db.profiles=Object.assign({},db.profiles,bl.profiles||{});db.profiles[bl.me.id]=bl.me;db.invites=Object.assign({},bl.invites||{},db.invites);db.wallet=Object.assign({promo:{},unlocked:{}},bl.wallet||{});ls.set('om_me',bl.me.id);S.me=bl.me;S.lang=S.me.lang||S.lang;if(S.me.complete){S.tab='today';S.screen=needTrial(S.me)?'trial':'done'}}acceptPending();cb&&cb()}).catch(()=>{cb&&cb()})}
 boot();
 if(!EMBED&&db.auth&&db.auth.r&&!S.me){fetch(ONEID+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY},body:JSON.stringify({refresh_token:db.auth.r})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.access_token){db.auth={a:j.access_token,r:j.refresh_token||db.auth.r,exp:j.expires_at};save();restoreState(j.access_token,render)}}).catch(()=>{})}
 
