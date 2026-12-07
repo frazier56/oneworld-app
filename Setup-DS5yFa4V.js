@@ -37,7 +37,7 @@ function OBP(p){
    OBH("svg",{"aria-hidden":"true",className:"h-5 w-5 shrink-0 opacity-60",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:"2.4"},OBH("path",{d:open?"m6 15 6-6 6 6":"m6 9 6 6 6-6"}))),
   open?OBH("div",{className:"card !p-2"},
    OBH("input",{type:"search",className:"input mb-2 text-base",value:q,onChange:e=>setQ(e.target.value),placeholder:es?"Buscar: panadería, guía, conductor…":"Search: bakery, guide, driver…","aria-label":es?"Buscar industria":"Search industries",autoComplete:"off",autoCorrect:"off",spellCheck:!1}),
-   OBH("ul",{role:"listbox","aria-label":p.label,className:"max-h-[280px] space-y-1 overflow-y-auto overscroll-contain"},
+   OBH("ul",{role:"listbox","aria-label":p.label,className:"space-y-1 overflow-y-auto overscroll-contain",style:{maxHeight:280,overflowY:"auto"}},
     list.length?list.map(c=>{const sel=c[0]===key;return OBH("li",{key:c[0],role:"option","aria-selected":sel},OBH("button",{type:"button",onClick:()=>pick(c),className:"ow-tap flex min-h-[48px] w-full items-center gap-3 rounded-xl px-2 text-left text-[15px] font-semibold "+(sel?"bg-brand-tint ring-1 ring-brand-line":"")},
      OBH("span",{className:"grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-tint text-brand-deep ring-1 ring-brand-line dark:bg-white/10 dark:text-brand-light"},OBH(OBI,{paths:c[3],other:c[0]==="Other"})),
      OBH("span",{className:"min-w-0 flex-1"},es?c[1]:c[0]),
