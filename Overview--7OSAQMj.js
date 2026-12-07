@@ -7,11 +7,11 @@ function OBG(p){
  const save=n=>{setSt(n);try{localStorage.setItem(sk,JSON.stringify(n))}catch{}};
  const[md,setMd]=RX.useState(null),[sb,setSb]=RX.useState(null);
  const[pf,setPf]=RX.useState(null),[shared,setShared]=RX.useState(()=>{try{return localStorage.getItem(shk)==="1"}catch{return!1}}),[msg,setMsg]=RX.useState("");
- const load=()=>{OBS.from("media_posts").select("id,media_type").eq("user_id",uid).eq("moderation_status","visible").limit(50).then(r=>{if(r.error){setMd(0);return}const d=r.data||[];setMd({n:d.length,img:d.filter(x=>!/video/i.test(String(x.media_type||""))).length})},()=>setMd(0));OBS.from("profiles").select("photo_url").eq("id",uid).maybeSingle().then(r=>{setPf(r&&!r.error&&r.data&&r.data.photo_url?1:0)},()=>setPf(0));OBS.from("ob_subscriptions").select("id,state").eq("business_id",biz.id).then(r=>{setSb(r.error?[]:r.data||[])},()=>setSb([]))};
+ const load=()=>{OBS.from("media_posts").select("id,media_type").eq("user_id",uid).eq("moderation_status","visible").limit(50).then(r=>{if(r.error){setMd(0);return}const d=r.data||[];setMd({n:d.length,img:d.filter(x=>!/video/i.test(String(x.media_type||""))).length})},()=>setMd(0));OBS.from("profiles").select("photo_url").eq("id",uid).maybeSingle().then(r=>{setPf(r&&!r.error&&r.data&&r.data.photo_url?1:0)},()=>setPf(0));OBS.from("ob_subscriptions").select("id,state").eq("business_id",biz.id).then(r=>{if(!r.error)setSb(r.data||[])},()=>{})};
  const doShare=async()=>{const url=location.origin+x("onebusiness","/p/"+encodeURIComponent(uid)),ttl=biz.name||biz.legal_name||"One Business";let ok=!1,cp=!1,ab=!1;const cb=navigator.clipboard&&navigator.clipboard.writeText,clip=async()=>{await navigator.clipboard.writeText(url);ok=!0;cp=!0};try{if(navigator.share){try{await navigator.share({title:ttl,url});ok=!0}catch(er){if(er&&er.name==="AbortError")ab=!0;else if(cb)await clip()}}else if(cb)await clip()}catch{}
   if(ok){try{localStorage.setItem(shk,"1")}catch{}setShared(!0);setMsg(cp?s("Link copied.","Enlace copiado."):"")}else if(ab)setMsg("");else setMsg(s("Could not share. Try again.","No se pudo compartir. Intente de nuevo."))};
  RX.useEffect(()=>{load();const v=()=>{document.visibilityState==="visible"&&load()};document.addEventListener("visibilitychange",v);window.addEventListener("focus",v);return()=>{document.removeEventListener("visibilitychange",v);window.removeEventListener("focus",v)}},[uid]);
- const hasSub=!!p.hasSub||!!(sb&&sb.some(n=>n.state!=="cancelled"));
+ const subOk=Array.isArray(sb)||!!p.hasSub,hasSub=!!p.hasSub||!!(Array.isArray(sb)&&sb.some(n=>n.state!=="cancelled"));
  const items=[
   {k:"website",done:!!biz.website,to:x("onebusiness","/services?edit=1"),t:s("Add your website","Agregue su sitio web"),d:s("So customers can find you","Para que sus clientes lo encuentren"),tip:s("Add your website. Customers trust a business they can look up.","Agregue su sitio web. Los clientes confían en un negocio que pueden consultar.")},
   {k:"photo",done:!!pf,to:x("onebusiness","/profile"),t:s("Add a profile photo or logo","Agregue una foto de perfil o logo"),d:s("Photos build trust faster","Las fotos generan confianza más rápido"),tip:s("Add your logo and photos here. A profile with photos gets noticed.","Agregue su logo y fotos aquí. Un perfil con fotos se nota más.")},
@@ -19,7 +19,7 @@ function OBG(p){
   {k:"service",done:hasSub,to:x("onebusiness","/services"),t:s("Choose a service","Elija un servicio"),d:s("Nothing is charged until we confirm with you","No se cobra nada hasta confirmar con usted"),tip:s("Pick a service when you are ready. Nothing is charged until we confirm with you.","Elija un servicio cuando esté listo. No se cobra nada hasta confirmar con usted.")},
   {k:"share",done:shared,act:1,t:s("Share your page","Comparta su página"),d:s("One tap to send it to customers","Un toque para enviarla a sus clientes"),tip:s("Share your page with customers. It takes one tap.","Comparta su página con sus clientes. Toma un toque.")}
  ];
- const left=items.filter(i=>!i.done).length,show=!st.hide&&left>0,ready=md!==null&&pf!==null&&sb!==null;
+ const left=items.filter(i=>!i.done).length,ready=md!==null&&pf!==null&&subOk,show=!st.hide&&left>0&&(subOk||items.some(i=>!i.done&&i.k!=="service"));
  RX.useEffect(()=>{if(!ready)return;try{if(localStorage.getItem(tk))return;if(left===0){localStorage.setItem(tk,"1");return}if(!st.hide){localStorage.setItem(tk,"1");setTour(0)}}catch{}},[tk,ready,left,st.hide]);
  RX.useEffect(()=>{if(left===0&&tour>=0){setTour(-1);setBox(null)}},[left,tour]);
  RX.useLayoutEffect(()=>{
