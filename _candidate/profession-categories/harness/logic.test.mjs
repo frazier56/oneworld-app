@@ -1,9 +1,9 @@
 // Mocked-backend logic harness: runs the real patched snippet.
 import fs from "fs";
 const src=fs.readFileSync(new URL("../client_snippet.js",import.meta.url),"utf8");
-const calls=[];let mode="ok";
+const calls=[];let mode="ok",updErr=null;
 const C={functions:{invoke:async(n,o)=>{calls.push(["fn",n,o.body]);if(mode==="down")throw new Error("down");return{data:{category:"events",confidence:.9},error:null}}},
- from:()=>({update:(v)=>({eq:async(k,id)=>{calls.push(["upd",v,id]);return{error:null}}})})};
+ from:()=>({update:(v)=>({eq:async(k,id)=>{calls.push(["upd",v,id]);return{error:updErr}}})})};
 const m={useState:()=>[0,()=>{}]},a={},u=(l,e,s)=>l==="es"?s:e;
 const f=new Function("C","m","a","u",src+";return{owPCMatch,owPCSug,owPCSave,owPCats}");
 const {owPCMatch,owPCSug,owPCSave,owPCats}=f(C,m,a,u);
@@ -23,4 +23,12 @@ calls.length=0;mode="down";await owPCSave("u1",{job_title:"wedding cake sculptor
 ok(calls.length===1&&calls[0][0]==="fn","function down: fails soft, wording untouched, no throw");
 calls.length=0;await owPCSave("u1",{job_title:"x y z",__cat:"other"},"en");
 ok(calls.length===2&&calls[1][1].profession_category==="other","Other + function down: saves Other, wording kept");
+calls.length=0;ok(await owPCSave("u1",{job_title:"Electrician"},"en")===true,"save returns true on success");
+calls.length=0;updErr={message:"403"};ok(await owPCSave("u1",{job_title:"Electrician"},"en")===false,"category-only 403 returns false so UI shows an error, not Saved");
+updErr=null;calls.length=0;mode="down";await owPCSave("u1",{job_title:"qwerty unknown",__catT:true},"en");
+ok(calls[calls.length-1][1].profession_category===null,"title changed, nothing resolves: stale category cleared in DB");
+calls.length=0;await owPCSave("u1",{job_title:"qwerty unknown"},"en");
+ok(calls.every(c=>c[0]!=="upd"),"title untouched and read failed (no __cat): existing category NOT wiped");
+calls.length=0;await owPCSave("u1",{job_title:"qwerty unknown",__cat:"home",__catT:true},"en");
+ok(calls[calls.length-1][1].profession_category==="home","manual choice kept after title change");
 console.log(fail?"FAILURES "+fail:"ALL PASS");process.exit(fail?1:0);

@@ -51,15 +51,24 @@ Job: ${JSON.stringify(text)}`;
     const confidence = Math.max(0, Math.min(1, Number(out.confidence) || 0));
 
     // Low confidence or Other -> review queue so the list can grow (service role; reuses taxonomy_suggestions).
+    let reviewQueued: boolean | undefined;
     if (category === "other" || confidence < 0.6) {
-      const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      await admin.from("taxonomy_suggestions").insert({
-        user_id: userId,
-        custom_text: text,
-        ai_suggested_category: category === "other" ? (String(out.suggested_label || "").slice(0, 80) || "other") : category,
-        status: "pending",
-      });
+      reviewQueued = false;
+      try {
+        const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+        const { error: qErr } = await admin.from("taxonomy_suggestions").insert({
+          user_id: userId,
+          custom_text: text,
+          ai_suggested_category: category === "other" ? (String(out.suggested_label || "").slice(0, 80) || "other") : category,
+          status: "pending",
+        });
+        if (qErr) console.error("classify-profession: review queue insert failed", qErr.message);
+        else reviewQueued = true;
+      } catch (e) {
+        console.error("classify-profession: review queue insert threw", String(e));
+      }
     }
+    if (reviewQueued === false) return json({ category, confidence, review_queued: false });
     return json({ category, confidence });
   } catch (_e) {
     return json({ category: null, confidence: 0, error: "failed" });

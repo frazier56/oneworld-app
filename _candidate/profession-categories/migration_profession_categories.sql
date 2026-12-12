@@ -42,10 +42,11 @@ alter table public.profiles
 create index if not exists profiles_profession_category_idx on public.profiles (profession_category);
 
 -- [RLS] NO change to profiles policies. Existing "Users can update own profile" (id = auth.uid()) already covers writing the new column.
--- [FLAG] profiles has column-level grants (authenticated UPDATE on ~90 cols). The new column inherits table-level behavior only if
---        a table-level UPDATE grant exists; query showed column-level grants, so Max/Lee must confirm with:
---        select privilege_type from information_schema.column_privileges where table_name='profiles' and column_name='profession_category' and grantee='authenticated';
---        If missing, add:  grant update (profession_category), select (profession_category) on public.profiles to authenticated;  [RLS/grant line, needs approval]
+-- [GRANT] Verified read-only on prod 12 Dec 2026: authenticated holds TABLE-level UPDATE on profiles (new column inherits it) but SELECT is
+--         COLUMN-level (60 cols) and sync_public_column_grants() does not cover profiles. Without the grant below the editor's
+--         select("profession_category") fails and the saved category never shows. Own-row reads only (existing select policies apply).
+--         Explicit, authenticated only; anon gets nothing (the public directory is untouched).
+grant select (profession_category), update (profession_category) on public.profiles to authenticated;  -- [RLS/grant line, needs approval]
 -- [FLAG] public_profiles view is NOT altered here. To show category in directory/search later it needs a view recreate (separate approval).
 
 -- Review table: REUSE public.taxonomy_suggestions (no schema change, no policy change).
