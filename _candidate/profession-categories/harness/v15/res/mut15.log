@@ -1,0 +1,15 @@
+KILLED  server: server compares wrong (<> -> =)
+KILLED  server: server check removed
+KILLED  server: server returns NULL
+KILLED  server: version not incremented
+KILLED  server: version bumps by 2
+KILLED  server: expected persists
+KILLED  server: null version not treated as 0
+KILLED  server: rule P removed
+KILLED  client: nonce compare removed
+KILLED  client: superseded (sup) not detected
+KILLED  client: read-back newer-version check removed
+KILLED  client: prev-wait removed
+KILLED  client: expected version not sent
+KILLED  client: chain: later write of same save uses stale version
+KILLED 14/14

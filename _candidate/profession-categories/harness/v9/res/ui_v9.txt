@@ -1,0 +1,89 @@
+PASS UM1a en_light existing Electrician+Food: title-only save under denied reads keeps Food, partial message fits 390px
+PASS UM1b en_light fresh device shows Food
+PASS UM1c en_light ordinary Save keeps Food shown==persisted
+PASS UM2a en_light explicit Home for Electrician saved as manual
+PASS UM2b en_light partial title change leaves Home manual, not stale
+PASS UM2c en_light fresh device shows Home (not Photography)
+PASS UM3a en_light Food + Save while marker read pending: manual written
+PASS UM3b en_light later title-only save keeps Food
+PASS UM5a en_light blank category + title: server stale
+PASS UM5b en_light fresh device shows photo
+PASS UM5c en_light Save repairs
+PASS UM5d en_light reopen shows photo
+PASS UR1 en_light auto row partial save marks stale
+PASS UR2 en_light fresh device shows photo
+PASS UR3 en_light category write refused: retry message fits
+PASS UM4a en_light guided loads manual Food that matches the title
+PASS UM4b en_light guided title-only edit: Food stays, step advances
+PASS UM6a en_light guided: unconfirmed read shows localized partial-save message, stays
+PASS UM6b en_light title saved, server stale
+PASS UM6c en_light second Continue advances
+PASS UM6d en_light guided healthy: advances, writes photo
+PASS no page errors en_light
+PASS UM1a en_dark existing Electrician+Food: title-only save under denied reads keeps Food, partial message fits 390px
+PASS UM1b en_dark fresh device shows Food
+PASS UM1c en_dark ordinary Save keeps Food shown==persisted
+PASS UM2a en_dark explicit Home for Electrician saved as manual
+PASS UM2b en_dark partial title change leaves Home manual, not stale
+PASS UM2c en_dark fresh device shows Home (not Photography)
+PASS UM3a en_dark Food + Save while marker read pending: manual written
+PASS UM3b en_dark later title-only save keeps Food
+PASS UM5a en_dark blank category + title: server stale
+PASS UM5b en_dark fresh device shows photo
+PASS UM5c en_dark Save repairs
+PASS UM5d en_dark reopen shows photo
+PASS UR1 en_dark auto row partial save marks stale
+PASS UR2 en_dark fresh device shows photo
+PASS UR3 en_dark category write refused: retry message fits
+PASS UM4a en_dark guided loads manual Food that matches the title
+PASS UM4b en_dark guided title-only edit: Food stays, step advances
+PASS UM6a en_dark guided: unconfirmed read shows localized partial-save message, stays
+PASS UM6b en_dark title saved, server stale
+PASS UM6c en_dark second Continue advances
+PASS UM6d en_dark guided healthy: advances, writes photo
+PASS no page errors en_dark
+PASS UM1a co_light existing Electrician+Food: title-only save under denied reads keeps Food, partial message fits 390px
+PASS UM1b co_light fresh device shows Food
+PASS UM1c co_light ordinary Save keeps Food shown==persisted
+PASS UM2a co_light explicit Home for Electrician saved as manual
+PASS UM2b co_light partial title change leaves Home manual, not stale
+PASS UM2c co_light fresh device shows Home (not Photography)
+PASS UM3a co_light Food + Save while marker read pending: manual written
+PASS UM3b co_light later title-only save keeps Food
+PASS UM5a co_light blank category + title: server stale
+PASS UM5b co_light fresh device shows photo
+PASS UM5c co_light Save repairs
+PASS UM5d co_light reopen shows photo
+PASS UR1 co_light auto row partial save marks stale
+PASS UR2 co_light fresh device shows photo
+PASS UR3 co_light category write refused: retry message fits
+PASS UM4a co_light guided loads manual Food that matches the title
+PASS UM4b co_light guided title-only edit: Food stays, step advances
+PASS UM6a co_light guided: unconfirmed read shows localized partial-save message, stays
+PASS UM6b co_light title saved, server stale
+PASS UM6c co_light second Continue advances
+PASS UM6d co_light guided healthy: advances, writes photo
+PASS no page errors co_light
+PASS UM1a co_dark existing Electrician+Food: title-only save under denied reads keeps Food, partial message fits 390px
+PASS UM1b co_dark fresh device shows Food
+PASS UM1c co_dark ordinary Save keeps Food shown==persisted
+PASS UM2a co_dark explicit Home for Electrician saved as manual
+PASS UM2b co_dark partial title change leaves Home manual, not stale
+PASS UM2c co_dark fresh device shows Home (not Photography)
+PASS UM3a co_dark Food + Save while marker read pending: manual written
+PASS UM3b co_dark later title-only save keeps Food
+PASS UM5a co_dark blank category + title: server stale
+PASS UM5b co_dark fresh device shows photo
+PASS UM5c co_dark Save repairs
+PASS UM5d co_dark reopen shows photo
+PASS UR1 co_dark auto row partial save marks stale
+PASS UR2 co_dark fresh device shows photo
+PASS UR3 co_dark category write refused: retry message fits
+PASS UM4a co_dark guided loads manual Food that matches the title
+PASS UM4b co_dark guided title-only edit: Food stays, step advances
+PASS UM6a co_dark guided: unconfirmed read shows localized partial-save message, stays
+PASS UM6b co_dark title saved, server stale
+PASS UM6c co_dark second Continue advances
+PASS UM6d co_dark guided healthy: advances, writes photo
+PASS no page errors co_dark
+UI RESULT 88/88 pass, 0 fail

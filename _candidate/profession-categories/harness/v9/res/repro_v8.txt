@@ -1,0 +1,60 @@
+FAIL M1 backfill b1 (Electrician/food) manual==true {"id":"b1","m":false,"s":false,"c":"food"}
+PASS M1 backfill b2 (Electrician/home) manual==false
+PASS M1 backfill b3 (Photographer/photo) manual==false
+PASS M1 backfill b4 (Electrician/null) manual==false
+PASS M1 backfill b5 (Electrician/other) manual==false
+FAIL M1 backfill b6 (blank/food) manual==true {"id":"b6","m":false,"s":false,"c":"food"}
+FAIL M1 backfill b7 (Fotógrafo/food) manual==true {"id":"b7","m":false,"s":false,"c":"food"}
+PASS M1 backfill b8 (Odontólogo/dental) manual==false
+FAIL M1 backfill b9 (Plumber/transport) manual==true {"id":"b9","m":false,"s":false,"c":"transport"}
+FAIL M1 headline: existing Electrician+Food is manual after migration {"id":"b1","m":false,"s":false,"c":"food"}
+FAIL M1b Electrician+Food stays Food after title-only partial save, fresh device, ordinary Save {"shown":"photo","saved":true,"persisted":"photo","first":"x"}
+FAIL M2a en explicit Home for Electrician saved manual=true {"job_title":"Electrician","cat":"home","man":false,"stale":false}
+FAIL M2b en later partial title change leaves Home manual, not stale {"job_title":"Photographer","cat":"home","man":false,"stale":true}
+FAIL M2c en fresh viewer shows Home (not re-inferred Photography) {"job_title":"Photographer","__jt0":"Photographer","__catR":true,"__catS":true,"__cat":"photo","__catM":false,"__catT":true}
+FAIL M2d ordinary Save from fresh device keeps Home {"job_title":"Photographer","cat":"photo","man":false,"stale":false}
+FAIL M2a co explicit Home for Electrician saved manual=true {"job_title":"Electrician","cat":"home","man":false,"stale":false}
+FAIL M2b co later partial title change leaves Home manual, not stale {"job_title":"Fotógrafo","cat":"home","man":false,"stale":true}
+FAIL M2c co fresh viewer shows Home (not re-inferred Photography) {"job_title":"Fotógrafo","__jt0":"Fotógrafo","__catR":true,"__catS":true,"__cat":"photo","__catM":false,"__catT":true}
+FAIL M2d ordinary Save from fresh device keeps Home {"job_title":"Fotógrafo","cat":"photo","man":false,"stale":false}
+FAIL M3a en Food saved with read pending => manual=true written {"job_title":"Electrician","cat":"food","man":false,"stale":false} [["update",{"profession_category":"food"}]]
+FAIL M3b en every category write carried the manual flag [["update",{"profession_category":"food"}]]
+FAIL M3c en later title-only save from another device keeps Food {"job_title":"Photographer","cat":"food","man":false,"stale":true}
+FAIL M3d fresh device ordinary save keeps Food {"job_title":"Photographer","cat":"photo","man":false,"stale":false}
+FAIL M3a co Food saved with read pending => manual=true written {"job_title":"Electrician","cat":"food","man":false,"stale":false} [["update",{"profession_category":"food"}]]
+FAIL M3b co every category write carried the manual flag [["update",{"profession_category":"food"}]]
+FAIL M3c co later title-only save from another device keeps Food {"job_title":"Fotógrafo","cat":"food","man":false,"stale":true}
+FAIL M3d fresh device ordinary save keeps Food {"job_title":"Fotógrafo","cat":"photo","man":false,"stale":false}
+PASS M4a en guided loads stored manual Food
+PASS M4b en guided title-only edit to Photographer keeps Food (manual)
+FAIL M4c en guided: manual Food whose title matches Food, edit to Photographer, still Food {"job_title":"Photographer","cat":"photo","man":false,"stale":false}
+PASS M4a co guided loads stored manual Food
+PASS M4b co guided title-only edit to Fotógrafo keeps Food (manual)
+FAIL M4c co guided: manual Food whose title matches Food, edit to Fotógrafo, still Food {"job_title":"Fotógrafo","cat":"photo","man":false,"stale":false}
+FAIL M5a en blank category + title saved with reads denied => server marks stale {"job_title":"Photographer","cat":null,"man":false,"stale":false}
+FAIL M5b en fresh context re-infers photo for the blank category {"job_title":"Photographer","__jt0":"Photographer","__catR":true,"__catS":true}
+FAIL M5c en ordinary Save repairs to photo {"job_title":"Photographer","cat":null,"man":false,"stale":false}
+FAIL M5d en reopen shows photo, nothing pending {"job_title":"Photographer","__jt0":"Photographer","__catR":true,"__catS":true}
+FAIL M5a co blank category + title saved with reads denied => server marks stale {"job_title":"Fotógrafo","cat":null,"man":false,"stale":false}
+FAIL M5b co fresh context re-infers photo for the blank category {"job_title":"Fotógrafo","__jt0":"Fotógrafo","__catR":true,"__catS":true}
+FAIL M5c co ordinary Save repairs to photo {"job_title":"Fotógrafo","cat":null,"man":false,"stale":false}
+FAIL M5d co reopen shows photo, nothing pending {"job_title":"Fotógrafo","__jt0":"Fotógrafo","__catR":true,"__catS":true}
+FAIL M5e explicit clear stored as manual blank {"job_title":"Electrician","cat":null,"man":false,"stale":false}
+PASS M5f fresh device respects explicit blank
+FAIL M6a en guided: unconfirmed read shows localized partial-save message, stays on step null 1
+PASS M6b title saved, server stale
+FAIL M6c en second Continue proceeds 2
+FAIL M6d en editing the title re-arms the notice 3 null
+PASS M6e en guided: category write refused still blocks with message
+FAIL M6f healthy guided: advances, writes photo {"job_title":"Photographer","cat":"photo","man":false,"stale":false} "Your profile was saved, but we could not save the category. Please try again."
+FAIL M6a co guided: unconfirmed read shows localized partial-save message, stays on step null 1
+PASS M6b title saved, server stale
+FAIL M6c co second Continue proceeds 2
+FAIL M6d co editing the title re-arms the notice 3 null
+PASS M6e co guided: category write refused still blocks with message
+FAIL M6f healthy guided: advances, writes photo {"job_title":"Fotógrafo","cat":"photo","man":false,"stale":false} "Su perfil se guardó, pero no pudimos guardar la categoría. Inténtelo de nuevo."
+PASS L1 legacy DB (no marker columns): save works via fallback
+FAIL L2 first write with flags errors, retry without flags [["update",{"profession_category":"photo"}]]
+PASS L3 second save in same session skips flags (cached unavailable)
+
+RESULT 16/58 pass, 42 fail

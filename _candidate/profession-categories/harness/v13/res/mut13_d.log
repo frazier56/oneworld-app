@@ -1,0 +1,4 @@
+3 CAUGHT (1 failing checks) queue wait never times out (cap removed): forced path hangs
+7 CAUGHT (6 failing checks) re-assert sends only the category write (not the title/profile PATCH)
+11 CAUGHT (2 failing checks) superseded waiter keeps the lock (standalone)
+15 CAUGHT (4 failing checks) standalone initial PATCH not recorded for re-assert

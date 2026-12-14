@@ -1,0 +1,125 @@
+PASS init-read-delayed std en newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed std en newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed std en newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed std en newer save by B: other device saved newer title and Music
+PASS init-read-delayed std en newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed std en newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed std en newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed std en newer save by B: older save tells the member a newer save exists (en)
+PASS init-read-delayed std en newer save by B: no write at all left the older page
+PASS init-read-delayed std en no other save: a version read of the older page is held on the wire
+PASS init-read-delayed std en no other save: older save waits, does not say Saved yet
+PASS init-read-delayed std en no other save: older page has written nothing while its version is unknown
+PASS init-read-delayed std en no other save: nobody else saved: the delayed read lands and the save applies, Saved
+PASS init-read-delayed std en no other save: version moved forward
+PASS init-read-delayed guided en newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed guided en newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed guided en newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed guided en newer save by B: other device saved newer title and Music
+PASS init-read-delayed guided en newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed guided en newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed guided en newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed guided en newer save by B: older save tells the member a newer save exists (en)
+PASS init-read-delayed guided en newer save by B: no write at all left the older page
+PASS init-read-delayed guided en no other save: a version read of the older page is held on the wire
+PASS init-read-delayed guided en no other save: older save waits, does not say Saved yet
+PASS init-read-delayed guided en no other save: older page has written nothing while its version is unknown
+PASS init-read-delayed guided en no other save: nobody else saved: the delayed read lands and the save applies, Saved
+PASS init-read-delayed guided en no other save: version moved forward
+PASS init-read-delayed std co newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed std co newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed std co newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed std co newer save by B: other device saved newer title and Music
+PASS init-read-delayed std co newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed std co newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed std co newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed std co newer save by B: older save tells the member a newer save exists (co)
+PASS init-read-delayed std co newer save by B: no write at all left the older page
+PASS init-read-delayed std co no other save: a version read of the older page is held on the wire
+PASS init-read-delayed std co no other save: older save waits, does not say Saved yet
+PASS init-read-delayed std co no other save: older page has written nothing while its version is unknown
+PASS init-read-delayed std co no other save: nobody else saved: the delayed read lands and the save applies, Saved
+PASS init-read-delayed std co no other save: version moved forward
+PASS init-read-delayed guided co newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed guided co newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed guided co newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed guided co newer save by B: other device saved newer title and Music
+PASS init-read-delayed guided co newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed guided co newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed guided co newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed guided co newer save by B: older save tells the member a newer save exists (co)
+PASS init-read-delayed guided co newer save by B: no write at all left the older page
+PASS init-read-delayed guided co no other save: a version read of the older page is held on the wire
+PASS init-read-delayed guided co no other save: older save waits, does not say Saved yet
+PASS init-read-delayed guided co no other save: older page has written nothing while its version is unknown
+PASS init-read-delayed guided co no other save: nobody else saved: the delayed read lands and the save applies, Saved
+PASS init-read-delayed guided co no other save: version moved forward
+PASS std en 1650ms hold-title: an older request reached the server and is held
+PASS std en 1650ms hold-title: second save committed title and Music
+PASS std en 1650ms hold-title: second save shows Saved / advanced
+PASS std en 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std en 1650ms hold-title: older save never says Saved / advances
+PASS std en 1650ms hold-title: older save fired no success callbacks
+PASS std en 1650ms hold-title: older save tells the member a newer save exists (en)
+PASS std en 1650ms hold-title: older save sends no further writes once superseded
+PASS std en 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS std en 1650ms hold-cat: an older request reached the server and is held
+PASS std en 1650ms hold-cat: second save committed title and Music
+PASS std en 1650ms hold-cat: second save shows Saved / advanced
+PASS std en 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS std en 1650ms hold-cat: older save never says Saved / advances
+PASS std en 1650ms hold-cat: older save fired no success callbacks
+PASS std en 1650ms hold-cat: older save tells the member a newer save exists (en)
+PASS std en 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+PASS guided en 1650ms hold-title: an older request reached the server and is held
+PASS guided en 1650ms hold-title: second save committed title and Music
+PASS guided en 1650ms hold-title: second save shows Saved / advanced
+PASS guided en 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 1650ms hold-title: older save never says Saved / advances
+PASS guided en 1650ms hold-title: older save fired no success callbacks
+PASS guided en 1650ms hold-title: older save tells the member a newer save exists (en)
+PASS guided en 1650ms hold-title: older save sends no further writes once superseded
+PASS guided en 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS guided en 1650ms hold-cat: an older request reached the server and is held
+PASS guided en 1650ms hold-cat: second save committed title and Music
+PASS guided en 1650ms hold-cat: second save shows Saved / advanced
+PASS guided en 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 1650ms hold-cat: older save never says Saved / advances
+PASS guided en 1650ms hold-cat: older save fired no success callbacks
+PASS guided en 1650ms hold-cat: older save tells the member a newer save exists (en)
+PASS guided en 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+PASS std co 1650ms hold-title: an older request reached the server and is held
+PASS std co 1650ms hold-title: second save committed title and Music
+PASS std co 1650ms hold-title: second save shows Saved / advanced
+PASS std co 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std co 1650ms hold-title: older save never says Saved / advances
+PASS std co 1650ms hold-title: older save fired no success callbacks
+PASS std co 1650ms hold-title: older save tells the member a newer save exists (co)
+PASS std co 1650ms hold-title: older save sends no further writes once superseded
+PASS std co 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS std co 1650ms hold-cat: an older request reached the server and is held
+PASS std co 1650ms hold-cat: second save committed title and Music
+PASS std co 1650ms hold-cat: second save shows Saved / advanced
+PASS std co 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS std co 1650ms hold-cat: older save never says Saved / advances
+PASS std co 1650ms hold-cat: older save fired no success callbacks
+PASS std co 1650ms hold-cat: older save tells the member a newer save exists (co)
+PASS std co 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+PASS guided co 1650ms hold-title: an older request reached the server and is held
+PASS guided co 1650ms hold-title: second save committed title and Music
+PASS guided co 1650ms hold-title: second save shows Saved / advanced
+PASS guided co 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 1650ms hold-title: older save never says Saved / advances
+PASS guided co 1650ms hold-title: older save fired no success callbacks
+PASS guided co 1650ms hold-title: older save tells the member a newer save exists (co)
+PASS guided co 1650ms hold-title: older save sends no further writes once superseded
+PASS guided co 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS guided co 1650ms hold-cat: an older request reached the server and is held
+PASS guided co 1650ms hold-cat: second save committed title and Music
+PASS guided co 1650ms hold-cat: second save shows Saved / advanced
+PASS guided co 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 1650ms hold-cat: older save never says Saved / advances
+PASS guided co 1650ms hold-cat: older save fired no success callbacks
+PASS guided co 1650ms hold-cat: older save tells the member a newer save exists (co)
+PASS guided co 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+RESULT t15a: 124/124 passed

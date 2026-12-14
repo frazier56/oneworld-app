@@ -1,0 +1,161 @@
+PASS clock1 std en A0s B-120s: first device saved normally
+FAIL clock1 std en A0s B-120s: second device (different clock) save applied title and Music { t: 'Photographer', c: 'photo', m: false, ver: null, nonce: null }
+FAIL clock1 std en A0s B-120s: second device shows Saved / advanced A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+FAIL clock1 std en A0s B-120s: no false "newer save" warning on the current device A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+PASS clock1 std en A0s B120s: first device saved normally
+PASS clock1 std en A0s B120s: second device (different clock) save applied title and Music
+PASS clock1 std en A0s B120s: second device shows Saved / advanced
+PASS clock1 std en A0s B120s: no false "newer save" warning on the current device
+PASS clock1 std en A120s B-120s: first device saved normally
+FAIL clock1 std en A120s B-120s: second device (different clock) save applied title and Music { t: 'Photographer', c: 'photo', m: false, ver: null, nonce: null }
+FAIL clock1 std en A120s B-120s: second device shows Saved / advanced A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+FAIL clock1 std en A120s B-120s: no false "newer save" warning on the current device A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+PASS clock1 std en A-120s B0s: first device saved normally
+PASS clock1 std en A-120s B0s: second device (different clock) save applied title and Music
+PASS clock1 std en A-120s B0s: second device shows Saved / advanced
+PASS clock1 std en A-120s B0s: no false "newer save" warning on the current device
+PASS clock1 std en A300s B0s: first device saved normally
+FAIL clock1 std en A300s B0s: second device (different clock) save applied title and Music { t: 'Photographer', c: 'photo', m: false, ver: null, nonce: null }
+FAIL clock1 std en A300s B0s: second device shows Saved / advanced A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+FAIL clock1 std en A300s B0s: no false "newer save" warning on the current device A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+PASS clock2 std en A120s B0s rel1650: older request reached the server and is held
+PASS clock2 std en A120s B0s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 std en A120s B0s rel1650: released older request did NOT overwrite title or category { t: 'Photographer', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 std en A120s B0s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 std en A120s B0s rel1650: older save tells the member a newer save exists null
+PASS clock2 std en A0s B-120s rel1650: older request reached the server and is held
+PASS clock2 std en A0s B-120s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 std en A0s B-120s rel1650: released older request did NOT overwrite title or category { t: 'Photographer', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 std en A0s B-120s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 std en A0s B-120s rel1650: older save tells the member a newer save exists null
+PASS clock2 std en A0s B0s rel1650: older request reached the server and is held
+PASS clock2 std en A0s B0s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 std en A0s B0s rel1650: released older request did NOT overwrite title or category
+PASS clock2 std en A0s B0s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 std en A0s B0s rel1650: older save tells the member a newer save exists
+PASS clock2 std en A-120s B120s rel1650: older request reached the server and is held
+PASS clock2 std en A-120s B120s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 std en A-120s B120s rel1650: released older request did NOT overwrite title or category
+PASS clock2 std en A-120s B120s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 std en A-120s B120s rel1650: older save tells the member a newer save exists
+PASS clock1 guided en A0s B-120s: first device saved normally
+FAIL clock1 guided en A0s B-120s: second device (different clock) save applied title and Music { t: 'Photographer', c: 'photo', m: false, ver: null, nonce: null }
+FAIL clock1 guided en A0s B-120s: second device shows Saved / advanced A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+FAIL clock1 guided en A0s B-120s: no false "newer save" warning on the current device A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+PASS clock1 guided en A0s B120s: first device saved normally
+PASS clock1 guided en A0s B120s: second device (different clock) save applied title and Music
+PASS clock1 guided en A0s B120s: second device shows Saved / advanced
+PASS clock1 guided en A0s B120s: no false "newer save" warning on the current device
+PASS clock1 guided en A120s B-120s: first device saved normally
+FAIL clock1 guided en A120s B-120s: second device (different clock) save applied title and Music { t: 'Photographer', c: 'photo', m: false, ver: null, nonce: null }
+FAIL clock1 guided en A120s B-120s: second device shows Saved / advanced A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+FAIL clock1 guided en A120s B-120s: no false "newer save" warning on the current device A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+PASS clock1 guided en A-120s B0s: first device saved normally
+PASS clock1 guided en A-120s B0s: second device (different clock) save applied title and Music
+PASS clock1 guided en A-120s B0s: second device shows Saved / advanced
+PASS clock1 guided en A-120s B0s: no false "newer save" warning on the current device
+PASS clock1 guided en A300s B0s: first device saved normally
+FAIL clock1 guided en A300s B0s: second device (different clock) save applied title and Music { t: 'Photographer', c: 'photo', m: false, ver: null, nonce: null }
+FAIL clock1 guided en A300s B0s: second device shows Saved / advanced A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+FAIL clock1 guided en A300s B0s: no false "newer save" warning on the current device A newer save of your profile is already stored, so this one was not applied. Reload to see it.
+PASS clock2 guided en A120s B0s rel1650: older request reached the server and is held
+PASS clock2 guided en A120s B0s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 guided en A120s B0s rel1650: released older request did NOT overwrite title or category { t: 'Photographer', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 guided en A120s B0s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 guided en A120s B0s rel1650: older save tells the member a newer save exists null
+PASS clock2 guided en A0s B-120s rel1650: older request reached the server and is held
+PASS clock2 guided en A0s B-120s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 guided en A0s B-120s rel1650: released older request did NOT overwrite title or category { t: 'Photographer', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 guided en A0s B-120s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 guided en A0s B-120s rel1650: older save tells the member a newer save exists null
+PASS clock2 guided en A0s B0s rel1650: older request reached the server and is held
+PASS clock2 guided en A0s B0s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 guided en A0s B0s rel1650: released older request did NOT overwrite title or category
+PASS clock2 guided en A0s B0s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 guided en A0s B0s rel1650: older save tells the member a newer save exists
+PASS clock2 guided en A-120s B120s rel1650: older request reached the server and is held
+PASS clock2 guided en A-120s B120s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 guided en A-120s B120s rel1650: released older request did NOT overwrite title or category
+PASS clock2 guided en A-120s B120s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 guided en A-120s B120s rel1650: older save tells the member a newer save exists
+PASS clock1 std co A0s B-120s: first device saved normally
+FAIL clock1 std co A0s B-120s: second device (different clock) save applied title and Music { t: 'Odontólogo', c: 'dental', m: false, ver: null, nonce: null }
+FAIL clock1 std co A0s B-120s: second device shows Saved / advanced Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+FAIL clock1 std co A0s B-120s: no false "newer save" warning on the current device Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+PASS clock1 std co A0s B120s: first device saved normally
+PASS clock1 std co A0s B120s: second device (different clock) save applied title and Music
+PASS clock1 std co A0s B120s: second device shows Saved / advanced
+PASS clock1 std co A0s B120s: no false "newer save" warning on the current device
+PASS clock1 std co A120s B-120s: first device saved normally
+FAIL clock1 std co A120s B-120s: second device (different clock) save applied title and Music { t: 'Odontólogo', c: 'dental', m: false, ver: null, nonce: null }
+FAIL clock1 std co A120s B-120s: second device shows Saved / advanced Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+FAIL clock1 std co A120s B-120s: no false "newer save" warning on the current device Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+PASS clock1 std co A-120s B0s: first device saved normally
+PASS clock1 std co A-120s B0s: second device (different clock) save applied title and Music
+PASS clock1 std co A-120s B0s: second device shows Saved / advanced
+PASS clock1 std co A-120s B0s: no false "newer save" warning on the current device
+PASS clock1 std co A300s B0s: first device saved normally
+FAIL clock1 std co A300s B0s: second device (different clock) save applied title and Music { t: 'Odontólogo', c: 'dental', m: false, ver: null, nonce: null }
+FAIL clock1 std co A300s B0s: second device shows Saved / advanced Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+FAIL clock1 std co A300s B0s: no false "newer save" warning on the current device Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+PASS clock2 std co A120s B0s rel1650: older request reached the server and is held
+PASS clock2 std co A120s B0s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 std co A120s B0s rel1650: released older request did NOT overwrite title or category { t: 'Odontólogo', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 std co A120s B0s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 std co A120s B0s rel1650: older save tells the member a newer save exists null
+PASS clock2 std co A0s B-120s rel1650: older request reached the server and is held
+PASS clock2 std co A0s B-120s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 std co A0s B-120s rel1650: released older request did NOT overwrite title or category { t: 'Odontólogo', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 std co A0s B-120s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 std co A0s B-120s rel1650: older save tells the member a newer save exists null
+PASS clock2 std co A0s B0s rel1650: older request reached the server and is held
+PASS clock2 std co A0s B0s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 std co A0s B0s rel1650: released older request did NOT overwrite title or category
+PASS clock2 std co A0s B0s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 std co A0s B0s rel1650: older save tells the member a newer save exists
+PASS clock2 std co A-120s B120s rel1650: older request reached the server and is held
+PASS clock2 std co A-120s B120s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 std co A-120s B120s rel1650: released older request did NOT overwrite title or category
+PASS clock2 std co A-120s B120s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 std co A-120s B120s rel1650: older save tells the member a newer save exists
+PASS clock1 guided co A0s B-120s: first device saved normally
+FAIL clock1 guided co A0s B-120s: second device (different clock) save applied title and Music { t: 'Odontólogo', c: 'dental', m: false, ver: null, nonce: null }
+FAIL clock1 guided co A0s B-120s: second device shows Saved / advanced Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+FAIL clock1 guided co A0s B-120s: no false "newer save" warning on the current device Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+PASS clock1 guided co A0s B120s: first device saved normally
+PASS clock1 guided co A0s B120s: second device (different clock) save applied title and Music
+PASS clock1 guided co A0s B120s: second device shows Saved / advanced
+PASS clock1 guided co A0s B120s: no false "newer save" warning on the current device
+PASS clock1 guided co A120s B-120s: first device saved normally
+FAIL clock1 guided co A120s B-120s: second device (different clock) save applied title and Music { t: 'Odontólogo', c: 'dental', m: false, ver: null, nonce: null }
+FAIL clock1 guided co A120s B-120s: second device shows Saved / advanced Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+FAIL clock1 guided co A120s B-120s: no false "newer save" warning on the current device Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+PASS clock1 guided co A-120s B0s: first device saved normally
+PASS clock1 guided co A-120s B0s: second device (different clock) save applied title and Music
+PASS clock1 guided co A-120s B0s: second device shows Saved / advanced
+PASS clock1 guided co A-120s B0s: no false "newer save" warning on the current device
+PASS clock1 guided co A300s B0s: first device saved normally
+FAIL clock1 guided co A300s B0s: second device (different clock) save applied title and Music { t: 'Odontólogo', c: 'dental', m: false, ver: null, nonce: null }
+FAIL clock1 guided co A300s B0s: second device shows Saved / advanced Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+FAIL clock1 guided co A300s B0s: no false "newer save" warning on the current device Ya hay un guardado más reciente de su perfil, así que este no se aplicó. Recargue para verlo.
+PASS clock2 guided co A120s B0s rel1650: older request reached the server and is held
+PASS clock2 guided co A120s B0s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 guided co A120s B0s rel1650: released older request did NOT overwrite title or category { t: 'Odontólogo', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 guided co A120s B0s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 guided co A120s B0s rel1650: older save tells the member a newer save exists null
+PASS clock2 guided co A0s B-120s rel1650: older request reached the server and is held
+PASS clock2 guided co A0s B-120s rel1650: newer save on the other device applied and shows Saved
+FAIL clock2 guided co A0s B-120s rel1650: released older request did NOT overwrite title or category { t: 'Odontólogo', c: 'music', m: true, ver: null, nonce: null }
+FAIL clock2 guided co A0s B-120s rel1650: older save never says Saved / advances, no success callbacks 1
+FAIL clock2 guided co A0s B-120s rel1650: older save tells the member a newer save exists null
+PASS clock2 guided co A0s B0s rel1650: older request reached the server and is held
+PASS clock2 guided co A0s B0s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 guided co A0s B0s rel1650: released older request did NOT overwrite title or category
+PASS clock2 guided co A0s B0s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 guided co A0s B0s rel1650: older save tells the member a newer save exists
+PASS clock2 guided co A-120s B120s rel1650: older request reached the server and is held
+PASS clock2 guided co A-120s B120s rel1650: newer save on the other device applied and shows Saved
+PASS clock2 guided co A-120s B120s rel1650: released older request did NOT overwrite title or category
+PASS clock2 guided co A-120s B120s rel1650: older save never says Saved / advances, no success callbacks
+PASS clock2 guided co A-120s B120s rel1650: older save tells the member a newer save exists
+RESULT t12: 100/160 passed FAILS: clock1 std en A0s B-120s: second device (different clock) save applied title and Music | clock1 std en A0s B-120s: second device shows Saved / advanced | clock1 std en A0s B-120s: no false "newer save" warning on the current device | clock1 std en A120s B-120s: second device (different clock) save applied title and Music | clock1 std en A120s B-120s: second device shows Saved / advanced | clock1 std en A120s B-120s: no false "newer save" warning on the current device | clock1 std en A300s B0s: second device (different clock) save applied title and Music | clock1 std en A300s B0s: second device shows Saved / advanced | clock1 std en A300s B0s: no false "newer save" warning on the current device | clock2 std en A120s B0s rel1650: released older request did NOT overwrite title or category | clock2 std en A120s B0s rel1650: older save never says Saved / advances, no success callbacks | clock2 std en A120s B0s rel1650: older save tells the member a newer save exists | clock2 std en A0s B-120s rel1650: released older request did NOT overwrite title or category | clock2 std en A0s B-120s rel1650: older save never says Saved / advances, no success callbacks | clock2 std en A0s B-120s rel1650: older save tells the member a newer save exists | clock1 guided en A0s B-120s: second device (different clock) save applied title and Music | clock1 guided en A0s B-120s: second device shows Saved / advanced | clock1 guided en A0s B-120s: no false "newer save" warning on the current device | clock1 guided en A120s B-120s: second device (different clock) save applied title and Music | clock1 guided en A120s B-120s: second device shows Saved / advanced | clock1 guided en A120s B-120s: no false "newer save" warning on the current device | clock1 guided en A300s B0s: second device (different clock) save applied title and Music | clock1 guided en A300s B0s: second device shows Saved / advanced | clock1 guided en A300s B0s: no false "newer save" warning on the current device | clock2 guided en A120s B0s rel1650: released older request did NOT overwrite title or category | clock2 guided en A120s B0s rel1650: older save never says Saved / advances, no success callbacks | clock2 guided en A120s B0s rel1650: older save tells the member a newer save exists | clock2 guided en A0s B-120s rel1650: released older request did NOT overwrite title or category | clock2 guided en A0s B-120s rel1650: older save never says Saved / advances, no success callbacks | clock2 guided en A0s B-120s rel1650: older save tells the member a newer save exists | clock1 std co A0s B-120s: second device (different clock) save applied title and Music | clock1 std co A0s B-120s: second device shows Saved / advanced | clock1 std co A0s B-120s: no false "newer save" warning on the current device | clock1 std co A120s B-120s: second device (different clock) save applied title and Music | clock1 std co A120s B-120s: second device shows Saved / advanced | clock1 std co A120s B-120s: no false "newer save" warning on the current device | clock1 std co A300s B0s: second device (different clock) save applied title and Music | clock1 std co A300s B0s: second device shows Saved / advanced | clock1 std co A300s B0s: no false "newer save" warning on the current device | clock2 std co A120s B0s rel1650: released older request did NOT overwrite title or category | clock2 std co A120s B0s rel1650: older save never says Saved / advances, no success callbacks | clock2 std co A120s B0s rel1650: older save tells the member a newer save exists | clock2 std co A0s B-120s rel1650: released older request did NOT overwrite title or category | clock2 std co A0s B-120s rel1650: older save never says Saved / advances, no success callbacks | clock2 std co A0s B-120s rel1650: older save tells the member a newer save exists | clock1 guided co A0s B-120s: second device (different clock) save applied title and Music | clock1 guided co A0s B-120s: second device shows Saved / advanced | clock1 guided co A0s B-120s: no false "newer save" warning on the current device | clock1 guided co A120s B-120s: second device (different clock) save applied title and Music | clock1 guided co A120s B-120s: second device shows Saved / advanced | clock1 guided co A120s B-120s: no false "newer save" warning on the current device | clock1 guided co A300s B0s: second device (different clock) save applied title and Music | clock1 guided co A300s B0s: second device shows Saved / advanced | clock1 guided co A300s B0s: no false "newer save" warning on the current device | clock2 guided co A120s B0s rel1650: released older request did NOT overwrite title or category | clock2 guided co A120s B0s rel1650: older save never says Saved / advances, no success callbacks | clock2 guided co A120s B0s rel1650: older save tells the member a newer save exists | clock2 guided co A0s B-120s rel1650: released older request did NOT overwrite title or category | clock2 guided co A0s B-120s rel1650: older save never says Saved / advances, no success callbacks | clock2 guided co A0s B-120s rel1650: older save tells the member a newer save exists
