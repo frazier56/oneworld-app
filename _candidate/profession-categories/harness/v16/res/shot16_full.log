@@ -1,0 +1,73 @@
+PASS S1 en_light 1.65s first title PATCH held at the server
+PASS S1 en_light 1.65s Done left the editor (new document /yourworld)
+PASS S1 en_light 1.65s second save committed title and Music
+PASS S1 en_light 1.65s late old PATCH did not overwrite the title; Music kept
+PASS S1 en_light 1.65s newer page still shows Saved and is idle
+PASS S1 en_light 6.19s first title PATCH held at the server
+PASS S1 en_light 6.19s Done left the editor (new document /yourworld)
+PASS S1 en_light 6.19s second save committed title and Music
+PASS S1 en_light 6.19s late old PATCH did not overwrite the title; Music kept
+PASS S1 en_light 6.19s newer page still shows Saved and is idle
+PASS G1 en_light guided first PATCH held
+PASS G1 en_light guided reload: old title did not overwrite, category kept
+PASS F1 en_light 503 on category write: no Saved, localized error, idle, fits 390px
+PASS D1 en_light Done waits while the save is unsettled
+PASS D1 en_light Done leaves once the save settled
+PASS T1 en_light older tab: newer-save message, no Saved, idle, fits 390px
+PASS T1 en_light newer tab's title and Music kept
+PASS E en_light no page errors
+PASS S1 en_dark 1.65s first title PATCH held at the server
+PASS S1 en_dark 1.65s Done left the editor (new document /yourworld)
+PASS S1 en_dark 1.65s second save committed title and Music
+PASS S1 en_dark 1.65s late old PATCH did not overwrite the title; Music kept
+PASS S1 en_dark 1.65s newer page still shows Saved and is idle
+PASS S1 en_dark 6.19s first title PATCH held at the server
+PASS S1 en_dark 6.19s Done left the editor (new document /yourworld)
+PASS S1 en_dark 6.19s second save committed title and Music
+PASS S1 en_dark 6.19s late old PATCH did not overwrite the title; Music kept
+PASS S1 en_dark 6.19s newer page still shows Saved and is idle
+PASS G1 en_dark guided first PATCH held
+PASS G1 en_dark guided reload: old title did not overwrite, category kept
+PASS F1 en_dark 503 on category write: no Saved, localized error, idle, fits 390px
+PASS D1 en_dark Done waits while the save is unsettled
+PASS D1 en_dark Done leaves once the save settled
+PASS T1 en_dark older tab: newer-save message, no Saved, idle, fits 390px
+PASS T1 en_dark newer tab's title and Music kept
+PASS E en_dark no page errors
+PASS S1 co_light 1.65s first title PATCH held at the server
+PASS S1 co_light 1.65s Done left the editor (new document /yourworld)
+PASS S1 co_light 1.65s second save committed title and Music
+PASS S1 co_light 1.65s late old PATCH did not overwrite the title; Music kept
+PASS S1 co_light 1.65s newer page still shows Saved and is idle
+PASS S1 co_light 6.19s first title PATCH held at the server
+PASS S1 co_light 6.19s Done left the editor (new document /yourworld)
+PASS S1 co_light 6.19s second save committed title and Music
+PASS S1 co_light 6.19s late old PATCH did not overwrite the title; Music kept
+PASS S1 co_light 6.19s newer page still shows Saved and is idle
+PASS G1 co_light guided first PATCH held
+PASS G1 co_light guided reload: old title did not overwrite, category kept
+PASS F1 co_light 503 on category write: no Saved, localized error, idle, fits 390px
+PASS D1 co_light Done waits while the save is unsettled
+PASS D1 co_light Done leaves once the save settled
+PASS T1 co_light older tab: newer-save message, no Saved, idle, fits 390px
+PASS T1 co_light newer tab's title and Music kept
+PASS E co_light no page errors
+PASS S1 co_dark 1.65s first title PATCH held at the server
+PASS S1 co_dark 1.65s Done left the editor (new document /yourworld)
+PASS S1 co_dark 1.65s second save committed title and Music
+PASS S1 co_dark 1.65s late old PATCH did not overwrite the title; Music kept
+PASS S1 co_dark 1.65s newer page still shows Saved and is idle
+PASS S1 co_dark 6.19s first title PATCH held at the server
+PASS S1 co_dark 6.19s Done left the editor (new document /yourworld)
+PASS S1 co_dark 6.19s second save committed title and Music
+PASS S1 co_dark 6.19s late old PATCH did not overwrite the title; Music kept
+PASS S1 co_dark 6.19s newer page still shows Saved and is idle
+PASS G1 co_dark guided first PATCH held
+PASS G1 co_dark guided reload: old title did not overwrite, category kept
+PASS F1 co_dark 503 on category write: no Saved, localized error, idle, fits 390px
+PASS D1 co_dark Done waits while the save is unsettled
+PASS D1 co_dark Done leaves once the save settled
+PASS T1 co_dark older tab: newer-save message, no Saved, idle, fits 390px
+PASS T1 co_dark newer tab's title and Music kept
+PASS E co_dark no page errors
+RESULT 72/72 passed

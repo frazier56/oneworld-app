@@ -1,0 +1,46 @@
+FAIL T1a en: Save stays pending while A's category confirmation is held false
+PASS T1a en: no Saved tick after B started
+PASS T1a en: DB keeps A's committed category (B rejected)
+FAIL T1a en: Saved tick never shown with Music true [["msg",null],["busy",true],["saved",false],["busy",false],["msg","Your profile was saved, but we could not save the category. Please try again."],["saved",true]]
+PASS T1a en: localized category error is shown
+PASS T1a en: Save is released at the end
+PASS T1a: A's superseded result did not overwrite the user's Music pick
+FAIL T1b en: A resolving while B pending: no tick, Save still pending false [["msg",null],["busy",true],["saved",false],["busy",false],["saved",true]]
+FAIL T1b en: B's rejection shown, no tick, released "Your profile was saved, but we could not save the category. Please try again." true false
+FAIL T3 en A-while-B-pending: A resolving does not tick or release Save [["msg",null],["busy",true],["saved",false],["busy",false],["saved",true],["busy",false],["msg","Your profile was saved. Category not confirmed yet; it will update the next time you open your profile."]]
+FAIL T3 en A-while-B-pending: final = B's committed Music, Saved, released {"job_title":"Photographer","cat":"music","man":true} "music" true "Your profile was saved. Category not confirmed yet; it will update the next time you open your profile."
+FAIL T3 en A-after-B-done: A resolving after B changes nothing "[{\"job_title\":\"Photographer\",\"__jt0\":\"Electrician\",\"__catR\":true,\"__catS\":true,\"__cat\":\"music\",\"__catM\":true,\"__tch\":true,\"__catT\":false,\"__catU\":false},true,null,false]"
+FAIL T3 en A-after-B-done: final = B's committed Music, Saved, released {"job_title":"Photographer","cat":"music","man":true} "music" true "Your profile was saved. Category not confirmed yet; it will update the next time you open your profile."
+FAIL T5 en getUser: B's result stands, older attempt silent {"job_title":"Photographer","cat":"music","man":true} true false
+FAIL T5 en profile-update: B's result stands, older attempt silent {"job_title":"Photographer","cat":"music","man":true} true false
+PASS T6 en: re-opened editor shows the committed category
+FAIL T9 en: edit during pending: no tick, pick kept, Save released true "photo" false
+PASS T10 en: A saved ticks
+PASS T10 en: new save clears the tick immediately
+FAIL G1 en: superseded Continue neither dismisses nor advances; B's failure shown; Food stored 1 "Your profile was saved, but we could not save the category. Please try again." {"job_title":"Chef","cat":"food","man":false}
+FAIL G2 en: only the latest Continue advances, once, after its own confirmation 2 {"job_title":"Chef","cat":"music","man":true}
+FAIL G3 en: A resolving after B advanced does not advance again 2
+FAIL T1a co: Save stays pending while A's category confirmation is held false
+PASS T1a co: no Saved tick after B started
+PASS T1a co: DB keeps A's committed category (B rejected)
+FAIL T1a co: Saved tick never shown with Music true [["msg",null],["busy",true],["saved",false],["busy",false],["msg","Su perfil se guardó, pero no pudimos guardar la categoría. Inténtelo de nuevo."],["saved",true]]
+PASS T1a co: localized category error is shown
+PASS T1a co: Save is released at the end
+PASS T1a: A's superseded result did not overwrite the user's Music pick
+FAIL T1b co: A resolving while B pending: no tick, Save still pending false [["msg",null],["busy",true],["saved",false],["busy",false],["saved",true]]
+FAIL T1b co: B's rejection shown, no tick, released "Su perfil se guardó, pero no pudimos guardar la categoría. Inténtelo de nuevo." true false
+FAIL T3 co A-while-B-pending: A resolving does not tick or release Save [["msg",null],["busy",true],["saved",false],["busy",false],["saved",true],["busy",false],["msg","Su perfil se guardó. Categoría sin confirmar; se actualizará la próxima vez que abra su perfil."]]
+FAIL T3 co A-while-B-pending: final = B's committed Music, Saved, released {"job_title":"Odontólogo","cat":"music","man":true} "music" true "Su perfil se guardó. Categoría sin confirmar; se actualizará la próxima vez que abra su perfil."
+FAIL T3 co A-after-B-done: A resolving after B changes nothing "[{\"job_title\":\"Odontólogo\",\"__jt0\":\"Electrician\",\"__catR\":true,\"__catS\":true,\"__cat\":\"music\",\"__catM\":true,\"__tch\":true,\"__catT\":false,\"__catU\":false},true,null,false]"
+FAIL T3 co A-after-B-done: final = B's committed Music, Saved, released {"job_title":"Odontólogo","cat":"music","man":true} "music" true "Su perfil se guardó. Categoría sin confirmar; se actualizará la próxima vez que abra su perfil."
+FAIL T5 co getUser: B's result stands, older attempt silent {"job_title":"Odontólogo","cat":"music","man":true} true false
+FAIL T5 co profile-update: B's result stands, older attempt silent {"job_title":"Odontólogo","cat":"music","man":true} true false
+PASS T6 co: re-opened editor shows the committed category
+FAIL T9 co: edit during pending: no tick, pick kept, Save released true "dental" false
+PASS T10 co: A saved ticks
+PASS T10 co: new save clears the tick immediately
+FAIL G1 co: superseded Continue neither dismisses nor advances; B's failure shown; Food stored 1 "Su perfil se guardó, pero no pudimos guardar la categoría. Inténtelo de nuevo." {"job_title":"Chef","cat":"food","man":false}
+FAIL G2 co: only the latest Continue advances, once, after its own confirmation 2 {"job_title":"Chef","cat":"music","man":true}
+FAIL G3 co: A resolving after B advanced does not advance again 2
+FAIL T8: no timeout config (v11)
+16/45 passed

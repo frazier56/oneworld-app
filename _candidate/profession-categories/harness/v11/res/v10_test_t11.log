@@ -1,0 +1,72 @@
+PASS M1 backfill b1 (Electrician/food) manual==true
+PASS M1 backfill b2 (Electrician/home) manual==false
+PASS M1 backfill b3 (Photographer/photo) manual==false
+PASS M1 backfill b4 (Electrician/null) manual==false
+PASS M1 backfill b5 (Electrician/other) manual==false
+PASS M1 backfill b6 (blank/food) manual==true
+PASS M1 backfill b7 (Fotógrafo/food) manual==true
+PASS M1 backfill b8 (Odontólogo/dental) manual==false
+PASS M1 backfill b9 (Plumber/transport) manual==true
+PASS M1 headline: existing Electrician+Food is manual after migration
+PASS M1b Electrician+Food stays Food after title-only partial save, fresh device, ordinary Save
+PASS M2a en explicit Home for Electrician saved manual=true
+PASS M2b en later partial title change leaves Home manual, not stale
+PASS M2c en fresh viewer shows Home (not re-inferred Photography)
+PASS M2d ordinary Save from fresh device keeps Home
+PASS M2a co explicit Home for Electrician saved manual=true
+PASS M2b co later partial title change leaves Home manual, not stale
+PASS M2c co fresh viewer shows Home (not re-inferred Photography)
+PASS M2d ordinary Save from fresh device keeps Home
+PASS M3a en Food saved with read pending => manual=true written
+PASS M3b en every category write carried the manual flag
+PASS M3c en later title-only save from another device keeps Food
+PASS M3d fresh device ordinary save keeps Food
+PASS M3a co Food saved with read pending => manual=true written
+PASS M3b co every category write carried the manual flag
+PASS M3c co later title-only save from another device keeps Food
+PASS M3d fresh device ordinary save keeps Food
+PASS M4a en guided loads stored manual Food
+PASS M4b en guided title-only edit to Photographer keeps Food (manual)
+PASS M4c en guided: manual Food whose title matches Food, edit to Photographer, still Food
+PASS M4a co guided loads stored manual Food
+PASS M4b co guided title-only edit to Fotógrafo keeps Food (manual)
+PASS M4c co guided: manual Food whose title matches Food, edit to Fotógrafo, still Food
+PASS M5a en blank category + title saved with reads denied => server marks stale
+PASS M5b en fresh context re-infers photo for the blank category
+PASS M5c en ordinary Save repairs to photo
+PASS M5d en reopen shows photo, nothing pending
+PASS M5a co blank category + title saved with reads denied => server marks stale
+PASS M5b co fresh context re-infers photo for the blank category
+PASS M5c co ordinary Save repairs to photo
+PASS M5d co reopen shows photo, nothing pending
+PASS M5e explicit clear stored as manual blank
+PASS M5f fresh device respects explicit blank
+PASS M6a en guided: unconfirmed read shows localized partial-save message, stays on step
+PASS M6b title saved, server stale
+PASS M6c en second Continue proceeds
+PASS M6d en editing the title re-arms the notice
+PASS M6e en guided: category write refused still blocks with message
+PASS M6f healthy guided: advances, writes photo
+PASS M6a co guided: unconfirmed read shows localized partial-save message, stays on step
+PASS M6b title saved, server stale
+PASS M6c co second Continue proceeds
+PASS M6d co editing the title re-arms the notice
+PASS M6e co guided: category write refused still blocks with message
+PASS M6f healthy guided: advances, writes photo
+PASS X0 other device saved explicit Home
+PASS X1 en stale device with an unsaved title edit saves: Home (manual) stays, shown==persisted
+PASS X0 other device saved explicit Home
+PASS X1 co stale device with an unsaved title edit saves: Home (manual) stays, shown==persisted
+PASS T1 auto row: title change => stale
+PASS T2 manual row: title change never stale
+PASS T4 null category: title change => stale
+PASS T6 stale auto row becoming manual is cleared by the trigger
+PASS T5 title + new category in one statement => fresh
+PASS L1 legacy DB (no marker columns): save works via fallback
+PASS L2 first write with title+flags errors, retries without title, then without flags
+PASS L3 second save in same session skips flags and title (cached unavailable)
+PASS L4 v9 database (no title column): save works via the v9 write
+PASS L5 title dropped, flags kept
+PASS L6 editor shows photo after fallback
+
+RESULT 70/70 pass, 0 fail
