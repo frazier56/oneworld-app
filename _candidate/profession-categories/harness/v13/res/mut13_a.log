@@ -1,0 +1,5 @@
+0 CAUGHT (7 failing checks) no queue: Acq does not wait for the previous section
+4 CAUGHT (6 failing checks) no re-assert: older late completion is not replayed
+8 SURVIVED (0 failing checks) re-assert sends only the title/profile PATCH (not the category)
+12 SURVIVED (0 failing checks) superseded waiter keeps the lock (standalone)
+16 CAUGHT (4 failing checks) standalone initial PATCH not recorded for re-assert

@@ -11,7 +11,7 @@ function mkDev(id,C){const d={id,pending:null,finished:false,started:false,waite
  C._st.hook=async op=>{if(!(op[0]==="update"||/profession_category/.test(op[1])))return;await new Promise(res=>{d.pending={op,res};notify()})};
  d.settle=()=>new Promise(res=>{if(d.pending||d.finished||!d.started)res();else d.waiters.push(res)});d.notify=notify;return d}
 async function run(init,a,b,mode,kstart,choices){await sql(DB,"delete from public.profiles where id=$1",[UID]);await sql(DB,"insert into public.profiles(id,job_title,profession_category,profession_category_manual,profession_category_stale) values($1,$2,$3,$4,$5)",[UID,...init]);
- CA._st.hook=null;CB._st.hook=null;CA._st.denyWriteCat=false;CB._st.denyWriteCat=mode==="bfail";const M=load(SNIP,R);const E=mirror(M,R,UID,"en","v12");await als.run({C:CA},()=>E.load());const A=mkDev("A",CA),B=mkDev("B",CB);const c0=CB._st.calls.length;
+ CA._st.hook=null;CB._st.hook=null;CA._st.denyWriteCat=false;CB._st.denyWriteCat=mode==="bfail";const M=load(SNIP,R);M.owPCcfg&&(M.owPCcfg.wq=60);const E=mirror(M,R,UID,"en","v12");await als.run({C:CA},()=>E.load());const A=mkDev("A",CA),B=mkDev("B",CB);const c0=CB._st.calls.length;
  let seenCat=new Set(),cur=(await rowq()).c||null;seenCat.add(cur);
  A.started=true;A.p=als.run({C:CA},async()=>{try{ACTS[a](E);await E.save("A")}catch(e){A.err=e}A.finished=true;A.notify()});
  let bstart=false,aSteps=0;const startB=()=>{bstart=true;B.started=true;B.p=als.run({C:CB},async()=>{try{ACTS[b](E);await E.save("B")}catch(e){B.err=e}B.finished=true;B.notify()})};

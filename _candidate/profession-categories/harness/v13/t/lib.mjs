@@ -22,9 +22,10 @@ export function mirror(M,C,UID,lang,ver="v10"){
    // v12 mirror of the standalone k() (the real handler is executed in standalone.mjs; drift-checked)
    async save12(tag){const A=M.owPCBeg(),live=()=>M.owPCLv(A),E0=M.owPCs.e;S.hist=S.hist||[];const H=(k,v)=>S.hist.push([k,v,tag||"?"]);
      S.msg=null;S.saved=false;S.busy=true;H("msg",null);H("saved",false);H("busy",true);
+     const obzR=M.owPCAcq?await M.owPCAcq(A):()=>{};try{if(!live())return S;
      const obzN=await M.owPCPre(UID,S.n,A);if(!live())return S;
-     const{error:N}=await C.from("profiles").update({job_title:S.n.job_title}).eq("id",UID);if(!live())return S;
+     const W=()=>C.from("profiles").update({job_title:S.n.job_title}).eq("id",UID);M.owPCRec&&M.owPCRec(A,"p",W,UID);const{error:N}=await W();if(!live())return S;
      if(N){S.busy=false;S.msg="PROFILE_ERR:"+N.message;H("busy",false);H("msg",S.msg);return S}
      const obzK=await M.owPCSave(UID,obzN,lang,o=>{M.owPCs.e===E0&&(S.n={...S.n,...o})},A);if(obzK==="S"||!live())return S;
-     S.busy=false;H("busy",false);if(obzK!==true){S.msg=M.owPCMsg(lang,obzK);S.k=obzK;H("msg",S.msg);return S}S.k=true;if(M.owPCs.e===E0){S.saved=true;H("saved",true)}return S}};
+     S.busy=false;H("busy",false);if(obzK!==true){S.msg=M.owPCMsg(lang,obzK);S.k=obzK;H("msg",S.msg);return S}S.k=true;if(M.owPCs.e===E0){S.saved=true;H("saved",true)}return S}finally{obzR()}}};
   return api}

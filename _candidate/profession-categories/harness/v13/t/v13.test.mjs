@@ -143,10 +143,16 @@ for(const lang of ["en","co"]){const[tA,tB]=TT[lang];
   chk(dd.job_title===tB&&dd.cat==="music"&&E2.S.saved===true&&E2.S.busy===false,`R4 ${lang}: A's held write errors out, queue is released, B saves`,dd,E2.S.saved,E2.S.busy);d.C._pool.end()}
  // R5: three saves A, B, C (each reopened): the newest wins and the older two never write after it
  await seed("Electrician","home");{const d=mk(lang);d.M.owPCcfg.wq=5000;await d.E.open();d.E.type(tA);const HA=gate();let held=false;d.C._st.hook=async op=>{if(isInit(op)&&op[1].job_title===tA&&!held){held=true;await HA.p}};
-  const Ap=d.E.click();await waitFor(()=>held);const E2=standalone(ENTRY,d.M,d.C,U,lang,u);await E2.open();E2.type("Chef");const Bp=E2.click();await sleep(150);const E3=standalone(ENTRY,d.M,d.C,U,lang,u);await E3.open();E3.type(tB);E3.pick("music");const Cp=E3.click();await sleep(150);HA.rel();await Ap;await Bp;await Cp;dd=await row();
+  const Ap=d.E.click();await waitFor(()=>held);const E2=standalone(ENTRY,d.M,d.C,U,lang,u);await E2.open();E2.type("Chef");const Bp=E2.click();await sleep(150);const E3=standalone(ENTRY,d.M,d.C,U,lang,u);await E3.open();E3.type(tB);E3.pick("music");const Cp=E3.click();await sleep(150);const tR=Date.now();HA.rel();await Ap;await Bp;await Cp;const tC=Date.now()-tR;dd=await row();chk(tC<2500,`R5 ${lang}: a superseded waiter hands the lock on at once (newest save done ${tC}ms after A settled)`,tC);
   chk(dd.job_title===tB&&dd.cat==="music"&&E3.S.saved===true,`R5 ${lang}: A, B, C across two reopens: C's title + Music stand`,dd,E3.S.saved);
   chk(!d.C._st.calls.some(c=>c[0]==="update"&&c[1].job_title==="Chef"),`R5 ${lang}: the superseded middle save never wrote`,d.C._st.calls.filter(c=>c[0]==="update").map(c=>c[1].job_title));d.C._pool.end()}
  // R6: hung A never completes within the cap: B is forced through, then A's late completion is re-asserted over (already covered by R1 forced); a 503 on the re-assert read does not wipe B's tick
+
+ // R6: A's CATEGORY PATCH is held at the server; B is forced through after the cap and saves another title + category; A's category lands late: B's category is re-asserted
+ await seed("Electrician","home");{const d=mk(lang);d.M.owPCcfg.wq=350;await d.E.open();d.E.type(tA);d.E.pick("food");const HA=gate();let held=false;d.C._st.hook=async op=>{if(op[0]==="update"&&"profession_category"in op[1]&&!held){held=true;await HA.p}};
+  const Ap=d.E.click();await waitFor(()=>held);const E2=standalone(ENTRY,d.M,d.C,U,lang,u);const o2=E2.open();await sleep(100);E2.type(tB);E2.pick("music");const Bp=E2.click();await waitFor(()=>E2.S.saved===true);
+  HA.rel();await Ap;await Bp;await o2;await sleep(900);dd=await row();
+  chk(dd.job_title===tB&&dd.cat==="music"&&dd.man===true&&E2.S.saved===true,`R6 ${lang}: A's category PATCH lands late after B was forced through: B's title and Music re-asserted`,dd,E2.S.saved);d.C._pool.end()}
  // G: the same race in the guided About flow (A: Continue held at its PATCH; Done/reopen; B: new guided screen, Music; A completes late)
  for(const gm of ["g-then-g","s-then-g","g-then-s"]){
   await seed("Electrician","home");const d=mk(lang);d.M.owPCcfg.wq=gm==="s-then-g"?350:5000;const HG=gate();let held=false;
@@ -159,6 +165,7 @@ for(const lang of ["en","co"]){const[tA,tB]=TT[lang];
   if(gm==="s-then-g"){await waitFor(()=>Gb.advanced===1)}else await sleep(500);HG.rel();await A1;await B1;await sleep(900);dd=await row();
   chk(dd.job_title===tB&&dd.cat==="music",`G-R ${lang} ${gm}: B's title + Music survive A's late PATCH`,dd);
   if(Gb)chk(Gb.advanced===1&&!Gb.msg&&(!d.G||d.G===Gb||d.G.advanced===0),`G-R ${lang} ${gm}: only B advanced`,Gb.advanced,Gb.msg,d.G.advanced);else chk(Eb.S.saved===true,`G-R ${lang} ${gm}: standalone B Saved`,Eb.S.saved);
+  {d.M.owPCcfg.wq=5000;const E4=standalone(ENTRY,d.M,d.C,U,lang,u);await E4.open();E4.type(tA);const t4=Date.now();await E4.click();chk(Date.now()-t4<2500&&E4.S.saved===true,`G-R ${lang} ${gm}: no section is left holding the queue (next save is not delayed)`,Date.now()-t4)}
   d.C._pool.end()}
 }
 console.log(`${n-bad}/${n} passed`);process.exit(bad?1:0);
