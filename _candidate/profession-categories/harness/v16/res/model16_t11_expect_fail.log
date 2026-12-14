@@ -1,0 +1,3 @@
+VIOLATION 1 A0,B0,A1,A2,B1,B2 ["Electrician","home",false] stale accepted B1 {"t":"Accountant","c":"music","m":true}
+VIOLATION 1 A0,B0,A1,A2,B1,B2 [null,null,false] stale accepted B1 {"t":"Accountant","c":"music","m":true}
+MODEL t11: 180 orderings (120 where both saves read the same version first), 99 violations, 6 newer-partial states (allowed)

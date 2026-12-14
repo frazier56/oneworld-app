@@ -1,0 +1,41 @@
+PASS C1 std en_light: device with a clock two minutes behind saves title and Music
+PASS C1 std en_light: no false newer-save warning, fits 390px
+PASS C2 std en_light: faster-clock device's older first PATCH held at the server
+PASS C2 std en_light: released older request did not overwrite title or category
+PASS C2 std en_light: older device says a newer save exists, no Saved, fits 390px
+PASS C1 guided en_light: device with a clock two minutes behind saves title and Music
+PASS C1 guided en_light: no false newer-save warning, fits 390px
+PASS C2 guided en_light: faster-clock device's older first PATCH held at the server
+PASS C2 guided en_light: released older request did not overwrite title or category
+PASS C2 guided en_light: older device says a newer save exists, no Saved, fits 390px
+PASS C1 std en_dark: device with a clock two minutes behind saves title and Music
+PASS C1 std en_dark: no false newer-save warning, fits 390px
+PASS C2 std en_dark: faster-clock device's older first PATCH held at the server
+PASS C2 std en_dark: released older request did not overwrite title or category
+PASS C2 std en_dark: older device says a newer save exists, no Saved, fits 390px
+PASS C1 guided en_dark: device with a clock two minutes behind saves title and Music
+PASS C1 guided en_dark: no false newer-save warning, fits 390px
+PASS C2 guided en_dark: faster-clock device's older first PATCH held at the server
+PASS C2 guided en_dark: released older request did not overwrite title or category
+PASS C2 guided en_dark: older device says a newer save exists, no Saved, fits 390px
+PASS C1 std co_light: device with a clock two minutes behind saves title and Music
+PASS C1 std co_light: no false newer-save warning, fits 390px
+PASS C2 std co_light: faster-clock device's older first PATCH held at the server
+PASS C2 std co_light: released older request did not overwrite title or category
+PASS C2 std co_light: older device says a newer save exists, no Saved, fits 390px
+PASS C1 guided co_light: device with a clock two minutes behind saves title and Music
+PASS C1 guided co_light: no false newer-save warning, fits 390px
+PASS C2 guided co_light: faster-clock device's older first PATCH held at the server
+PASS C2 guided co_light: released older request did not overwrite title or category
+PASS C2 guided co_light: older device says a newer save exists, no Saved, fits 390px
+PASS C1 std co_dark: device with a clock two minutes behind saves title and Music
+PASS C1 std co_dark: no false newer-save warning, fits 390px
+PASS C2 std co_dark: faster-clock device's older first PATCH held at the server
+PASS C2 std co_dark: released older request did not overwrite title or category
+PASS C2 std co_dark: older device says a newer save exists, no Saved, fits 390px
+PASS C1 guided co_dark: device with a clock two minutes behind saves title and Music
+PASS C1 guided co_dark: no false newer-save warning, fits 390px
+PASS C2 guided co_dark: faster-clock device's older first PATCH held at the server
+PASS C2 guided co_dark: released older request did not overwrite title or category
+PASS C2 guided co_dark: older device says a newer save exists, no Saved, fits 390px
+RESULT 40/40 passed

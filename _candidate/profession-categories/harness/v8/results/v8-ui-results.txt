@@ -1,0 +1,57 @@
+PASS U1a en_light first save under denied reads: partial-save message, not Saved Your profile was saved. We could not confirm your category yet, so it will update the next time you open your profile.
+PASS U1b en_light server marked stale {'title': 'Photographer', 'cat': 'home', 'man': False, 'stale': True}
+PASS U1c en_light message fits 390px, no sideways scroll
+PASS U1d en_light FRESH device shows photo after reads restored photo
+PASS U1e en_light ordinary Save on fresh device repairs: persisted=shown=photo {'title': 'Photographer', 'cat': 'photo', 'man': False, 'stale': False} photo
+PASS U1f en_light reopen on yet another device shows photo photo
+PASS U2a en_light manual Food kept on the server through a title-only save {'title': 'Photographer', 'cat': 'food', 'man': True, 'stale': False}
+PASS U2b en_light fresh device shows manual Food food
+PASS U2c en_light Save keeps Food, shown==persisted {'title': 'Photographer', 'cat': 'food', 'man': True, 'stale': False}
+PASS U3a en_light category write refused: retry message + server stale Your profile was saved, but we could not save the category. Please try again. {'title': 'Photographer', 'cat': 'home', 'man': False, 'stale': True}
+PASS U3b en_light other device recovers photo
+PASS U4a en_light Other copy calls out classification Type what you do in your own words. We'll file it in the best-fit category when you save, and you can change it after.
+PASS U4b en_light Other replaced by accepted classifier result and shown {'title': 'Therapist', 'cat': 'wellness', 'man': False, 'stale': False} wellness
+PASS no page errors en_light []
+PASS U1a en_dark first save under denied reads: partial-save message, not Saved Your profile was saved. We could not confirm your category yet, so it will update the next time you open your profile.
+PASS U1b en_dark server marked stale {'title': 'Photographer', 'cat': 'home', 'man': False, 'stale': True}
+PASS U1c en_dark message fits 390px, no sideways scroll
+PASS U1d en_dark FRESH device shows photo after reads restored photo
+PASS U1e en_dark ordinary Save on fresh device repairs: persisted=shown=photo {'title': 'Photographer', 'cat': 'photo', 'man': False, 'stale': False} photo
+PASS U1f en_dark reopen on yet another device shows photo photo
+PASS U2a en_dark manual Food kept on the server through a title-only save {'title': 'Photographer', 'cat': 'food', 'man': True, 'stale': False}
+PASS U2b en_dark fresh device shows manual Food food
+PASS U2c en_dark Save keeps Food, shown==persisted {'title': 'Photographer', 'cat': 'food', 'man': True, 'stale': False}
+PASS U3a en_dark category write refused: retry message + server stale Your profile was saved, but we could not save the category. Please try again. {'title': 'Photographer', 'cat': 'home', 'man': False, 'stale': True}
+PASS U3b en_dark other device recovers photo
+PASS U4a en_dark Other copy calls out classification Type what you do in your own words. We'll file it in the best-fit category when you save, and you can change it after.
+PASS U4b en_dark Other replaced by accepted classifier result and shown {'title': 'Therapist', 'cat': 'wellness', 'man': False, 'stale': False} wellness
+PASS no page errors en_dark []
+PASS U1a es_light first save under denied reads: partial-save message, not Saved Su perfil se guardó. Aún no pudimos confirmar su categoría; se actualizará la próxima vez que abra su perfil.
+PASS U1b es_light server marked stale {'title': 'Odontólogo', 'cat': 'home', 'man': False, 'stale': True}
+PASS U1c es_light message fits 390px, no sideways scroll
+PASS U1d es_light FRESH device shows dental after reads restored dental
+PASS U1e es_light ordinary Save on fresh device repairs: persisted=shown=dental {'title': 'Odontólogo', 'cat': 'dental', 'man': False, 'stale': False} dental
+PASS U1f es_light reopen on yet another device shows dental dental
+PASS U2a es_light manual Food kept on the server through a title-only save {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'stale': False}
+PASS U2b es_light fresh device shows manual Food food
+PASS U2c es_light Save keeps Food, shown==persisted {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'stale': False}
+PASS U3a es_light category write refused: retry message + server stale Su perfil se guardó, pero no pudimos guardar la categoría. Inténtelo de nuevo. {'title': 'Odontólogo', 'cat': 'home', 'man': False, 'stale': True}
+PASS U3b es_light other device recovers dental
+PASS U4a es_light Other copy calls out classification Escriba lo que hace con sus propias palabras. Al guardar lo ubicamos en la categoría que mejor encaje y usted puede cambiarla después.
+PASS U4b es_light Other replaced by accepted classifier result and shown {'title': 'Therapist', 'cat': 'wellness', 'man': False, 'stale': False} wellness
+PASS no page errors es_light []
+PASS U1a es_dark first save under denied reads: partial-save message, not Saved Su perfil se guardó. Aún no pudimos confirmar su categoría; se actualizará la próxima vez que abra su perfil.
+PASS U1b es_dark server marked stale {'title': 'Odontólogo', 'cat': 'home', 'man': False, 'stale': True}
+PASS U1c es_dark message fits 390px, no sideways scroll
+PASS U1d es_dark FRESH device shows dental after reads restored dental
+PASS U1e es_dark ordinary Save on fresh device repairs: persisted=shown=dental {'title': 'Odontólogo', 'cat': 'dental', 'man': False, 'stale': False} dental
+PASS U1f es_dark reopen on yet another device shows dental dental
+PASS U2a es_dark manual Food kept on the server through a title-only save {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'stale': False}
+PASS U2b es_dark fresh device shows manual Food food
+PASS U2c es_dark Save keeps Food, shown==persisted {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'stale': False}
+PASS U3a es_dark category write refused: retry message + server stale Su perfil se guardó, pero no pudimos guardar la categoría. Inténtelo de nuevo. {'title': 'Odontólogo', 'cat': 'home', 'man': False, 'stale': True}
+PASS U3b es_dark other device recovers dental
+PASS U4a es_dark Other copy calls out classification Escriba lo que hace con sus propias palabras. Al guardar lo ubicamos en la categoría que mejor encaje y usted puede cambiarla después.
+PASS U4b es_dark Other replaced by accepted classifier result and shown {'title': 'Therapist', 'cat': 'wellness', 'man': False, 'stale': False} wellness
+PASS no page errors es_dark []
+UI FAILURES 0

@@ -1,0 +1,509 @@
+PASS init-read-delayed std en newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed std en newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed std en newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed std en newer save by B: other device saved newer title and Music
+PASS init-read-delayed std en newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed std en newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed std en newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed std en newer save by B: older save tells the member a newer save exists (en)
+PASS init-read-delayed std en newer save by B: no write at all left the older page
+PASS init-read-delayed std en no other save: a version read of the older page is held on the wire
+PASS init-read-delayed std en no other save: older save waits, does not say Saved yet
+PASS init-read-delayed std en no other save: older page has written nothing while its version is unknown
+FAIL init-read-delayed std en no other save: edited before the read returned: nothing written, member told to reload (safe side) {
+  t: 'Photographer',
+  c: 'photo',
+  m: false,
+  ver: '5',
+  nonce: '6c7283b7-4432-4cea-92a0-b58f7e62bdad.1.2'
+} null
+FAIL init-read-delayed std en no other save: version unchanged 3 5
+PASS init-read-dirty titleCat std en: A's initial version read is held on the wire
+PASS init-read-dirty titleCat std en: B saved a newer category, title unchanged
+FAIL init-read-dirty titleCat std en: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: 'bd7253f1-1d6f-4178-97f3-9d1228b23136.1.2'
+} {
+  t: 'Photographer',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '36deb053-9642-45c7-9660-d36fea5d778f.1.2'
+}
+FAIL init-read-dirty titleCat std en: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty titleCat std en: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleCat std en: A tells the member a newer save exists (en) null
+FAIL init-read-dirty titleCat std en: no write at all left A
+FAIL init-read-dirty titleCat std en: a second tap on the stale page still writes nothing {
+  t: 'Photographer',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '36deb053-9642-45c7-9660-d36fea5d778f.2.1'
+}
+PASS init-read-dirty catOnly std en: A's initial version read is held on the wire
+PASS init-read-dirty catOnly std en: B saved a newer category, title unchanged
+FAIL init-read-dirty catOnly std en: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: 'b9650e3d-a693-45f9-a238-62db9acc3f97.1.2'
+} {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '8c78dad2-a6ee-49de-ae34-826408083f84.1.2'
+}
+FAIL init-read-dirty catOnly std en: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty catOnly std en: A never says Saved / advances, Save released null
+FAIL init-read-dirty catOnly std en: A tells the member a newer save exists (en) null
+FAIL init-read-dirty catOnly std en: no write at all left A
+FAIL init-read-dirty catOnly std en: a second tap on the stale page still writes nothing {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '8c78dad2-a6ee-49de-ae34-826408083f84.2.1'
+}
+PASS init-read-dirty titleOnly std en: A's initial version read is held on the wire
+PASS init-read-dirty titleOnly std en: B saved a newer category, title unchanged
+FAIL init-read-dirty titleOnly std en: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: '5c47af0f-e432-4b2f-9d57-0205e4837990.1.2'
+} {
+  t: 'Photographer',
+  c: 'music',
+  m: true,
+  ver: '6',
+  nonce: '78b2a011-03a0-4d12-91a9-69f14f14838f.1.1'
+}
+FAIL init-read-dirty titleOnly std en: stored version and nonce unchanged by A 5 6
+FAIL init-read-dirty titleOnly std en: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleOnly std en: A tells the member a newer save exists (en) null
+FAIL init-read-dirty titleOnly std en: no write at all left A
+FAIL init-read-dirty titleOnly std en: a second tap on the stale page still writes nothing {
+  t: 'Photographer',
+  c: 'music',
+  m: true,
+  ver: '7',
+  nonce: '78b2a011-03a0-4d12-91a9-69f14f14838f.2.1'
+}
+PASS init-read-dirty bTitleOnly std en: A's initial version read is held on the wire
+PASS init-read-dirty bTitleOnly std en: B saved a newer title
+PASS init-read-dirty bTitleOnly std en: A did NOT overwrite title or category
+PASS init-read-dirty bTitleOnly std en: stored version and nonce unchanged by A
+PASS init-read-dirty bTitleOnly std en: A never says Saved / advances, Save released
+PASS init-read-dirty bTitleOnly std en: A tells the member a newer save exists (en)
+PASS init-read-dirty bTitleOnly std en: no write at all left A
+PASS init-read-dirty bTitleOnly std en: a second tap on the stale page still writes nothing
+PASS init-read-clean std en B saved a category: a page that was clean when the read returned saves normally
+PASS init-read-clean std en B saved a category: version moved forward
+PASS init-read-clean std en no other save: a page that was clean when the read returned saves normally
+PASS init-read-clean std en no other save: version moved forward
+PASS init-read-delayed guided en newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed guided en newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed guided en newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed guided en newer save by B: other device saved newer title and Music
+PASS init-read-delayed guided en newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed guided en newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed guided en newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed guided en newer save by B: older save tells the member a newer save exists (en)
+PASS init-read-delayed guided en newer save by B: no write at all left the older page
+PASS init-read-delayed guided en no other save: a version read of the older page is held on the wire
+PASS init-read-delayed guided en no other save: older save waits, does not say Saved yet
+PASS init-read-delayed guided en no other save: older page has written nothing while its version is unknown
+FAIL init-read-delayed guided en no other save: edited before the read returned: nothing written, member told to reload (safe side) {
+  t: 'Photographer',
+  c: 'photo',
+  m: false,
+  ver: '5',
+  nonce: 'f8c1b1ad-c8b5-4635-bb49-7a69185afa9a.1.2'
+} null
+FAIL init-read-delayed guided en no other save: version unchanged 3 5
+PASS init-read-dirty titleCat guided en: A's initial version read is held on the wire
+PASS init-read-dirty titleCat guided en: B saved a newer category, title unchanged
+FAIL init-read-dirty titleCat guided en: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: 'de295c87-381a-4f1f-8ddf-9917d840a8d9.1.2'
+} {
+  t: 'Photographer',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '4ce7c57c-d7d3-43e3-9c59-2af5d2d34a94.1.2'
+}
+FAIL init-read-dirty titleCat guided en: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty titleCat guided en: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleCat guided en: A tells the member a newer save exists (en) null
+FAIL init-read-dirty titleCat guided en: no write at all left A
+FAIL init-read-dirty titleCat guided en: a second tap on the stale page still writes nothing {
+  t: 'Photographer',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '4ce7c57c-d7d3-43e3-9c59-2af5d2d34a94.2.1'
+}
+PASS init-read-dirty catOnly guided en: A's initial version read is held on the wire
+PASS init-read-dirty catOnly guided en: B saved a newer category, title unchanged
+FAIL init-read-dirty catOnly guided en: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: 'a8852b69-1d6a-4a0f-9f0d-02217f4c8c36.1.2'
+} {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '5f6b6412-d258-4bb0-977e-920565100f26.1.2'
+}
+FAIL init-read-dirty catOnly guided en: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty catOnly guided en: A never says Saved / advances, Save released null
+FAIL init-read-dirty catOnly guided en: A tells the member a newer save exists (en) null
+FAIL init-read-dirty catOnly guided en: no write at all left A
+FAIL init-read-dirty catOnly guided en: a second tap on the stale page still writes nothing {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '5f6b6412-d258-4bb0-977e-920565100f26.2.1'
+}
+PASS init-read-dirty titleOnly guided en: A's initial version read is held on the wire
+PASS init-read-dirty titleOnly guided en: B saved a newer category, title unchanged
+FAIL init-read-dirty titleOnly guided en: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: '3d97141d-4e5e-4945-896d-0f3f034ee4c4.1.2'
+} {
+  t: 'Photographer',
+  c: 'music',
+  m: true,
+  ver: '6',
+  nonce: 'fc34602b-c0cb-43f8-859b-df43b4048e88.1.1'
+}
+FAIL init-read-dirty titleOnly guided en: stored version and nonce unchanged by A 5 6
+FAIL init-read-dirty titleOnly guided en: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleOnly guided en: A tells the member a newer save exists (en) null
+FAIL init-read-dirty titleOnly guided en: no write at all left A
+FAIL init-read-dirty titleOnly guided en: a second tap on the stale page still writes nothing {
+  t: 'Photographer',
+  c: 'music',
+  m: true,
+  ver: '7',
+  nonce: 'fc34602b-c0cb-43f8-859b-df43b4048e88.2.1'
+}
+PASS init-read-dirty bTitleOnly guided en: A's initial version read is held on the wire
+PASS init-read-dirty bTitleOnly guided en: B saved a newer title
+PASS init-read-dirty bTitleOnly guided en: A did NOT overwrite title or category
+PASS init-read-dirty bTitleOnly guided en: stored version and nonce unchanged by A
+PASS init-read-dirty bTitleOnly guided en: A never says Saved / advances, Save released
+PASS init-read-dirty bTitleOnly guided en: A tells the member a newer save exists (en)
+PASS init-read-dirty bTitleOnly guided en: no write at all left A
+PASS init-read-dirty bTitleOnly guided en: a second tap on the stale page still writes nothing
+PASS init-read-clean guided en B saved a category: a page that was clean when the read returned saves normally
+PASS init-read-clean guided en B saved a category: version moved forward
+PASS init-read-clean guided en no other save: a page that was clean when the read returned saves normally
+PASS init-read-clean guided en no other save: version moved forward
+PASS init-read-delayed std co newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed std co newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed std co newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed std co newer save by B: other device saved newer title and Music
+PASS init-read-delayed std co newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed std co newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed std co newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed std co newer save by B: older save tells the member a newer save exists (co)
+PASS init-read-delayed std co newer save by B: no write at all left the older page
+PASS init-read-delayed std co no other save: a version read of the older page is held on the wire
+PASS init-read-delayed std co no other save: older save waits, does not say Saved yet
+PASS init-read-delayed std co no other save: older page has written nothing while its version is unknown
+FAIL init-read-delayed std co no other save: edited before the read returned: nothing written, member told to reload (safe side) {
+  t: 'Odontólogo',
+  c: 'dental',
+  m: false,
+  ver: '5',
+  nonce: '2fd62c78-194c-41eb-bbf9-40b7c256f407.1.2'
+} null
+FAIL init-read-delayed std co no other save: version unchanged 3 5
+PASS init-read-dirty titleCat std co: A's initial version read is held on the wire
+PASS init-read-dirty titleCat std co: B saved a newer category, title unchanged
+FAIL init-read-dirty titleCat std co: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: '91c7eda8-e7d3-493d-92a8-d4faca0f8366.1.2'
+} {
+  t: 'Odontólogo',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '5c54f544-6e97-4bda-82ae-17254ad6b51e.1.2'
+}
+FAIL init-read-dirty titleCat std co: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty titleCat std co: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleCat std co: A tells the member a newer save exists (co) null
+FAIL init-read-dirty titleCat std co: no write at all left A
+FAIL init-read-dirty titleCat std co: a second tap on the stale page still writes nothing {
+  t: 'Odontólogo',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '5c54f544-6e97-4bda-82ae-17254ad6b51e.2.1'
+}
+PASS init-read-dirty catOnly std co: A's initial version read is held on the wire
+PASS init-read-dirty catOnly std co: B saved a newer category, title unchanged
+FAIL init-read-dirty catOnly std co: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: '030057d9-f1a1-4086-b13d-4edd5895aec4.1.2'
+} {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '2f6386ad-cb02-4cd4-8c53-4366cca8bcde.1.2'
+}
+FAIL init-read-dirty catOnly std co: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty catOnly std co: A never says Saved / advances, Save released null
+FAIL init-read-dirty catOnly std co: A tells the member a newer save exists (co) null
+FAIL init-read-dirty catOnly std co: no write at all left A
+FAIL init-read-dirty catOnly std co: a second tap on the stale page still writes nothing {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '2f6386ad-cb02-4cd4-8c53-4366cca8bcde.2.1'
+}
+PASS init-read-dirty titleOnly std co: A's initial version read is held on the wire
+PASS init-read-dirty titleOnly std co: B saved a newer category, title unchanged
+FAIL init-read-dirty titleOnly std co: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: '397e9b99-b32b-444b-9ffb-4cc383c4180f.1.2'
+} {
+  t: 'Odontólogo',
+  c: 'music',
+  m: true,
+  ver: '6',
+  nonce: 'b82c49ce-66ac-422a-ac44-644497ffe09b.1.1'
+}
+FAIL init-read-dirty titleOnly std co: stored version and nonce unchanged by A 5 6
+FAIL init-read-dirty titleOnly std co: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleOnly std co: A tells the member a newer save exists (co) null
+FAIL init-read-dirty titleOnly std co: no write at all left A
+FAIL init-read-dirty titleOnly std co: a second tap on the stale page still writes nothing {
+  t: 'Odontólogo',
+  c: 'music',
+  m: true,
+  ver: '7',
+  nonce: 'b82c49ce-66ac-422a-ac44-644497ffe09b.2.1'
+}
+PASS init-read-dirty bTitleOnly std co: A's initial version read is held on the wire
+PASS init-read-dirty bTitleOnly std co: B saved a newer title
+PASS init-read-dirty bTitleOnly std co: A did NOT overwrite title or category
+PASS init-read-dirty bTitleOnly std co: stored version and nonce unchanged by A
+PASS init-read-dirty bTitleOnly std co: A never says Saved / advances, Save released
+PASS init-read-dirty bTitleOnly std co: A tells the member a newer save exists (co)
+PASS init-read-dirty bTitleOnly std co: no write at all left A
+PASS init-read-dirty bTitleOnly std co: a second tap on the stale page still writes nothing
+PASS init-read-clean std co B saved a category: a page that was clean when the read returned saves normally
+PASS init-read-clean std co B saved a category: version moved forward
+PASS init-read-clean std co no other save: a page that was clean when the read returned saves normally
+PASS init-read-clean std co no other save: version moved forward
+PASS init-read-delayed guided co newer save by B: a version read of the older page is held on the wire
+PASS init-read-delayed guided co newer save by B: older save waits, does not say Saved yet
+PASS init-read-delayed guided co newer save by B: older page has written nothing while its version is unknown
+PASS init-read-delayed guided co newer save by B: other device saved newer title and Music
+PASS init-read-delayed guided co newer save by B: older save did NOT overwrite title or category
+PASS init-read-delayed guided co newer save by B: stored version and nonce unchanged by the older save
+PASS init-read-delayed guided co newer save by B: older save never says Saved / advances, Save released
+PASS init-read-delayed guided co newer save by B: older save tells the member a newer save exists (co)
+PASS init-read-delayed guided co newer save by B: no write at all left the older page
+PASS init-read-delayed guided co no other save: a version read of the older page is held on the wire
+PASS init-read-delayed guided co no other save: older save waits, does not say Saved yet
+PASS init-read-delayed guided co no other save: older page has written nothing while its version is unknown
+FAIL init-read-delayed guided co no other save: edited before the read returned: nothing written, member told to reload (safe side) {
+  t: 'Odontólogo',
+  c: 'dental',
+  m: false,
+  ver: '5',
+  nonce: 'a1c0096e-7f89-48c1-861e-a2143c642a9d.1.2'
+} null
+FAIL init-read-delayed guided co no other save: version unchanged 3 5
+PASS init-read-dirty titleCat guided co: A's initial version read is held on the wire
+PASS init-read-dirty titleCat guided co: B saved a newer category, title unchanged
+FAIL init-read-dirty titleCat guided co: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: '3acaf81b-2c75-4a05-8b92-d4e58f064a40.1.2'
+} {
+  t: 'Odontólogo',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '1953a933-db36-46d5-968b-b4e0d1bba8b6.1.2'
+}
+FAIL init-read-dirty titleCat guided co: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty titleCat guided co: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleCat guided co: A tells the member a newer save exists (co) null
+FAIL init-read-dirty titleCat guided co: no write at all left A
+FAIL init-read-dirty titleCat guided co: a second tap on the stale page still writes nothing {
+  t: 'Odontólogo',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '1953a933-db36-46d5-968b-b4e0d1bba8b6.2.1'
+}
+PASS init-read-dirty catOnly guided co: A's initial version read is held on the wire
+PASS init-read-dirty catOnly guided co: B saved a newer category, title unchanged
+FAIL init-read-dirty catOnly guided co: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: 'ae8913dc-2236-4c2b-8fde-6332cd6327f1.1.2'
+} {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '7',
+  nonce: '74efab31-410a-4c6d-9c46-cec7f76bb8a6.1.2'
+}
+FAIL init-read-dirty catOnly guided co: stored version and nonce unchanged by A 5 7
+FAIL init-read-dirty catOnly guided co: A never says Saved / advances, Save released null
+FAIL init-read-dirty catOnly guided co: A tells the member a newer save exists (co) null
+FAIL init-read-dirty catOnly guided co: no write at all left A
+FAIL init-read-dirty catOnly guided co: a second tap on the stale page still writes nothing {
+  t: 'Electrician',
+  c: 'food',
+  m: true,
+  ver: '8',
+  nonce: '74efab31-410a-4c6d-9c46-cec7f76bb8a6.2.1'
+}
+PASS init-read-dirty titleOnly guided co: A's initial version read is held on the wire
+PASS init-read-dirty titleOnly guided co: B saved a newer category, title unchanged
+FAIL init-read-dirty titleOnly guided co: A did NOT overwrite title or category {
+  t: 'Electrician',
+  c: 'music',
+  m: true,
+  ver: '5',
+  nonce: '3a568c0b-88e4-4817-b0ef-893aff9f9a38.1.2'
+} {
+  t: 'Odontólogo',
+  c: 'music',
+  m: true,
+  ver: '6',
+  nonce: 'b3b3d6fa-1732-43a5-8189-81a624f51cdc.1.1'
+}
+FAIL init-read-dirty titleOnly guided co: stored version and nonce unchanged by A 5 6
+FAIL init-read-dirty titleOnly guided co: A never says Saved / advances, Save released null
+FAIL init-read-dirty titleOnly guided co: A tells the member a newer save exists (co) null
+FAIL init-read-dirty titleOnly guided co: no write at all left A
+FAIL init-read-dirty titleOnly guided co: a second tap on the stale page still writes nothing {
+  t: 'Odontólogo',
+  c: 'music',
+  m: true,
+  ver: '7',
+  nonce: 'b3b3d6fa-1732-43a5-8189-81a624f51cdc.2.1'
+}
+PASS init-read-dirty bTitleOnly guided co: A's initial version read is held on the wire
+PASS init-read-dirty bTitleOnly guided co: B saved a newer title
+PASS init-read-dirty bTitleOnly guided co: A did NOT overwrite title or category
+PASS init-read-dirty bTitleOnly guided co: stored version and nonce unchanged by A
+PASS init-read-dirty bTitleOnly guided co: A never says Saved / advances, Save released
+PASS init-read-dirty bTitleOnly guided co: A tells the member a newer save exists (co)
+PASS init-read-dirty bTitleOnly guided co: no write at all left A
+PASS init-read-dirty bTitleOnly guided co: a second tap on the stale page still writes nothing
+PASS init-read-clean guided co B saved a category: a page that was clean when the read returned saves normally
+PASS init-read-clean guided co B saved a category: version moved forward
+PASS init-read-clean guided co no other save: a page that was clean when the read returned saves normally
+PASS init-read-clean guided co no other save: version moved forward
+PASS std en 1650ms hold-title: an older request reached the server and is held
+PASS std en 1650ms hold-title: second save committed title and Music
+PASS std en 1650ms hold-title: second save shows Saved / advanced
+PASS std en 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std en 1650ms hold-title: older save never says Saved / advances
+PASS std en 1650ms hold-title: older save fired no success callbacks
+PASS std en 1650ms hold-title: older save tells the member a newer save exists (en)
+PASS std en 1650ms hold-title: older save sends no further writes once superseded
+PASS std en 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS std en 1650ms hold-cat: an older request reached the server and is held
+PASS std en 1650ms hold-cat: second save committed title and Music
+PASS std en 1650ms hold-cat: second save shows Saved / advanced
+PASS std en 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS std en 1650ms hold-cat: older save never says Saved / advances
+PASS std en 1650ms hold-cat: older save fired no success callbacks
+PASS std en 1650ms hold-cat: older save tells the member a newer save exists (en)
+PASS std en 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+PASS guided en 1650ms hold-title: an older request reached the server and is held
+PASS guided en 1650ms hold-title: second save committed title and Music
+PASS guided en 1650ms hold-title: second save shows Saved / advanced
+PASS guided en 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 1650ms hold-title: older save never says Saved / advances
+PASS guided en 1650ms hold-title: older save fired no success callbacks
+PASS guided en 1650ms hold-title: older save tells the member a newer save exists (en)
+PASS guided en 1650ms hold-title: older save sends no further writes once superseded
+PASS guided en 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS guided en 1650ms hold-cat: an older request reached the server and is held
+PASS guided en 1650ms hold-cat: second save committed title and Music
+PASS guided en 1650ms hold-cat: second save shows Saved / advanced
+PASS guided en 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 1650ms hold-cat: older save never says Saved / advances
+PASS guided en 1650ms hold-cat: older save fired no success callbacks
+PASS guided en 1650ms hold-cat: older save tells the member a newer save exists (en)
+PASS guided en 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+PASS std co 1650ms hold-title: an older request reached the server and is held
+PASS std co 1650ms hold-title: second save committed title and Music
+PASS std co 1650ms hold-title: second save shows Saved / advanced
+PASS std co 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std co 1650ms hold-title: older save never says Saved / advances
+PASS std co 1650ms hold-title: older save fired no success callbacks
+PASS std co 1650ms hold-title: older save tells the member a newer save exists (co)
+PASS std co 1650ms hold-title: older save sends no further writes once superseded
+PASS std co 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS std co 1650ms hold-cat: an older request reached the server and is held
+PASS std co 1650ms hold-cat: second save committed title and Music
+PASS std co 1650ms hold-cat: second save shows Saved / advanced
+PASS std co 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS std co 1650ms hold-cat: older save never says Saved / advances
+PASS std co 1650ms hold-cat: older save fired no success callbacks
+PASS std co 1650ms hold-cat: older save tells the member a newer save exists (co)
+PASS std co 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+PASS guided co 1650ms hold-title: an older request reached the server and is held
+PASS guided co 1650ms hold-title: second save committed title and Music
+PASS guided co 1650ms hold-title: second save shows Saved / advanced
+PASS guided co 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 1650ms hold-title: older save never says Saved / advances
+PASS guided co 1650ms hold-title: older save fired no success callbacks
+PASS guided co 1650ms hold-title: older save tells the member a newer save exists (co)
+PASS guided co 1650ms hold-title: older save sends no further writes once superseded
+PASS guided co 1650ms hold-title: the late write changed neither the stored version nor the stored nonce
+PASS guided co 1650ms hold-cat: an older request reached the server and is held
+PASS guided co 1650ms hold-cat: second save committed title and Music
+PASS guided co 1650ms hold-cat: second save shows Saved / advanced
+PASS guided co 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 1650ms hold-cat: older save never says Saved / advances
+PASS guided co 1650ms hold-cat: older save fired no success callbacks
+PASS guided co 1650ms hold-cat: older save tells the member a newer save exists (co)
+PASS guided co 1650ms hold-cat: the late write changed neither the stored version nor the stored nonce
+RESULT t15a: 188/268 passed FAILS: init-read-delayed std en no other save: edited before the read returned: nothing written, member told to reload (safe side) | init-read-delayed std en no other save: version unchanged | init-read-dirty titleCat std en: A did NOT overwrite title or category | init-read-dirty titleCat std en: stored version and nonce unchanged by A | init-read-dirty titleCat std en: A never says Saved / advances, Save released | init-read-dirty titleCat std en: A tells the member a newer save exists (en) | init-read-dirty titleCat std en: no write at all left A | init-read-dirty titleCat std en: a second tap on the stale page still writes nothing | init-read-dirty catOnly std en: A did NOT overwrite title or category | init-read-dirty catOnly std en: stored version and nonce unchanged by A | init-read-dirty catOnly std en: A never says Saved / advances, Save released | init-read-dirty catOnly std en: A tells the member a newer save exists (en) | init-read-dirty catOnly std en: no write at all left A | init-read-dirty catOnly std en: a second tap on the stale page still writes nothing | init-read-dirty titleOnly std en: A did NOT overwrite title or category | init-read-dirty titleOnly std en: stored version and nonce unchanged by A | init-read-dirty titleOnly std en: A never says Saved / advances, Save released | init-read-dirty titleOnly std en: A tells the member a newer save exists (en) | init-read-dirty titleOnly std en: no write at all left A | init-read-dirty titleOnly std en: a second tap on the stale page still writes nothing | init-read-delayed guided en no other save: edited before the read returned: nothing written, member told to reload (safe side) | init-read-delayed guided en no other save: version unchanged | init-read-dirty titleCat guided en: A did NOT overwrite title or category | init-read-dirty titleCat guided en: stored version and nonce unchanged by A | init-read-dirty titleCat guided en: A never says Saved / advances, Save released | init-read-dirty titleCat guided en: A tells the member a newer save exists (en) | init-read-dirty titleCat guided en: no write at all left A | init-read-dirty titleCat guided en: a second tap on the stale page still writes nothing | init-read-dirty catOnly guided en: A did NOT overwrite title or category | init-read-dirty catOnly guided en: stored version and nonce unchanged by A | init-read-dirty catOnly guided en: A never says Saved / advances, Save released | init-read-dirty catOnly guided en: A tells the member a newer save exists (en) | init-read-dirty catOnly guided en: no write at all left A | init-read-dirty catOnly guided en: a second tap on the stale page still writes nothing | init-read-dirty titleOnly guided en: A did NOT overwrite title or category | init-read-dirty titleOnly guided en: stored version and nonce unchanged by A | init-read-dirty titleOnly guided en: A never says Saved / advances, Save released | init-read-dirty titleOnly guided en: A tells the member a newer save exists (en) | init-read-dirty titleOnly guided en: no write at all left A | init-read-dirty titleOnly guided en: a second tap on the stale page still writes nothing | init-read-delayed std co no other save: edited before the read returned: nothing written, member told to reload (safe side) | init-read-delayed std co no other save: version unchanged | init-read-dirty titleCat std co: A did NOT overwrite title or category | init-read-dirty titleCat std co: stored version and nonce unchanged by A | init-read-dirty titleCat std co: A never says Saved / advances, Save released | init-read-dirty titleCat std co: A tells the member a newer save exists (co) | init-read-dirty titleCat std co: no write at all left A | init-read-dirty titleCat std co: a second tap on the stale page still writes nothing | init-read-dirty catOnly std co: A did NOT overwrite title or category | init-read-dirty catOnly std co: stored version and nonce unchanged by A | init-read-dirty catOnly std co: A never says Saved / advances, Save released | init-read-dirty catOnly std co: A tells the member a newer save exists (co) | init-read-dirty catOnly std co: no write at all left A | init-read-dirty catOnly std co: a second tap on the stale page still writes nothing | init-read-dirty titleOnly std co: A did NOT overwrite title or category | init-read-dirty titleOnly std co: stored version and nonce unchanged by A | init-read-dirty titleOnly std co: A never says Saved / advances, Save released | init-read-dirty titleOnly std co: A tells the member a newer save exists (co) | init-read-dirty titleOnly std co: no write at all left A | init-read-dirty titleOnly std co: a second tap on the stale page still writes nothing | init-read-delayed guided co no other save: edited before the read returned: nothing written, member told to reload (safe side) | init-read-delayed guided co no other save: version unchanged | init-read-dirty titleCat guided co: A did NOT overwrite title or category | init-read-dirty titleCat guided co: stored version and nonce unchanged by A | init-read-dirty titleCat guided co: A never says Saved / advances, Save released | init-read-dirty titleCat guided co: A tells the member a newer save exists (co) | init-read-dirty titleCat guided co: no write at all left A | init-read-dirty titleCat guided co: a second tap on the stale page still writes nothing | init-read-dirty catOnly guided co: A did NOT overwrite title or category | init-read-dirty catOnly guided co: stored version and nonce unchanged by A | init-read-dirty catOnly guided co: A never says Saved / advances, Save released | init-read-dirty catOnly guided co: A tells the member a newer save exists (co) | init-read-dirty catOnly guided co: no write at all left A | init-read-dirty catOnly guided co: a second tap on the stale page still writes nothing | init-read-dirty titleOnly guided co: A did NOT overwrite title or category | init-read-dirty titleOnly guided co: stored version and nonce unchanged by A | init-read-dirty titleOnly guided co: A never says Saved / advances, Save released | init-read-dirty titleOnly guided co: A tells the member a newer save exists (co) | init-read-dirty titleOnly guided co: no write at all left A | init-read-dirty titleOnly guided co: a second tap on the stale page still writes nothing

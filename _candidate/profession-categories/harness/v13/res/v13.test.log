@@ -1,0 +1,116 @@
+PASS T1a en: Save stays pending while A's category confirmation is held
+PASS T1a en: no Saved tick after B started
+PASS T1a en: DB keeps A's committed category (B rejected)
+PASS T1a en: Saved tick never shown with Music
+PASS T1a en: localized category error is shown
+PASS T1a en: Save is released at the end
+PASS T1a: A's superseded result did not overwrite the user's Music pick
+PASS T1b en: A resolving while B pending: no tick, Save still pending
+PASS T1b en: B's rejection shown, no tick, released
+PASS T3 en A-while-B-pending: A resolving does not tick or release Save
+PASS T3 en A-while-B-pending: final = B's committed Music, Saved, released
+PASS T3 en A-after-B-done: A resolving after B changes nothing
+PASS T3 en A-after-B-done: final = B's committed Music, Saved, released
+PASS T5 en getUser: B's result stands, older attempt silent
+PASS T5 en profile-update: B's result stands, older attempt silent
+PASS T6 en: re-opened editor shows the committed category
+PASS T9 en: edit during pending: no tick, pick kept, Save released
+PASS T10 en: A saved ticks
+PASS T10 en: new save clears the tick immediately
+PASS G1 en: superseded Continue neither dismisses nor advances; B's failure shown; Food stored
+PASS G2 en: only the latest Continue advances, once, after its own confirmation
+PASS G4 en: edit during pending Continue: no advance, pick kept, control released
+PASS G3 en: A resolving after B advanced does not advance again
+PASS T1a co: Save stays pending while A's category confirmation is held
+PASS T1a co: no Saved tick after B started
+PASS T1a co: DB keeps A's committed category (B rejected)
+PASS T1a co: Saved tick never shown with Music
+PASS T1a co: localized category error is shown
+PASS T1a co: Save is released at the end
+PASS T1a: A's superseded result did not overwrite the user's Music pick
+PASS T1b co: A resolving while B pending: no tick, Save still pending
+PASS T1b co: B's rejection shown, no tick, released
+PASS T3 co A-while-B-pending: A resolving does not tick or release Save
+PASS T3 co A-while-B-pending: final = B's committed Music, Saved, released
+PASS T3 co A-after-B-done: A resolving after B changes nothing
+PASS T3 co A-after-B-done: final = B's committed Music, Saved, released
+PASS T5 co getUser: B's result stands, older attempt silent
+PASS T5 co profile-update: B's result stands, older attempt silent
+PASS T6 co: re-opened editor shows the committed category
+PASS T9 co: edit during pending: no tick, pick kept, Save released
+PASS T10 co: A saved ticks
+PASS T10 co: new save clears the tick immediately
+PASS G1 co: superseded Continue neither dismisses nor advances; B's failure shown; Food stored
+PASS G2 co: only the latest Continue advances, once, after its own confirmation
+PASS G4 co: edit during pending Continue: no advance, pick kept, control released
+PASS G3 co: A resolving after B advanced does not advance again
+PASS V6a en: superseded attempt whose write fails returns S, leaves no marker, fires no callback
+PASS V6b en: attempt superseded before its write issues no write
+PASS V6e en: attempt superseded during classification writes nothing
+PASS V6c en: read-back superseded by a newer attempt returns S and fires no callback
+PASS V6d en: only the live attempt may leave a pending marker
+PASS V6a co: superseded attempt whose write fails returns S, leaves no marker, fires no callback
+PASS V6b co: attempt superseded before its write issues no write
+PASS V6e co: attempt superseded during classification writes nothing
+PASS V6c co: read-back superseded by a newer attempt returns S and fires no callback
+PASS V6d co: only the live attempt may leave a pending marker
+PASS T8: hung read-back ends as 'not confirmed', Save released
+PASS R1 en wait-then-A-settles: server received and holds A's initial title PATCH
+PASS R1 en wait-then-A-settles: B is not SENT while A's write is unsettled
+PASS R1 en wait-then-A-settles: B's first write goes out only after A settled
+PASS R1 en wait-then-A-settles: DB keeps B's title and Music after A completes late
+PASS R1 en wait-then-A-settles: open editor shows B + Music, Saved
+PASS R1 en wait-then-A-settles: abandoned editor Saved stays false
+PASS R1 en wait-then-A-settles: re-opening again shows B + Music
+PASS R1 en forced-then-A-late: server received and holds A's initial title PATCH
+PASS R1 en forced-then-A-late: B reaches Saved while A still held (cap passed)
+PASS R1 en forced-then-A-late: DB keeps B's title and Music after A completes late
+PASS R1 en forced-then-A-late: open editor shows B + Music, Saved
+PASS R1 en forced-then-A-late: abandoned editor Saved stays false
+PASS R1 en forced-then-A-late: re-opening again shows B + Music
+PASS R2 en: held category PATCH of A, Done, reopen: B's title + Music win
+PASS R3 en: held read-back of A, Done, reopen: B wins
+PASS R4 en: A's held write errors out, queue is released, B saves
+PASS R5 en: a superseded waiter hands the lock on at once (newest save done 31ms after A settled)
+PASS R5 en: A, B, C across two reopens: C's title + Music stand
+PASS R5 en: the superseded middle save never wrote
+PASS R6 en: A's category PATCH lands late after B was forced through: B's title and Music re-asserted
+PASS G-R en g-then-g: B's title + Music survive A's late PATCH
+PASS G-R en g-then-g: only B advanced
+PASS G-R en g-then-g: no section is left holding the queue (next save is not delayed)
+PASS G-R en s-then-g: B's title + Music survive A's late PATCH
+PASS G-R en s-then-g: only B advanced
+PASS G-R en s-then-g: no section is left holding the queue (next save is not delayed)
+PASS G-R en g-then-s: B's title + Music survive A's late PATCH
+PASS G-R en g-then-s: standalone B Saved
+PASS G-R en g-then-s: no section is left holding the queue (next save is not delayed)
+PASS R1 co wait-then-A-settles: server received and holds A's initial title PATCH
+PASS R1 co wait-then-A-settles: B is not SENT while A's write is unsettled
+PASS R1 co wait-then-A-settles: B's first write goes out only after A settled
+PASS R1 co wait-then-A-settles: DB keeps B's title and Music after A completes late
+PASS R1 co wait-then-A-settles: open editor shows B + Music, Saved
+PASS R1 co wait-then-A-settles: abandoned editor Saved stays false
+PASS R1 co wait-then-A-settles: re-opening again shows B + Music
+PASS R1 co forced-then-A-late: server received and holds A's initial title PATCH
+PASS R1 co forced-then-A-late: B reaches Saved while A still held (cap passed)
+PASS R1 co forced-then-A-late: DB keeps B's title and Music after A completes late
+PASS R1 co forced-then-A-late: open editor shows B + Music, Saved
+PASS R1 co forced-then-A-late: abandoned editor Saved stays false
+PASS R1 co forced-then-A-late: re-opening again shows B + Music
+PASS R2 co: held category PATCH of A, Done, reopen: B's title + Music win
+PASS R3 co: held read-back of A, Done, reopen: B wins
+PASS R4 co: A's held write errors out, queue is released, B saves
+PASS R5 co: a superseded waiter hands the lock on at once (newest save done 20ms after A settled)
+PASS R5 co: A, B, C across two reopens: C's title + Music stand
+PASS R5 co: the superseded middle save never wrote
+PASS R6 co: A's category PATCH lands late after B was forced through: B's title and Music re-asserted
+PASS G-R co g-then-g: B's title + Music survive A's late PATCH
+PASS G-R co g-then-g: only B advanced
+PASS G-R co g-then-g: no section is left holding the queue (next save is not delayed)
+PASS G-R co s-then-g: B's title + Music survive A's late PATCH
+PASS G-R co s-then-g: only B advanced
+PASS G-R co s-then-g: no section is left holding the queue (next save is not delayed)
+PASS G-R co g-then-s: B's title + Music survive A's late PATCH
+PASS G-R co g-then-s: standalone B Saved
+PASS G-R co g-then-s: no section is left holding the queue (next save is not delayed)
+115/115 passed

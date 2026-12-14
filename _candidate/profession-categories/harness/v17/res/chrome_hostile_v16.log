@@ -1,0 +1,114 @@
+PASS I std en light the older page's version read is held at the server
+PASS I std en light newer tab saved title and Music
+PASS I std en light older page did NOT overwrite title/category, version unchanged
+PASS I std en light older page: newer-save message, no Saved/advance, fits 390px
+PASS K std en light the older page's version read is held at the server
+PASS K std en light newer tab saved Music only, title unchanged
+FAIL K std en light older page did NOT overwrite title/category, version unchanged {'title': 'Photographer', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': '32d9c5e8-db94-47aa-be99-34f535f96223.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': '83fa1d0a-2866-425c-a3d6-c79048754416.1.2'}
+FAIL K std en light older page: newer-save message, no Saved/advance, fits 390px 
+PASS T std en light older title PATCH held at the server
+PASS T std en light late older title PATCH did NOT overwrite
+PASS T std en light older page: newer-save message, no Saved/advance, fits 390px
+PASS C std en light older category PATCH held at the server
+PASS C std en light late older category PATCH did NOT overwrite
+PASS C std en light older page: newer-save message, no Saved/advance, fits 390px
+PASS I std en dark the older page's version read is held at the server
+PASS I std en dark newer tab saved title and Music
+PASS I std en dark older page did NOT overwrite title/category, version unchanged
+PASS I std en dark older page: newer-save message, no Saved/advance, fits 390px
+PASS K std en dark the older page's version read is held at the server
+PASS K std en dark newer tab saved Music only, title unchanged
+FAIL K std en dark older page did NOT overwrite title/category, version unchanged {'title': 'Photographer', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': '18f228db-f7c4-4778-bae5-fd3b9d65c2db.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': '9e34bbf6-1b21-4c83-90a0-57a9215eed90.1.2'}
+FAIL K std en dark older page: newer-save message, no Saved/advance, fits 390px 
+PASS T std en dark older title PATCH held at the server
+PASS T std en dark late older title PATCH did NOT overwrite
+PASS T std en dark older page: newer-save message, no Saved/advance, fits 390px
+PASS C std en dark older category PATCH held at the server
+PASS C std en dark late older category PATCH did NOT overwrite
+PASS C std en dark older page: newer-save message, no Saved/advance, fits 390px
+PASS I std co light the older page's version read is held at the server
+PASS I std co light newer tab saved title and Music
+PASS I std co light older page did NOT overwrite title/category, version unchanged
+PASS I std co light older page: newer-save message, no Saved/advance, fits 390px
+PASS K std co light the older page's version read is held at the server
+PASS K std co light newer tab saved Music only, title unchanged
+FAIL K std co light older page did NOT overwrite title/category, version unchanged {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': '0eb74669-89bf-4519-a01b-7b20b15a67c9.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': '13fe85d3-1bb1-4668-8c03-d03ca377513a.1.2'}
+FAIL K std co light older page: newer-save message, no Saved/advance, fits 390px 
+PASS T std co light older title PATCH held at the server
+PASS T std co light late older title PATCH did NOT overwrite
+PASS T std co light older page: newer-save message, no Saved/advance, fits 390px
+PASS C std co light older category PATCH held at the server
+PASS C std co light late older category PATCH did NOT overwrite
+PASS C std co light older page: newer-save message, no Saved/advance, fits 390px
+PASS I std co dark the older page's version read is held at the server
+PASS I std co dark newer tab saved title and Music
+PASS I std co dark older page did NOT overwrite title/category, version unchanged
+PASS I std co dark older page: newer-save message, no Saved/advance, fits 390px
+PASS K std co dark the older page's version read is held at the server
+PASS K std co dark newer tab saved Music only, title unchanged
+FAIL K std co dark older page did NOT overwrite title/category, version unchanged {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': 'ddd141f9-c3e0-45f7-8e1f-3c343c39573a.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': 'd36268c7-ba58-45eb-ab44-e5e809098e0d.1.2'}
+FAIL K std co dark older page: newer-save message, no Saved/advance, fits 390px 
+PASS T std co dark older title PATCH held at the server
+PASS T std co dark late older title PATCH did NOT overwrite
+PASS T std co dark older page: newer-save message, no Saved/advance, fits 390px
+PASS C std co dark older category PATCH held at the server
+PASS C std co dark late older category PATCH did NOT overwrite
+PASS C std co dark older page: newer-save message, no Saved/advance, fits 390px
+PASS I guided en light the older page's version read is held at the server
+PASS I guided en light newer tab saved title and Music
+PASS I guided en light older page did NOT overwrite title/category, version unchanged
+PASS I guided en light older page: newer-save message, no Saved/advance, fits 390px
+PASS K guided en light the older page's version read is held at the server
+PASS K guided en light newer tab saved Music only, title unchanged
+FAIL K guided en light older page did NOT overwrite title/category, version unchanged {'title': 'Photographer', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': 'd0b0c34c-d1f1-4bd5-b26d-29038e97ac0a.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': 'c0b978d2-bb0e-400e-badd-d8f70f19c8cd.1.2'}
+FAIL K guided en light older page: newer-save message, no Saved/advance, fits 390px 
+PASS T guided en light older title PATCH held at the server
+PASS T guided en light late older title PATCH did NOT overwrite
+PASS T guided en light older page: newer-save message, no Saved/advance, fits 390px
+PASS C guided en light older category PATCH held at the server
+PASS C guided en light late older category PATCH did NOT overwrite
+PASS C guided en light older page: newer-save message, no Saved/advance, fits 390px
+PASS I guided en dark the older page's version read is held at the server
+PASS I guided en dark newer tab saved title and Music
+PASS I guided en dark older page did NOT overwrite title/category, version unchanged
+PASS I guided en dark older page: newer-save message, no Saved/advance, fits 390px
+PASS K guided en dark the older page's version read is held at the server
+PASS K guided en dark newer tab saved Music only, title unchanged
+FAIL K guided en dark older page did NOT overwrite title/category, version unchanged {'title': 'Photographer', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': '070630ef-6d26-4ec7-842d-eb18bb73ac22.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': 'a3b29eea-c79a-41c1-8358-879c7704f763.1.2'}
+FAIL K guided en dark older page: newer-save message, no Saved/advance, fits 390px 
+PASS T guided en dark older title PATCH held at the server
+PASS T guided en dark late older title PATCH did NOT overwrite
+PASS T guided en dark older page: newer-save message, no Saved/advance, fits 390px
+PASS C guided en dark older category PATCH held at the server
+PASS C guided en dark late older category PATCH did NOT overwrite
+PASS C guided en dark older page: newer-save message, no Saved/advance, fits 390px
+PASS I guided co light the older page's version read is held at the server
+PASS I guided co light newer tab saved title and Music
+PASS I guided co light older page did NOT overwrite title/category, version unchanged
+PASS I guided co light older page: newer-save message, no Saved/advance, fits 390px
+PASS K guided co light the older page's version read is held at the server
+PASS K guided co light newer tab saved Music only, title unchanged
+FAIL K guided co light older page did NOT overwrite title/category, version unchanged {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': '49fd4813-e843-45b3-8a14-02732dfd5877.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': '19fd970d-a40b-445b-96d0-1de44f28851b.1.2'}
+FAIL K guided co light older page: newer-save message, no Saved/advance, fits 390px 
+PASS T guided co light older title PATCH held at the server
+PASS T guided co light late older title PATCH did NOT overwrite
+PASS T guided co light older page: newer-save message, no Saved/advance, fits 390px
+PASS C guided co light older category PATCH held at the server
+PASS C guided co light late older category PATCH did NOT overwrite
+PASS C guided co light older page: newer-save message, no Saved/advance, fits 390px
+PASS I guided co dark the older page's version read is held at the server
+PASS I guided co dark newer tab saved title and Music
+PASS I guided co dark older page did NOT overwrite title/category, version unchanged
+PASS I guided co dark older page: newer-save message, no Saved/advance, fits 390px
+PASS K guided co dark the older page's version read is held at the server
+PASS K guided co dark newer tab saved Music only, title unchanged
+FAIL K guided co dark older page did NOT overwrite title/category, version unchanged {'title': 'Odontólogo', 'cat': 'food', 'man': True, 'ver': '4', 'nonce': 'f7ae8c25-5081-4d9a-9f52-9d891d29a6c8.1.2'} {'title': 'Electrician', 'cat': 'music', 'man': True, 'ver': '2', 'nonce': 'c41b8d63-e6dd-486b-97e2-5def724f8030.1.2'}
+FAIL K guided co dark older page: newer-save message, no Saved/advance, fits 390px 
+PASS T guided co dark older title PATCH held at the server
+PASS T guided co dark late older title PATCH did NOT overwrite
+PASS T guided co dark older page: newer-save message, no Saved/advance, fits 390px
+PASS C guided co dark older category PATCH held at the server
+PASS C guided co dark late older category PATCH did NOT overwrite
+PASS C guided co dark older page: newer-save message, no Saved/advance, fits 390px
+PASS E no page errors
+RESULT 97/113 passed

@@ -1,0 +1,112 @@
+PASS V1a en read-pending: explicit Other stored as a MANUAL pick
+PASS V1b en read-pending: the classifier is not called for an explicit Other
+PASS V1c en read-pending: saved state shows the committed Other
+PASS V1a en read-done: explicit Other stored as a MANUAL pick
+PASS V1b en read-done: the classifier is not called for an explicit Other
+PASS V1c en read-done: saved state shows the committed Other
+PASS V1a en read-denied: explicit Other stored as a MANUAL pick
+PASS V1b en read-denied: the classifier is not called for an explicit Other
+PASS V1d en guided: Other picked while the marker read is pending is stored manual, shown, advances
+PASS V1e en fresh device shows manual Other
+PASS V1f en title-only edit keeps manual Other, no classifier
+PASS V1g en a legacy non-manual 'other' row can still be classified
+PASS V1a co read-pending: explicit Other stored as a MANUAL pick
+PASS V1b co read-pending: the classifier is not called for an explicit Other
+PASS V1c co read-pending: saved state shows the committed Other
+PASS V1a co read-done: explicit Other stored as a MANUAL pick
+PASS V1b co read-done: the classifier is not called for an explicit Other
+PASS V1c co read-done: saved state shows the committed Other
+PASS V1a co read-denied: explicit Other stored as a MANUAL pick
+PASS V1b co read-denied: the classifier is not called for an explicit Other
+PASS V1d co guided: Other picked while the marker read is pending is stored manual, shown, advances
+PASS V1e co fresh device shows manual Other
+PASS V1f co title-only edit keeps manual Other, no classifier
+PASS V1g co a legacy non-manual 'other' row can still be classified
+PASS V2a en typed match: DB keeps the newer manual Food
+PASS V2b en typed match: not reported as saved; localized 'category not confirmed'
+PASS V2c en typed match: the classified guess is never put in the state
+PASS V2a en classifier guess: DB keeps the newer manual Food
+PASS V2b en classifier guess: not reported as saved; localized 'category not confirmed'
+PASS V2c en classifier guess: the classified guess is never put in the state
+PASS V2d en one failed read-back, one good: saved state is the committed Food
+PASS V2e en guided: Food kept, message shown, stays on the step
+PASS V2a co typed match: DB keeps the newer manual Food
+PASS V2b co typed match: not reported as saved; localized 'category not confirmed'
+PASS V2c co typed match: the classified guess is never put in the state
+PASS V2a co classifier guess: DB keeps the newer manual Food
+PASS V2b co classifier guess: not reported as saved; localized 'category not confirmed'
+PASS V2c co classifier guess: the classified guess is never put in the state
+PASS V2d co one failed read-back, one good: saved state is the committed Food
+PASS V2e co guided: Food kept, message shown, stays on the step
+PASS V3a en DB keeps the newer Music
+PASS V3b en the shortcut save shows the committed Music, not the pre-read Food
+PASS V3c fresh editor shows Music
+PASS V3d en guided shortcut: committed Music shown, advances
+PASS V3e en shortcut + read-back down: unconfirmed message, no Food shown as saved
+PASS V3a co DB keeps the newer Music
+PASS V3b co the shortcut save shows the committed Music, not the pre-read Food
+PASS V3c fresh editor shows Music
+PASS V3d co guided shortcut: committed Music shown, advances
+PASS V3e co shortcut + read-back down: unconfirmed message, no Food shown as saved
+PASS V3f en no-category-write save shows the committed Music (not the loaded Food)
+PASS V3g en guided no-category-write step shows the committed Music
+PASS V3h en no-category-write save + read-back down: unconfirmed, localized message
+PASS V3f co no-category-write save shows the committed Music (not the loaded Food)
+PASS V3g co guided no-category-write step shows the committed Music
+PASS V3h co no-category-write save + read-back down: unconfirmed, localized message
+PASS V4 en Electrician/home/false type: shown == committed
+PASS V4 en Electrician/home/false pick-music: shown == committed
+PASS V4 en Electrician/home/false pick-null: shown == committed
+PASS V4 en Electrician/home/false pick-other: shown == committed
+PASS V4 en Electrician/home/false none: shown == committed
+PASS V4 en Electrician/food/true type: shown == committed
+PASS V4 en Electrician/food/true pick-music: shown == committed
+PASS V4 en Electrician/food/true pick-null: shown == committed
+PASS V4 en Electrician/food/true pick-other: shown == committed
+PASS V4 en Electrician/food/true none: shown == committed
+PASS V4 en Electrician/null/true type: shown == committed
+PASS V4 en Electrician/null/true pick-music: shown == committed
+PASS V4 en Electrician/null/true pick-null: shown == committed
+PASS V4 en Electrician/null/true pick-other: shown == committed
+PASS V4 en Electrician/null/true none: shown == committed
+PASS V4 en /null/false type: shown == committed
+PASS V4 en /null/false pick-music: shown == committed
+PASS V4 en /null/false pick-null: shown == committed
+PASS V4 en /null/false pick-other: shown == committed
+PASS V4 en /null/false none: shown == committed
+PASS V4 en Notary/other/true type: shown == committed
+PASS V4 en Notary/other/true pick-music: shown == committed
+PASS V4 en Notary/other/true pick-null: shown == committed
+PASS V4 en Notary/other/true pick-other: shown == committed
+PASS V4 en Notary/other/true none: shown == committed
+PASS V4 co Electrician/home/false type: shown == committed
+PASS V4 co Electrician/home/false pick-music: shown == committed
+PASS V4 co Electrician/home/false pick-null: shown == committed
+PASS V4 co Electrician/home/false pick-other: shown == committed
+PASS V4 co Electrician/home/false none: shown == committed
+PASS V4 co Electrician/food/true type: shown == committed
+PASS V4 co Electrician/food/true pick-music: shown == committed
+PASS V4 co Electrician/food/true pick-null: shown == committed
+PASS V4 co Electrician/food/true pick-other: shown == committed
+PASS V4 co Electrician/food/true none: shown == committed
+PASS V4 co Electrician/null/true type: shown == committed
+PASS V4 co Electrician/null/true pick-music: shown == committed
+PASS V4 co Electrician/null/true pick-null: shown == committed
+PASS V4 co Electrician/null/true pick-other: shown == committed
+PASS V4 co Electrician/null/true none: shown == committed
+PASS V4 co /null/false type: shown == committed
+PASS V4 co /null/false pick-music: shown == committed
+PASS V4 co /null/false pick-null: shown == committed
+PASS V4 co /null/false pick-other: shown == committed
+PASS V4 co /null/false none: shown == committed
+PASS V4 co Notary/other/true type: shown == committed
+PASS V4 co Notary/other/true pick-music: shown == committed
+PASS V4 co Notary/other/true pick-null: shown == committed
+PASS V4 co Notary/other/true pick-other: shown == committed
+PASS V4 co Notary/other/true none: shown == committed
+PASS V6 en superseded read-back: first save still reports saved, final state is the committed Food
+PASS V6 co superseded read-back: first save still reports saved, final state is the committed Food
+PASS V5a hint copy: Other is not re-filed (EN+ES)
+PASS V5b unconfirmed copy present EN+ES
+
+RESULT 110/110 pass, 0 fail

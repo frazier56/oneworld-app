@@ -1,0 +1,87 @@
+PASS H1 en A/B overlap before-pre-read: Food (manual) survives A's save, A's title kept
+PASS H1 en before-pre-read: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-pre-read
+PASS H1 en A/B overlap before-title-update: Food (manual) survives A's save, A's title kept
+PASS H1 en before-title-update: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-title-update
+PASS H1 en A/B overlap before-category-write: Food (manual) survives A's save, A's title kept
+PASS H1 en before-category-write: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-category-write
+PASS H1 en A/B overlap before-readback: Food (manual) survives A's save, A's title kept
+PASS H1 en before-readback: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-readback
+PASS H1 co A/B overlap before-pre-read: Food (manual) survives A's save, A's title kept
+PASS H1 co before-pre-read: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-pre-read
+PASS H1 co A/B overlap before-title-update: Food (manual) survives A's save, A's title kept
+PASS H1 co before-title-update: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-title-update
+PASS H1 co A/B overlap before-category-write: Food (manual) survives A's save, A's title kept
+PASS H1 co before-category-write: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-category-write
+PASS H1 co A/B overlap before-readback: Food (manual) survives A's save, A's title kept
+PASS H1 co before-readback: A's editor shows persisted Food
+PASS H1 fresh editor shows Food after before-readback
+PASS H1x en newer explicit Music is not overwritten by A re-writing the Food it read
+PASS H1x co newer explicit Music is not overwritten by A re-writing the Food it read
+PASS H1g en guided A/B overlap: Food stays
+PASS H1g en guided shows persisted Food and advances
+PASS H1g co guided A/B overlap: Food stays
+PASS H1g co guided shows persisted Food and advances
+PASS H2a en explicit clear stored null+manual
+PASS H2a2 en same session keeps the blank as manual
+PASS H2a3 en same session: typing a title then Save keeps the blank
+PASS H2b en fresh client reads the manual blank marker
+PASS H2c en typing does not infer a category into a manual blank
+PASS H2d en title-only edit from a fresh session keeps the explicit blank
+PASS H2e en unconfirmed read: server still keeps the blank
+PASS H2f en later ordinary Save from another fresh session keeps the blank
+PASS H2g en guided About: title-only edit keeps the explicit blank and advances
+PASS H2h en originally-null non-manual row: title edit marks stale
+PASS H2i en ... and a fresh session recovers it
+PASS H2a co explicit clear stored null+manual
+PASS H2a2 co same session keeps the blank as manual
+PASS H2a3 co same session: typing a title then Save keeps the blank
+PASS H2b co fresh client reads the manual blank marker
+PASS H2c co typing does not infer a category into a manual blank
+PASS H2d co title-only edit from a fresh session keeps the explicit blank
+PASS H2e co unconfirmed read: server still keeps the blank
+PASS H2f co later ordinary Save from another fresh session keeps the blank
+PASS H2g co guided About: title-only edit keeps the explicit blank and advances
+PASS H2h co originally-null non-manual row: title edit marks stale
+PASS H2i co ... and a fresh session recovers it
+PASS H3a en Home saved while the first (Food) read is still in flight
+PASS H3b editor shows Home right after Save
+PASS H3c en the old Food read arrives afterwards: editor still Home
+PASS H3d fresh editor shows Home
+PASS H3e en guided: Home saved while the Food read is in flight
+PASS H3f en guided: the old Food read arrives afterwards: still Home
+PASS H3a co Home saved while the first (Food) read is still in flight
+PASS H3b editor shows Home right after Save
+PASS H3c co the old Food read arrives afterwards: editor still Home
+PASS H3d fresh editor shows Home
+PASS H3e co guided: Home saved while the Food read is in flight
+PASS H3f co guided: the old Food read arrives afterwards: still Home
+PASS H3h en read started during the write and answered after it is discarded
+PASS H3h co read started during the write and answered after it is discarded
+PASS S1 v9-shaped automatic write on a manual row is a no-op
+PASS S2 automatic write on an explicit blank is a no-op; the title still changes
+PASS S3 (v10 server) the v10 explicit-Other exception still behaves as shipped
+PASS S4 token matches current title: written fresh, token consumed (null at rest)
+PASS S5 token for another title: write discarded, row stays stale
+PASS S6 outdated write on a fresh consistent row changes nothing
+PASS S7 outdated re-write of the same category cannot clear stale
+PASS S8 token compared after normalisation (case, accents, spaces)
+PASS S9 explicit manual write over an automatic row lands
+PASS S10 explicit manual write over a manual row lands (last explicit wins)
+PASS S11 explicit blank over a manual row lands
+PASS S12 title-only update never touches a manual row
+PASS S13a automatic statement queued behind an uncommitted explicit pick: Food wins
+PASS S13b explicit pick queued behind an uncommitted automatic write: Food wins
+PASS S13c automatic write derived for Photographer queued behind a title change to Plumber is discarded
+PASS O1 en explicit Other replaces a manual Food and stays Other (manual), no classifier call
+PASS O2 en classifier down: Other is stored manual
+PASS O1 co explicit Other replaces a manual Food and stays Other (manual), no classifier call
+PASS O2 co classifier down: Other is stored manual
+
+RESULT 85/85 pass, 0 fail

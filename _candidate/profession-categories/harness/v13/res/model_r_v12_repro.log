@@ -1,0 +1,7 @@
+MODEL-R: 224 interleavings, 56 violations, 40s
+{"init":["Electrician","home",false,false],"a":"A1","b":"B1","mode":"ok","kstart":1,"bugs":["title: DB has Photographer not B's Plumber","Saved but title not B's"],"choices":[1,1,0]}
+{"init":["Electrician","home",false,false],"a":"A1","b":"B1","mode":"ok","kstart":1,"bugs":["title: DB has Photographer not B's Plumber","Saved but title not B's"],"choices":[1,1,1,0]}
+{"init":["Electrician","home",false,false],"a":"A1","b":"B1","mode":"ok","kstart":1,"bugs":["title: DB has Photographer not B's Plumber","Saved but title not B's"],"choices":[1,1,1,1]}
+{"init":["Electrician","home",false,false],"a":"A1","b":"B1","mode":"bfail","kstart":1,"bugs":["title: DB has Photographer not B's Plumber"],"choices":[1,1,0]}
+{"init":["Electrician","home",false,false],"a":"A1","b":"B1","mode":"bfail","kstart":1,"bugs":["title: DB has Photographer not B's Plumber"],"choices":[1,1,1]}
+{"init":["Electrician","home",false,false],"a":"A1","b":"B2","mode":"ok","kstart":1,"bugs":["title: DB has Photographer not B's Wedding DJ","Saved but title not B's"],"choices":[1,0]}
