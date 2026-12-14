@@ -26,7 +26,7 @@ def card(lang,dark,sel):
             # back
             back(pg,lang); chk(t+' back -> setupFeed',stp(pg)=='setupFeed')
             pg.reload(); pg.wait_for_timeout(4000)
-            chk(t+' refresh resumes setupFeed with Back',pg.locator('[data-ow="setup-back"]').count()>=1 and 'Post to the Feed' in pg.inner_text('body') if lang=='en' else pg.locator('[data-ow="setup-back"]').count()>=1)
+            chk(t+' refresh resumes setupFeed with Back',pg.locator('[data-ow="setup-back"]').count()>=1 and 'Add photos to your profile' in pg.inner_text('body') if lang=='en' else pg.locator('[data-ow="setup-back"]').count()>=1)
     return f
 for lang,dark,sel in (('en',False,['findevent']),('es',True,['findevent']),('en',True,[]),('es',False,[])):
     st,e=run(card(lang,dark,sel),lang=lang,dark=dark,status=DONE,pre=pre('setupNext',sel)); chk(f'{lang}{dark} no page errors',not e)
