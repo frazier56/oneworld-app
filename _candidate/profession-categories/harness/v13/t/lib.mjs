@@ -1,7 +1,7 @@
 import fs from "fs";
 export const u=(l,e,s)=>(l==="es"||l==="co")?s:e;
 export function load(snipPath,C){const src=fs.readFileSync(snipPath,"utf8");
-  const mod=new Function("C","m","a","u",src+";return{owPCApply,owPCPre,owPCSave,owPCMatch,owPCNorm,owPCRead:typeof owPCRead=='function'?owPCRead:null,owPCMsg:typeof owPCMsg=='function'?owPCMsg:null,owPCats,owPCBeg:typeof owPCBeg=='function'?owPCBeg:null,owPCLv:typeof owPCLv=='function'?owPCLv:null,owPCcfg:typeof owPCcfg=='object'?owPCcfg:null,owPCs:typeof owPCs=='object'?owPCs:null,owPCInit:typeof owPCInit=='function'?owPCInit:null}")(C,{useState:()=>[0,()=>{}]},{},u);return mod}
+  const mod=new Function("C","m","a","u",src+";return{owPCApply,owPCPre,owPCSave,owPCMatch,owPCNorm,owPCRead:typeof owPCRead=='function'?owPCRead:null,owPCMsg:typeof owPCMsg=='function'?owPCMsg:null,owPCats,owPCBeg:typeof owPCBeg=='function'?owPCBeg:null,owPCLv:typeof owPCLv=='function'?owPCLv:null,owPCcfg:typeof owPCcfg=='object'?owPCcfg:null,owPCs:typeof owPCs=='object'?owPCs:null,owPCInit:typeof owPCInit=='function'?owPCInit:null,owPCAcq:typeof owPCAcq=='function'?owPCAcq:null,owPCRec:typeof owPCRec=='function'?owPCRec:null}")(C,{useState:()=>[0,()=>{}]},{},u);return mod}
 // Mirrors of the STANDALONE editor call sites (the guided About step is executed from the real entry, see guided.mjs).
 // VER=v8 reproduces the v8 callbacks (for the reproduction run); v9 is the shipped one. Drift-checked against the real entry in drift.test.mjs.
 export function mirror(M,C,UID,lang,ver="v10"){

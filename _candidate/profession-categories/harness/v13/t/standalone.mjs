@@ -16,6 +16,6 @@ export function standalone(entryPath,M,C,UID,lang,u){
    pick(c){api.onCat(c||null,!!c,true,true)},
    // click Save. force=true ignores the disabled state (double tap / stale handler)
    click(force){if(S.busy&&!force)return Promise.resolve("disabled");const n={...S.n};
-     const f=new Function("p","d","f","r","C","u","t","n","Mq","s","g2","owPCBeg","owPCLv","owPCs","owPCPre","owPCSave","owPCMsg","return "+code)(st.p,st.d,st.f,st.r,Cx,u,lang,n,nn=>({job_title:n.job_title}),true,(e)=>"PROFILE_ERR:"+e.message,M.owPCBeg,M.owPCLv,M.owPCs,M.owPCPre,M.owPCSave,M.owPCMsg);
+     const f=new Function("p","d","f","r","C","u","t","n","Mq","s","g2","owPCBeg","owPCLv","owPCs","owPCPre","owPCSave","owPCMsg","owPCAcq","owPCRec","return "+code)(st.p,st.d,st.f,st.r,Cx,u,lang,n,nn=>({job_title:n.job_title}),true,(e)=>"PROFILE_ERR:"+e.message,M.owPCBeg,M.owPCLv,M.owPCs,M.owPCPre,M.owPCSave,M.owPCMsg,M.owPCAcq,M.owPCRec);
      return f()}};
   return api}

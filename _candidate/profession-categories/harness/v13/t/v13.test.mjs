@@ -104,4 +104,61 @@ if(load(SNIP,makeC(DB)).owPCBeg){
  }}
 // ---- T8: a read-back that never returns must not leave Save pending forever
 {await seed("Electrician","home");const d=mk("en");if(d.M.owPCcfg){d.M.owPCcfg.to=300;await d.E.open();d.E.type("Photographer");const H=gate();{let w=false;d.C._st.hook=async op=>{if(op[0]==="update"&&"profession_category"in op[1])w=true;else if(op[0]==="select"&&w&&/profession_category/.test(op[1]))await H.p}}const t0=Date.now();await d.E.click();chk(d.E.S.busy===false&&/not confirmed/.test(d.E.S.msg||"")&&Date.now()-t0<4000,"T8: hung read-back ends as 'not confirmed', Save released",d.E.S.busy,d.E.S.msg,Date.now()-t0);H.rel()}else chk(false,"T8: no timeout config (v11)");d.C._pool.end()}
+
+// ======================= v13: every profile write is queued at module level; Done / re-open must not lose the newest save =======================
+// Max's v12 hold: A's initial title/profile PATCH is received by the server and held before commit; Done; re-open in the same tab; save B + Music; A completes late.
+const isInit=op=>op[0]==="update"&&"job_title"in op[1]&&!("profession_category"in op[1])&&!("bio"in op[1]);
+const isGInit=op=>op[0]==="update"&&"bio"in op[1];
+const TT={en:["Photographer","Wedding DJ"],co:["Fotógrafo","DJ de bodas"]};
+const waitFor=async(f,ms=6000)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await sleep(25);return f()};
+let dd;
+for(const lang of ["en","co"]){const[tA,tB]=TT[lang];
+ // R1: default queue wait (B waits for A to settle). A's PATCH is released while B is still waiting: B is SENT only after A settled; final = B
+ for(const mode of ["wait-then-A-settles","forced-then-A-late"]){
+  await seed("Electrician","home");const d=mk(lang);if(d.M.owPCcfg)d.M.owPCcfg.wq=mode==="forced-then-A-late"?350:5000;
+  await d.E.open();d.E.type(tA);const HA=gate();let aHeld=false,aDone=0;const bSent=[];d.C._st.hook=async op=>{if(isInit(op)&&op[1].job_title===tA&&!aHeld){aHeld=true;await HA.p;aDone=Date.now()}else if(isInit(op)&&op[1].job_title===tB)bSent.push(Date.now())};
+  const Ap=d.E.click();await waitFor(()=>aHeld);
+  chk(aHeld,`R1 ${lang} ${mode}: server received and holds A's initial title PATCH`);
+  // Done (ordinary button while Saving): the first editor is abandoned, a new one is opened in the same tab (same module state)
+  const E2=standalone(ENTRY,d.M,d.C,U,lang,u);await E2.open();E2.type(tB);E2.pick("music");const Bp=E2.click();
+  if(mode==="wait-then-A-settles"){await sleep(600);chk(bSent.length===0,`R1 ${lang} ${mode}: B is not SENT while A's write is unsettled`,bSent.length);HA.rel();await Ap;await Bp;
+    chk(bSent.length>=1&&bSent[0]>=aDone,`R1 ${lang} ${mode}: B's first write goes out only after A settled`,bSent,aDone)}
+  else{await waitFor(()=>E2.S.saved===true);chk(E2.S.saved===true&&aDone===0,`R1 ${lang} ${mode}: B reaches Saved while A still held (cap passed)`,E2.S.saved,aDone);
+    HA.rel();await Ap;await Bp;await sleep(900)}
+  dd=await row();chk(dd.job_title===tB&&dd.cat==="music"&&dd.man===true,`R1 ${lang} ${mode}: DB keeps B's title and Music after A completes late`,dd);
+  chk(E2.S.saved===true&&E2.S.busy===false&&!E2.S.msg&&E2.S.n.job_title===tB&&E2.S.n.__cat==="music",`R1 ${lang} ${mode}: open editor shows B + Music, Saved`,E2.S.saved,E2.S.msg,E2.S.n.job_title,E2.S.n.__cat);
+  chk(d.E.S.saved===false,`R1 ${lang} ${mode}: abandoned editor Saved stays false`,d.E.S.saved);
+  const E3=standalone(ENTRY,d.M,d.C,U,lang,u);await E3.open();chk(E3.S.n.job_title===tB&&E3.S.n.__cat==="music",`R1 ${lang} ${mode}: re-opening again shows B + Music`,E3.S.n.job_title,E3.S.n.__cat);d.C._pool.end()}
+ // R2: A's CATEGORY PATCH is the held write (A got past the initial PATCH), Done, reopen, B + Music
+ await seed("Electrician","home");{const d=mk(lang);d.M.owPCcfg.wq=5000;await d.E.open();d.E.type(tA);const HA=gate();let held=false;d.C._st.hook=async op=>{if(op[0]==="update"&&"profession_category"in op[1]&&!held){held=true;await HA.p}};
+  const Ap=d.E.click();await waitFor(()=>held);const E2=standalone(ENTRY,d.M,d.C,U,lang,u);const o2=E2.open();await sleep(150);E2.type(tB);E2.pick("music");const Bp=E2.click();await sleep(400);HA.rel();await Ap;await Bp;await o2;dd=await row();
+  chk(dd.job_title===tB&&dd.cat==="music"&&E2.S.saved===true,`R2 ${lang}: held category PATCH of A, Done, reopen: B's title + Music win`,dd,E2.S.saved);d.C._pool.end()}
+ // R3: A's read-back is held (A fully written), Done, reopen, B + Music
+ await seed("Electrician","home");{const d=mk(lang);d.M.owPCcfg.wq=5000;await d.E.open();d.E.type(tA);const HA=gate();holdReadback(d.C,HA);const Ap=d.E.click();await sleep(400);
+  const E2=standalone(ENTRY,d.M,d.C,U,lang,u);const o2=E2.open();await sleep(150);E2.type(tB);E2.pick("music");d.C._st.hook=null;const Bp=E2.click();await sleep(300);HA.rel();await Ap;await Bp;await o2;dd=await row();
+  chk(dd.job_title===tB&&dd.cat==="music"&&E2.S.saved===true,`R3 ${lang}: held read-back of A, Done, reopen: B wins`,dd,E2.S.saved);d.C._pool.end()}
+ // R4: A's PATCH FAILS (503) after being held; B must still save
+ await seed("Electrician","home");{const d=mk(lang);d.M.owPCcfg.wq=5000;await d.E.open();d.E.type(tA);const HA=gate();let held=false;d.C._st.hook=async op=>{if(isInit(op)&&!held){held=true;await HA.p;throw new Error("offline")}};
+  const Ap=d.E.click();await waitFor(()=>held);const E2=standalone(ENTRY,d.M,d.C,U,lang,u);await E2.open();E2.type(tB);E2.pick("music");const Bp=E2.click();await sleep(300);HA.rel();await Ap.catch(()=>{});await Bp;dd=await row();
+  chk(dd.job_title===tB&&dd.cat==="music"&&E2.S.saved===true&&E2.S.busy===false,`R4 ${lang}: A's held write errors out, queue is released, B saves`,dd,E2.S.saved,E2.S.busy);d.C._pool.end()}
+ // R5: three saves A, B, C (each reopened): the newest wins and the older two never write after it
+ await seed("Electrician","home");{const d=mk(lang);d.M.owPCcfg.wq=5000;await d.E.open();d.E.type(tA);const HA=gate();let held=false;d.C._st.hook=async op=>{if(isInit(op)&&op[1].job_title===tA&&!held){held=true;await HA.p}};
+  const Ap=d.E.click();await waitFor(()=>held);const E2=standalone(ENTRY,d.M,d.C,U,lang,u);await E2.open();E2.type("Chef");const Bp=E2.click();await sleep(150);const E3=standalone(ENTRY,d.M,d.C,U,lang,u);await E3.open();E3.type(tB);E3.pick("music");const Cp=E3.click();await sleep(150);HA.rel();await Ap;await Bp;await Cp;dd=await row();
+  chk(dd.job_title===tB&&dd.cat==="music"&&E3.S.saved===true,`R5 ${lang}: A, B, C across two reopens: C's title + Music stand`,dd,E3.S.saved);
+  chk(!d.C._st.calls.some(c=>c[0]==="update"&&c[1].job_title==="Chef"),`R5 ${lang}: the superseded middle save never wrote`,d.C._st.calls.filter(c=>c[0]==="update").map(c=>c[1].job_title));d.C._pool.end()}
+ // R6: hung A never completes within the cap: B is forced through, then A's late completion is re-asserted over (already covered by R1 forced); a 503 on the re-assert read does not wipe B's tick
+ // G: the same race in the guided About flow (A: Continue held at its PATCH; Done/reopen; B: new guided screen, Music; A completes late)
+ for(const gm of ["g-then-g","s-then-g","g-then-s"]){
+  await seed("Electrician","home");const d=mk(lang);d.M.owPCcfg.wq=gm==="s-then-g"?350:5000;const HG=gate();let held=false;
+  const first=gm==="g-then-s"?"g":"s";let A1,Bk;
+  if(first==="g"){const G=d.G;await G.load();G.type(tA);d.C._st.hook=async op=>{if(isGInit(op)&&!held){held=true;await HG.p}};A1=G.tap()}
+  else{await d.E.open();d.E.type(tA);d.C._st.hook=async op=>{if(isInit(op)&&!held){held=true;await HG.p}};A1=d.E.click()}
+  await waitFor(()=>held);let B1,Gb,Eb;
+  if(gm==="g-then-s"){Eb=standalone(ENTRY,d.M,d.C,U,lang,u);await Eb.open();Eb.type(tB);Eb.pick("music");B1=Eb.click()}
+  else{Gb=guided(ENTRY,d.M,d.C,U,lang,u);await Gb.load();Gb.type(tB);Gb.pick("music");B1=Gb.tap()}
+  if(gm==="s-then-g"){await waitFor(()=>Gb.advanced===1)}else await sleep(500);HG.rel();await A1;await B1;await sleep(900);dd=await row();
+  chk(dd.job_title===tB&&dd.cat==="music",`G-R ${lang} ${gm}: B's title + Music survive A's late PATCH`,dd);
+  if(Gb)chk(Gb.advanced===1&&!Gb.msg&&(!d.G||d.G===Gb||d.G.advanced===0),`G-R ${lang} ${gm}: only B advanced`,Gb.advanced,Gb.msg,d.G.advanced);else chk(Eb.S.saved===true,`G-R ${lang} ${gm}: standalone B Saved`,Eb.S.saved);
+  d.C._pool.end()}
+}
 console.log(`${n-bad}/${n} passed`);process.exit(bad?1:0);

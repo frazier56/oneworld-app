@@ -13,5 +13,5 @@ export function guided(entryPath,M,C,UID,lang,u){
   // real handlers (drift-checked: same text exists in the entry)
   G.type=t=>{M.owPCs&&M.owPCs.e++;SP(Oe=>({...Oe,job:String(t).slice(0,80),__tch:!0,__xAck:!1}));const b=M.owPCMatch(t);G.P.__catM||(b?onCat(b,!1,!0):onCat(null,!1,!0))};
   G.pick=c=>{M.owPCs&&M.owPCs.e++;onCat(c||null,!!c,!0,!0)};
-  G.tap=async()=>{G.msg=null;const f=new Function("obzP","p","c","owPCBeg","owPCLv","owPCs","owPCPre","y","ht","owPCSave","n","obzSP","owPCMsg","obzGo","u","return "+code)(G.P,m=>{G.msg=m},b=>{G.busy=b},M.owPCBeg,M.owPCLv,M.owPCs,M.owPCPre,{current:UID},async o=>{G.htCalls++;const{error}=await C.from("profiles").update(o).eq("id",UID);return error?error.message:null},M.owPCSave,lang,SP,M.owPCMsg,()=>{G.advanced++},u);await f()};
+  G.tap=async()=>{G.msg=null;const f=new Function("obzP","p","c","owPCBeg","owPCLv","owPCs","owPCPre","y","ht","owPCSave","n","obzSP","owPCMsg","obzGo","u","owPCAcq","owPCRec","return "+code)(G.P,m=>{G.msg=m},b=>{G.busy=b},M.owPCBeg,M.owPCLv,M.owPCs,M.owPCPre,{current:UID},async o=>{G.htCalls++;const{error}=await C.from("profiles").update(o).eq("id",UID);return error?error.message:null},M.owPCSave,lang,SP,M.owPCMsg,()=>{G.advanced++},u,M.owPCAcq,M.owPCRec);await f()};
   return G}
