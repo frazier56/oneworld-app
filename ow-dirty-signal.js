@@ -1,0 +1,2 @@
+/* ow-dirty-signal v1: tell the host page (same origin) whether this embedded app holds unsaved user input. */
+(function(w){w.owDirtySignal=function(isDirty,ms){var last=null,f=function(){var d=!1;try{d=!!isDirty()}catch(e){}if(d!==last){last=d;try{w.top&&w.top!==w&&w.top.postMessage({om:!0,type:"dirty",v:1,dirty:d},w.location.origin)}catch(e){}}};f();var t=setInterval(f,ms||400);w.addEventListener("pagehide",function(){last=null;try{w.top&&w.top!==w&&w.top.postMessage({om:!0,type:"dirty",v:1,dirty:!1},w.location.origin)}catch(e){}});return f}})(window);
