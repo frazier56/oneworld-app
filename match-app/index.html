@@ -2150,7 +2150,23 @@ const tileH=(cls,txt)=>{const m=String(txt).match(/^(.+?[.!?])\s+(.+)$/);return 
 const RT_DAYS=3;
 const lastTest=P=>{const h=P.history||[];return h.length?h[h.length-1].t:0};
 const rtDays=P=>Math.max(0,Math.ceil((lastTest(P)+RT_DAYS*864e5-Date.now())/864e5));
-const rtOK=P=>(P.rtCredit||0)>0;
+/* Founder retake credit is owned by the SERVER (founder_retake_* tables), never stored in the saved state, so a stale device can never overwrite it.
+   S.fAvail = spendable founder credits as last reported by the server (null/undefined = server rule absent, legacy local credit). */
+let FSEQ=0,FAPP=0;
+const fAv=()=>(typeof S.fAvail==='number'&&Number.isInteger(S.fAvail)&&S.fAvail>0)?S.fAvail:0;
+const fUuid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)});
+function fRpc(name,body){return fetch(ONEID+'/rest/v1/rpc/'+name,{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+(db.auth&&db.auth.a||'')},body:JSON.stringify(body||{})}).then(r=>r.text().then(tx=>{let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}return{status:r.status,ok:r.ok,j}}))}
+const fOkAvail=j=>!!j&&j.ok===true&&typeof j.available==='number'&&Number.isInteger(j.available)&&j.available>=0;
+const fOkReply=(j,key)=>fOkAvail(j)&&typeof j.fresh==='boolean'&&j.key===key;
+function fSetAvail(n,sq){if(sq<FAPP)return false;FAPP=sq;S.fAvail=n;return true}
+function loadFAvail(){if(!(db.auth&&db.auth.a))return;const sq=++FSEQ;fRpc('founder_retake_available').then(x=>{if(x.ok&&fOkAvail(x.j)){if(fSetAvail(x.j.available,sq)&&S.me)render()}}).catch(()=>{})}
+const fPK=P=>'om_fck_'+((P&&P.id)||'');
+const fPend=P=>/^[0-9a-f-]{36}$/i.test(ls.get(fPK(P))||'');
+/* A saved consume key means a spend was started and its reply may have been lost: the server may already have debited. Retake stays available and that key is replayed first, even when the server now reports zero. */
+const rtOK=P=>(P.rtCredit||0)>0||fAv()>0||fPend(P);
+function fConsume(P,silent){if(!P||S.fBusy)return;S.fBusy=true;const uk=fPK(P);let key=ls.get(uk);if(!/^[0-9a-f-]{36}$/i.test(key||'')){key=fUuid();ls.set(uk,key)}const sq=++FSEQ;const fail=()=>{S.fBusy=false;if(!silent)toast(t('founderFail'));render()};fRpc('consume_founder_retake',{p_key:key}).then(x=>{S.fBusy=false;const j=x.j;if(x.ok&&fOkReply(j,key)&&j.ok===true){fSetAvail(j.available,sq);ls.del(uk);if(S.me===P)rtReset(P);else render()}else{if(x.ok&&j&&j.ok===false&&fOkAvail({ok:true,available:j.available})){fSetAvail(j.available,sq);S.rtk=false;ls.del(uk)}if(!silent)toast(t('founderFail'));render()}}).catch(fail)}
+function fResume(){const P=S.me;if(P&&P.complete&&fPend(P)&&db.auth&&db.auth.a)fConsume(P,true)}
+function rtReset(P){const fr=newProfile();P.past=(P.past||[]).concat({t:Date.now(),iq:iqExact(P)});['must','nice','deal','tol','bring','imp','points','pointsDone','dil','custom','mk','mkd','soc','step','complete'].forEach(k=>{P[k]=fr[k]});['neu','impLv','impWork','sortHist','tips','iqBank','plan'].forEach(k=>{delete P[k]});S.rtk=false;S.dq=0;S.coach=null;S.setup=P;S.screen='setup';persist();render()}
 function sim(P){ // two levers: widen the pool, raise what you bring
   const out={};try{
   const f=funnel(P.seek,P.mk||{}),last=f[f.length-1];out.rem=last.rem;
@@ -2247,7 +2263,7 @@ function renderMe(){const P=S.me;if(S.sub==='odds')return renderOdds();if(S.sub=
   const btns=`<div class="dbtn"><button class="btn sm2" data-a="sub" data-v="odds">${t('rs_btnOdds')}</button>${sp?`<button class="btn ghost sm2" data-a="sub" data-v="shape">${t('rs_btnShape')}</button>`:''}</div>`;
   const iqBody=`${ladder(q)}<div class="rsb"><p class="sm">${nxt}</p>${sp?bar(t('rs_skills'),sp.eq,t('rs_skillsSub')):''}${bar(t('rs_wish'),wish,t('rs_wishSub'))}<div class="xpw">${xpb}${xpd}</div>${chr}</div>${btns}`;
   const mine=`<div class="card scores"><h3>${t('yourScores')} <small class="priv">${t('rs_priv')}</small></h3>${sc(t('iqLabel'),q,t('rs_defIq'),iqBody)}</div>`;
-  const left=rtDays(P),cred=P.rtCredit||0;
+  const left=rtDays(P),cred=(P.rtCredit||0)+fAv();
   const pl0=P.plan&&P.plan.items?P.plan:null,nd0=pl0?Object.keys(pl0.done).length:0;
   const rtFounder=S.founder?`<div class="btnrow"><button class="btn sm2" data-a="founderrt"${S.founderBusy?' disabled':''}>${t('founderRt')}</button></div>`:'';const rtBody=(rtOK(P)?`<p class="sm"><b>${t('rtEarned')}</b> ${t('rtKeep')}</p><div class="btnrow"><button class="btn ghost sm2" data-a="retake">${t('retakeBtn')}</button></div>`:`<p class="sm"><b>${t('rtProg',{n:nd0,m:PLEN})}</b> ${t('rtUnlock')}</p><div class="btnrow"><button class="btn ghost sm2" data-a="tab" data-v="today">${t('rtGoPlan')}</button>${buyBtn('retake')}</div>`)+rtFounder;
   const retake=S.rtk&&rtOK(P)?`<div class="card rtconf"><h3>${t('rtkT')}</h3><p class="sm">${t('rtkB')}</p><div class="btnrow stack"><button class="btn sm2" data-a="rtkyes">${t('rtkYes')}</button><button class="btn ghost sm2" data-a="rtkx">${t('rtkNo')}</button></div></div>`:`<div class="card"><h3>${t('retakeT')}</h3>${rtBody}</div>`;
@@ -2606,10 +2622,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   if(a==='nmq'){const q=S.nameQ,G=S.gt;if(q&&G){if(d.v==='acct'){S.me.name=q.a}else{G.f=q.b}G.nameOk=1;S.nameQ=null;S.keepScroll=true;render();const b=document.querySelector('[data-a=gSend]');if(b)b.click()}return}
   if(a==='next'){nextStep();return}if(a==='prev'){S.goBack=1;if(S.dfin){S.dfin=0;S.dslide='inl';S.keepScroll=true;render();return}prevStep();return}
   if(a==='gtcont'){S.gateTool=null;S.screen=(S.me&&isFreshSetup(S.me))?'setup':'step';if(S.screen==='setup')S.setup=S.me;render();return}
-  if(a==='founderrt'){if(S.founderBusy)return;S.founderBusy=true;S.founderFor=S.me&&S.me.id||null;render();try{window.parent.postMessage({om:true,type:'founderretake'},'*')}catch(e){S.founderBusy=false;render()}return}
+  if(a==='founderrt'){if(S.founderBusy||!S.me)return;const P0=S.me;if(!P0.rtFKey){P0.rtFKey=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16)})}S.founderKey=P0.rtFKey;S.founderBusy=true;S.founderFor=P0.id||null;persist();render();try{window.parent.postMessage({om:true,type:'founderretake',v:5,key:S.founderKey},'*')}catch(e){S.founderBusy=false;render()}return}
   if(a==='retake'){S.rtk=true;S.keepScroll=true;render();return}
   if(a==='rtkx'){if(e.target.closest('.cfm')&&!e.target.closest('[data-a=rtkx]'))return;S.rtk=false;S.keepScroll=true;render();return}
-  if(a==='rtkyes'){const P=S.me,fr=newProfile();if(!rtOK(P)){S.rtk=false;render();return}P.rtCredit=Math.max(0,(P.rtCredit||0)-1);P.past=(P.past||[]).concat({t:Date.now(),iq:iqExact(P)});['must','nice','deal','tol','bring','imp','points','pointsDone','dil','custom','mk','mkd','soc','step','complete'].forEach(k=>{P[k]=fr[k]});['neu','impLv','impWork','sortHist','tips','iqBank','plan'].forEach(k=>{delete P[k]});S.rtk=false;S.dq=0;S.coach=null;S.setup=P;S.screen='setup';persist();render();return}
+  if(a==='rtkyes'){const P=S.me;if(!rtOK(P)){S.rtk=false;render();return}if(fAv()>0||fPend(P)){fConsume(P,false);return}P.rtCredit=Math.max(0,(P.rtCredit||0)-1);rtReset(P);return}
   if(a==='rvgo'){S.screen='done';S.tab='me';render();return}
   if(a==='editme'){S.setup=S.me;S.screen='setup';render();return}
   if(a==='restart'){e.preventDefault();if(!confirm(t('restartQ')))return;S.setup=S.me;S.screen='setup';render();return}
@@ -2723,15 +2739,15 @@ if(EMBED){document.documentElement.classList.add('embed');
  const toTab=tb=>{if(!tb)return;if(tb==='settings'||tb==='me'||tb==='today'||tb==='matches'||tb==='conn'){if(S.me&&S.me.complete&&(S.screen==='done'||S.screen==='home')){S.tab=tb==='settings'?'settings':tb;S.screen='done';render()}}};
  window.addEventListener('message',ev=>{const m=ev.data;if(!m||m.om!==true)return;
   if((m.type==='founder'||m.type==='founderretaken')&&(ev.source!==window.parent||ev.origin!==location.origin))return;if(m.type==='founder'){S.founder=m.ok===true;if(S.screen==='done'||S.screen==='home')render();return}
-  if(m.type==='founderretaken'){if(!S.founderBusy)return;const same=(S.founderFor||null)===(S.me&&S.me.id||null);S.founderBusy=false;S.founderFor=null;if(m.ok&&same){const P=S.me;if(P){P.rtCredit=(P.rtCredit||0)+1;S.rtk=true;persist()}render()}else{if(!m.ok)toast(t('founderFail'));render()}return}
+  if(m.type==='founderretaken'){if(!S.founderBusy)return;if(m.key&&m.key!==S.founderKey)return;const fk=S.founderKey,same=(S.founderFor||null)===(S.me&&S.me.id||null);S.founderBusy=false;S.founderFor=null;S.founderKey=null;if(m.ok===true&&same){const P=S.me;if(P){/* The key stays saved until the reply is applied, so a lost reply or a reload retries the SAME key and never double-grants. A server reply is applied only when every field has the right type; anything else shows the failure toast and credits nothing. */if(m.key!==fk){toast(t('founderFail'))}else if(m.fallback===true){/* server rule absent: today's local credit, one per key */P.rtCredit=(P.rtCredit||0)+1;delete P.rtFKey;S.rtk=true;persist()}else if(typeof m.fresh==='boolean'&&typeof m.available==='number'&&Number.isInteger(m.available)&&m.available>=0){/* server owns the founder credit: show its number, never write it into the saved state */fSetAvail(m.available,++FSEQ);delete P.rtFKey;S.rtk=true;persist()}else{toast(t('founderFail'))}}render()}else{if(m.ok!==true)toast(t('founderFail'));render()}return}
   if(m.type==='paysettled'&&m.id){if(m.ok)settlePaid(m.id);else{S.payBusy=false;render()}return}
   if(m.type==='tab'){S.wantTab=m.tab;{const tl=m.tool||({me:'me',today:'daily',matches:'matches',conn:'connect'})[m.tab];S.pendTab={tab:m.tab,tool:tl};S.gateTool=(GATED_TOOLS.includes(tl)&&S.me&&!S.me.complete)?tl:null}if(S.gateTool)render();else if(EMBED&&!S.me&&!(SES&&SES.ready)){/* cold start: wait for the saved state, then re-check the gate */}else toTab(m.tab)}
-  if(m.type==='session'&&m.access_token){SES=m;try{window.parent.postMessage({om:true,type:'founderprobe'},'*')}catch(e){}setTimeout(loadAcct,50);db.auth={a:m.access_token,r:m.refresh_token,exp:m.expires_at};if(m.lang){S.lang=normLang(m.lang);if(S.me)S.me.lang=S.lang}save();
+  if(m.type==='session'&&m.access_token){SES=m;try{window.parent.postMessage({om:true,type:'founderprobe'},'*')}catch(e){}setTimeout(loadAcct,50);db.auth={a:m.access_token,r:m.refresh_token,exp:m.expires_at};{const uid=(m.user&&m.user.id)||null;if(S.fUid!==uid){S.fUid=uid;S.fAvail=null;FAPP=++FSEQ}}loadFAvail();if(m.lang){S.lang=normLang(m.lang);if(S.me)S.me.lang=S.lang}save();
    fetch(ONEID+'/rest/v1/rpc/match_state_get',{method:'POST',headers:{'Content-Type':'application/json',apikey:ONEID_KEY,Authorization:'Bearer '+m.access_token},body:'{}'}).then(r=>r.ok?r.json():null).then(bl=>{
     if(bl&&bl.me&&(!S.me||S.me.id!==bl.me.id)){db.profiles=Object.assign({},db.profiles,bl.profiles||{});db.profiles[bl.me.id]=bl.me;db.invites=Object.assign({},bl.invites||{},db.invites);db.wallet=Object.assign({promo:{},unlocked:{}},bl.wallet||{});ls.set('om_me',bl.me.id);S.me=bl.me;S.lang=m.lang?normLang(m.lang):(S.me.lang||S.lang);S.me.lang=S.lang;if(!S.me.complete&&(S.screen==='setup'||S.screen==='home'))S.screen='step'}
     if(S.me){embAcct();persist();if(S.me.complete){S.tab=S.wantTab&&['settings','me','today','matches','conn'].includes(S.wantTab)?S.wantTab:(S.tab==='me'?'today':S.tab);S.screen=needTrial(S.me)?'trial':'done'}}
     if(PAID_RET){const pid=ls.get('om_pend');if(S.me&&pid&&(db.wallet.pending||{})[pid]&&!(db.wallet.pending[pid]||{}).done){if(!S.order)settlePaid(pid);else S.screen='pay'}else if(S.order&&(db.wallet.pending||{})[S.order]&&(db.wallet.pending[S.order]||{}).done)S.screen='paid'}
-    readInvite();acceptPending();SES.ready=1;fillName();reGate();render()}).catch(()=>{SES.ready=1;fillName();reGate();render()})}});
+    readInvite();acceptPending();SES.ready=1;fillName();reGate();render();fResume()}).catch(()=>{SES.ready=1;fillName();reGate();render()})}});
  const postT=()=>{try{window.parent.postMessage({om:true,type:'title',title:(S.screen==='setup'?setupTitle().replace(/&amp;/g,'&'):'')},'*')}catch(e){}};let lastT=null;const postT2=()=>{const x=S.screen==='setup'?setupTitle().replace(/&amp;/g,'&'):'';if(x!==lastT){lastT=x;postT()}};setInterval(postT2,400);
  const postH=()=>{try{const a=document.getElementById('app');window.parent.postMessage({om:true,type:'height',h:Math.ceil(a.offsetTop+a.offsetHeight+8)},'*')}catch(e){}};
  try{new ResizeObserver(postH).observe(document.getElementById('app'))}catch(e){}setInterval(postH,700);
