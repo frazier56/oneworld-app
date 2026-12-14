@@ -38,11 +38,11 @@ def make(st):
         if r.method in('POST','PATCH'): return ok({})
         return ok(None if single else [])
     return h
-def run(fn,lang='en',dark=False,status=None,pre='',vp=(390,844)):
+def run(fn,lang='en',dark=False,status=None,pre='',vp=(390,844),touch=False):
     st={'reqs':[],'status':status or {'is_required':True,'is_complete':False,'full_name':'Fraser Lee','phone':'+17705521868','location':''}}
     with sync_playwright() as p:
         b=p.chromium.launch(args=["--disable-dev-shm-usage","--disable-gpu","--no-zygote"])
-        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},device_scale_factor=1,color_scheme='dark' if dark else 'light',locale='es-CO' if lang=='es' else 'en-US')
+        ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]},device_scale_factor=1,has_touch=touch,is_mobile=touch,color_scheme='dark' if dark else 'light',locale='es-CO' if lang=='es' else 'en-US')
         th='dark' if dark else 'light'
         ctx.add_init_script("localStorage.setItem('oneworld-theme','%s');localStorage.setItem('oneworld-theme-chosen','1');localStorage.setItem('ow-lang','%s');localStorage.setItem('sb-wseblryyqxawvbjmylbo-auth-token',%s);%s"%(th,lang,json.dumps(json.dumps(sess)),pre))
         h=make(st); ctx.route('**/*supabase.co/**',h); ctx.route('**/auth.oneworldlabs.ai/**',h)
