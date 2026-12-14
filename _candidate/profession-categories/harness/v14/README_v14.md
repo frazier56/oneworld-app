@@ -12,3 +12,5 @@ Client (entry + client_snippet.js):
 - Done waits (owPCWait, up to 12 s, owPCcfg.wd) for an unsettled save, then leaves. The server guard makes leaving safe.
 - removed: module-level queue, replay, owPCAcq/owPCRec/owPCReplay.
 Tests (this folder): t/v14.test.mjs (real extracted handlers over real Postgres; Max repro at 1.65 s and 6.19 s, standalone and guided, EN and CO, three hold points: initial PATCH, category PATCH, read-back; 503; token monotonicity; Done wait; server without column), t/model14.mjs (every order of two saves incl. navigation boundary), mut14.py (mutants), h/shot14.py (real Chrome 390px, real navigation, EN/CO, light/dark), res/.
+
+Results (res/): v14_test_t12.log 149/149 (v10+v11+v12), v14_test_t12b.log 149/149 (v10+v12), model14 28 orderings 0 violations on both; on the v10+v11 server without v12 the Max repros FAIL (84 failing checks, 15 of 27 orderings violate), so the tests detect the bug. Mutants 18/19 caught; the survivor (Done button bypasses wait) is caught by the entry string guard in gen14.py and by Chrome D1. Chrome 390px real navigation, EN/CO, light/dark: 72/72 (chrome_v14.log, shots/). Equivalent: none left.
