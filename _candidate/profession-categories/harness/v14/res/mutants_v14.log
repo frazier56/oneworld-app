@@ -1,0 +1,20 @@
+CAUGHT server compares > instead of <
+CAUGHT server check removed
+CAUGHT server returns NULL (skips row) not OLD
+CAUGHT server <= (equal token ignored)
+CAUGHT trigger not fired on token column
+CAUGHT initial PATCH carries no token (std)
+CAUGHT initial PATCH carries no token (guided)
+CAUGHT category PATCH carries no token
+CAUGHT superseded not detected
+CAUGHT read-back superseded not detected
+CAUGHT N treated as success (std)
+CAUGHT N treated as success (guided)
+CAUGHT category write error ignored
+CAUGHT token not monotonic across loads
+CAUGHT token not monotonic in page
+CAUGHT Done does not wait
+CAUGHT pending never cleared
+SURVIVED Done button bypasses wait
+CAUGHT missing-column fallback removed
+MUTANTS 18/19 caught

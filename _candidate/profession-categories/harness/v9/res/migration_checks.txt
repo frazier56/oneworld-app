@@ -1,0 +1,15 @@
+== idempotency + guard (t9)
+after rerun: auto-written row stays auto -> false
+(g1 inserted after the first v9 run with category!=inference is treated as auto: guard comment prevents re-flagging)
+== on top of v8 data (t9v8)
+v1 manual=true stale=false
+v2 manual=false stale=false
+v3 manual=false stale=true
+v4 manual=true stale=false
+v5 manual=false stale=false
+== trigger table (t9)
+a stale=true
+b stale=false
+c stale=true
+d stale=true
+s1 stale=true

@@ -1,0 +1,5 @@
+1 CAUGHT (6 failing checks) queue tail never advances (each section waits on a resolved promise)
+5 CAUGHT (8 failing checks) re-assert flag never set (older section not marked bypassed)
+9 CAUGHT (2 failing checks) category PATCH not recorded for re-assert
+13 CAUGHT (2 failing checks) guided About outside the queue
+17 CAUGHT (2 failing checks) queue released only after the initial PATCH (category write and read-back unqueued)

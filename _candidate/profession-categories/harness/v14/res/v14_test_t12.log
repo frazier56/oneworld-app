@@ -1,0 +1,150 @@
+PASS std en 1650ms hold-title: an older request reached the server and is held
+PASS std en 1650ms hold-title: second save committed title and Music
+PASS std en 1650ms hold-title: second save shows Saved / advanced
+PASS std en 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std en 1650ms hold-title: older save never says Saved / advances
+PASS std en 1650ms hold-title: older save fired no success callbacks
+PASS std en 1650ms hold-title: older save tells the member a newer save exists (en)
+PASS std en 1650ms hold-title: older save sends no further writes once superseded
+PASS std en 1650ms hold-title: stored token is the newer save
+PASS guided en 1650ms hold-title: an older request reached the server and is held
+PASS guided en 1650ms hold-title: second save committed title and Music
+PASS guided en 1650ms hold-title: second save shows Saved / advanced
+PASS guided en 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 1650ms hold-title: older save never says Saved / advances
+PASS guided en 1650ms hold-title: older save fired no success callbacks
+PASS guided en 1650ms hold-title: older save tells the member a newer save exists (en)
+PASS guided en 1650ms hold-title: older save sends no further writes once superseded
+PASS guided en 1650ms hold-title: stored token is the newer save
+PASS std en 6190ms hold-title: an older request reached the server and is held
+PASS std en 6190ms hold-title: second save committed title and Music
+PASS std en 6190ms hold-title: second save shows Saved / advanced
+PASS std en 6190ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std en 6190ms hold-title: older save never says Saved / advances
+PASS std en 6190ms hold-title: older save fired no success callbacks
+PASS std en 6190ms hold-title: older save tells the member a newer save exists (en)
+PASS std en 6190ms hold-title: older save sends no further writes once superseded
+PASS std en 6190ms hold-title: stored token is the newer save
+PASS guided en 6190ms hold-title: an older request reached the server and is held
+PASS guided en 6190ms hold-title: second save committed title and Music
+PASS guided en 6190ms hold-title: second save shows Saved / advanced
+PASS guided en 6190ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 6190ms hold-title: older save never says Saved / advances
+PASS guided en 6190ms hold-title: older save fired no success callbacks
+PASS guided en 6190ms hold-title: older save tells the member a newer save exists (en)
+PASS guided en 6190ms hold-title: older save sends no further writes once superseded
+PASS guided en 6190ms hold-title: stored token is the newer save
+PASS std co 1650ms hold-title: an older request reached the server and is held
+PASS std co 1650ms hold-title: second save committed title and Music
+PASS std co 1650ms hold-title: second save shows Saved / advanced
+PASS std co 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std co 1650ms hold-title: older save never says Saved / advances
+PASS std co 1650ms hold-title: older save fired no success callbacks
+PASS std co 1650ms hold-title: older save tells the member a newer save exists (co)
+PASS std co 1650ms hold-title: older save sends no further writes once superseded
+PASS std co 1650ms hold-title: stored token is the newer save
+PASS guided co 1650ms hold-title: an older request reached the server and is held
+PASS guided co 1650ms hold-title: second save committed title and Music
+PASS guided co 1650ms hold-title: second save shows Saved / advanced
+PASS guided co 1650ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 1650ms hold-title: older save never says Saved / advances
+PASS guided co 1650ms hold-title: older save fired no success callbacks
+PASS guided co 1650ms hold-title: older save tells the member a newer save exists (co)
+PASS guided co 1650ms hold-title: older save sends no further writes once superseded
+PASS guided co 1650ms hold-title: stored token is the newer save
+PASS std co 6190ms hold-title: an older request reached the server and is held
+PASS std co 6190ms hold-title: second save committed title and Music
+PASS std co 6190ms hold-title: second save shows Saved / advanced
+PASS std co 6190ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS std co 6190ms hold-title: older save never says Saved / advances
+PASS std co 6190ms hold-title: older save fired no success callbacks
+PASS std co 6190ms hold-title: older save tells the member a newer save exists (co)
+PASS std co 6190ms hold-title: older save sends no further writes once superseded
+PASS std co 6190ms hold-title: stored token is the newer save
+PASS guided co 6190ms hold-title: an older request reached the server and is held
+PASS guided co 6190ms hold-title: second save committed title and Music
+PASS guided co 6190ms hold-title: second save shows Saved / advanced
+PASS guided co 6190ms hold-title: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 6190ms hold-title: older save never says Saved / advances
+PASS guided co 6190ms hold-title: older save fired no success callbacks
+PASS guided co 6190ms hold-title: older save tells the member a newer save exists (co)
+PASS guided co 6190ms hold-title: older save sends no further writes once superseded
+PASS guided co 6190ms hold-title: stored token is the newer save
+PASS std en 1650ms hold-cat: an older request reached the server and is held
+PASS std en 1650ms hold-cat: second save committed title and Music
+PASS std en 1650ms hold-cat: second save shows Saved / advanced
+PASS std en 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS std en 1650ms hold-cat: older save never says Saved / advances
+PASS std en 1650ms hold-cat: older save fired no success callbacks
+PASS std en 1650ms hold-cat: older save tells the member a newer save exists (en)
+PASS std en 1650ms hold-cat: stored token is the newer save
+PASS std en 1650ms hold-read: an older request reached the server and is held
+PASS std en 1650ms hold-read: second save committed title and Music
+PASS std en 1650ms hold-read: second save shows Saved / advanced
+PASS std en 1650ms hold-read: late older write did NOT overwrite title or category (Music kept)
+PASS std en 1650ms hold-read: older save never says Saved / advances
+PASS std en 1650ms hold-read: older save fired no success callbacks
+PASS std en 1650ms hold-read: older save tells the member a newer save exists (en)
+PASS std en 1650ms hold-read: stored token is the newer save
+PASS guided en 1650ms hold-cat: an older request reached the server and is held
+PASS guided en 1650ms hold-cat: second save committed title and Music
+PASS guided en 1650ms hold-cat: second save shows Saved / advanced
+PASS guided en 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 1650ms hold-cat: older save never says Saved / advances
+PASS guided en 1650ms hold-cat: older save fired no success callbacks
+PASS guided en 1650ms hold-cat: older save tells the member a newer save exists (en)
+PASS guided en 1650ms hold-cat: stored token is the newer save
+PASS guided en 1650ms hold-read: an older request reached the server and is held
+PASS guided en 1650ms hold-read: second save committed title and Music
+PASS guided en 1650ms hold-read: second save shows Saved / advanced
+PASS guided en 1650ms hold-read: late older write did NOT overwrite title or category (Music kept)
+PASS guided en 1650ms hold-read: older save never says Saved / advances
+PASS guided en 1650ms hold-read: older save fired no success callbacks
+PASS guided en 1650ms hold-read: older save tells the member a newer save exists (en)
+PASS guided en 1650ms hold-read: stored token is the newer save
+PASS std co 1650ms hold-cat: an older request reached the server and is held
+PASS std co 1650ms hold-cat: second save committed title and Music
+PASS std co 1650ms hold-cat: second save shows Saved / advanced
+PASS std co 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS std co 1650ms hold-cat: older save never says Saved / advances
+PASS std co 1650ms hold-cat: older save fired no success callbacks
+PASS std co 1650ms hold-cat: older save tells the member a newer save exists (co)
+PASS std co 1650ms hold-cat: stored token is the newer save
+PASS std co 1650ms hold-read: an older request reached the server and is held
+PASS std co 1650ms hold-read: second save committed title and Music
+PASS std co 1650ms hold-read: second save shows Saved / advanced
+PASS std co 1650ms hold-read: late older write did NOT overwrite title or category (Music kept)
+PASS std co 1650ms hold-read: older save never says Saved / advances
+PASS std co 1650ms hold-read: older save fired no success callbacks
+PASS std co 1650ms hold-read: older save tells the member a newer save exists (co)
+PASS std co 1650ms hold-read: stored token is the newer save
+PASS guided co 1650ms hold-cat: an older request reached the server and is held
+PASS guided co 1650ms hold-cat: second save committed title and Music
+PASS guided co 1650ms hold-cat: second save shows Saved / advanced
+PASS guided co 1650ms hold-cat: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 1650ms hold-cat: older save never says Saved / advances
+PASS guided co 1650ms hold-cat: older save fired no success callbacks
+PASS guided co 1650ms hold-cat: older save tells the member a newer save exists (co)
+PASS guided co 1650ms hold-cat: stored token is the newer save
+PASS guided co 1650ms hold-read: an older request reached the server and is held
+PASS guided co 1650ms hold-read: second save committed title and Music
+PASS guided co 1650ms hold-read: second save shows Saved / advanced
+PASS guided co 1650ms hold-read: late older write did NOT overwrite title or category (Music kept)
+PASS guided co 1650ms hold-read: older save never says Saved / advances
+PASS guided co 1650ms hold-read: older save fired no success callbacks
+PASS guided co 1650ms hold-read: older save tells the member a newer save exists (co)
+PASS guided co 1650ms hold-read: stored token is the newer save
+PASS 503 corrective en: no Saved, an error message, no success callback
+PASS 503 corrective en: Save released
+PASS 503 corrective en: guided 503 on first write does not advance or call back
+PASS 503 corrective co: no Saved, an error message, no success callback
+PASS 503 corrective co: Save released
+PASS 503 corrective co: guided 503 on first write does not advance or call back
+PASS token strictly increases within a page
+PASS token increases across a new page load (persisted max)
+PASS token beats a persisted max from a clock that ran ahead (other tab)
+PASS token works with localStorage blocked
+PASS Done waits for an unsettled save, then leaves (cap)
+PASS Done leaves at once when nothing is saving
+PASS no token column on server (migration not applied): client still saves
+RESULT t12: 149/149 passed
