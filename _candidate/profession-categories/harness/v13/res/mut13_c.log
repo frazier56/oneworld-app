@@ -1,5 +1,4 @@
-2 CAUGHT (8 failing checks) queue is per call, not module-level
-6 CAUGHT (6 failing checks) re-assert skipped for the newest attempt
-10 SURVIVED (0 failing checks) re-assert does not bump the read token
-14 CAUGHT (2 failing checks) guided About outside the queue
-18 CAUGHT (2 failing checks) queue released only after the initial PATCH (category write and read-back unqueued)
+2 CAUGHT (6 failing checks) queue is per call, not module-level
+6 CAUGHT (8 failing checks) re-assert skipped for the newest attempt
+10 CAUGHT (12 failing checks) section release forgotten on the live path (standalone finally removed)
+14 CAUGHT (2 failing checks) guided release forgotten
