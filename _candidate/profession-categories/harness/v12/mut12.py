@@ -33,7 +33,7 @@ M=[
  ("v12: guided callback not edit-guarded / unguarded",'ent',lambda s:rep(s,'obzPt=>{owPCs.e===obzE&&obzSP(tt=>({...tt,...obzPt}))},obzA)','obzPt=>{obzSP(tt=>({...tt,...obzPt}))},obzA)')),
  ("v12: tick set although the user edited during the save",'ent',lambda s:rep(s,'owPCs.e===obzE&&f(!0)}','f(!0)}')),
  ("v12: callback overwrites edits made during the save",'ent',lambda s:rep(s,'obzPt=>{owPCs.e===obzE&&r(h=>({...h,...obzPt}))},obzA);if(obzK==="S"','obzPt=>{r(h=>({...h,...obzPt}))},obzA);if(obzK==="S"')),
- ("v12: attempt id allocated after getUser (late)",'ent',lambda s:rep(rep(s,'k=async()=>{const obzA=owPCBeg(),obzE=owPCs.e;p(null),d(!0),f(!1);const{data:{user:w}}=await C.auth.getUser();if(!owPCLv(obzA))return;','k=async()=>{p(null),d(!0),f(!1);const{data:{user:w}}=await C.auth.getUser();const obzA=owPCBeg(),obzE=owPCs.e;if(!owPCLv(obzA))return;'),'f(!1)},k=async()=>{','f(!1)},k=async()=>{')),
+ ("v12: attempt id allocated after getUser (late)",'ent',lambda s:rep(s,'k=async()=>{const obzA=owPCBeg(),obzE=owPCs.e;p(null),d(!0),f(!1);const{data:{user:w}}=await C.auth.getUser();if(!owPCLv(obzA))return;','k=async()=>{p(null),d(!0),f(!1);const{data:{user:w}}=await C.auth.getUser();const obzA=owPCBeg(),obzE=owPCs.e;if(!owPCLv(obzA))return;')),
  ("v12: stale write failure leaves a pending marker",'snip',lambda s:rep(s,'if(!L())return"S";if(u)return owPCPS(e,t),!1;','if(u)return owPCPS(e,t),!1;if(!L())return"S";')),
  ("v12: stale pre-read leaves a pending marker",'snip',lambda s:rep(s,'if(x)return L()&&owPCPS(e,t),','if(x)return owPCPS(e,t),')),
  ("v12: superseded attempt still issues its category write",'snip',lambda s:rep(s,'if(!L())return"S";\nconst mn=','\nconst mn=')),
@@ -70,11 +70,11 @@ for i,(name,kind,f) in enumerate(M):
     for t in ('v12.test.mjs','holds.test.mjs','v11.test.mjs','v10.test.mjs')+(('drift.test.mjs',) if kind!='mig' else ()):
         r=subprocess.run(['node',t],cwd='/tmp/p11/t12',env=env,capture_output=True,text=True)
         fl=[l for l in r.stdout.splitlines() if l.startswith('FAIL')]
-        if r.returncode and not r.stdout.strip(): fl.append('crash '+r.stderr[-200:])
+        if r.returncode and not fl: fl.append('exit %d '%r.returncode+r.stderr[-120:])
         if fl:
             by.append(t.split('.')[0]);fails+=fl;break
     if not fails:
-        r=subprocess.run(['node','model.mjs'],cwd='/tmp/p11/t12',env=dict(env,ONLY='0,2,4',KIND='ss'),capture_output=True,text=True)
+        r=subprocess.run(['node','model_o.mjs'],cwd='/tmp/p11/t12',env=dict(env),capture_output=True,text=True)
         if r.returncode: fails=['model violations'];by=['interleaving model']
     res.append((name,bool(fails),','.join(by),len(fails)))
     print(('CAUGHT ' if fails else 'SURVIVED ')+name+f' [{",".join(by)}; {len(fails)} failing]',flush=True)

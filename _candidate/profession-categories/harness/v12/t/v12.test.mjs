@@ -70,6 +70,9 @@ for(const[lang,title,slug]of CASES){
   if(bmode==="B-fails")chk(G.advanced===0&&ERR[lang].test(G.msg||"")&&dd.cat==="food",`G1 ${lang}: superseded Continue neither dismisses nor advances; B's failure shown; Food stored`,G.advanced,G.msg,dd);
   else chk(G.advanced===1&&dd.cat==="music",`G2 ${lang}: only the latest Continue advances, once, after its own confirmation`,G.advanced,dd);
   d.C._pool.end()}
+ // guided: edit during the pending Continue: no navigation, pick not overwritten, control released
+ await seed("Electrician","home");d=mk(lang);{const G=d.G;await G.load();G.type("Chef");const HG=gate();holdReadback(d.C,HG);const Ag=G.tap();await sleep(250);G.pick("music");HG.rel();await Ag;await sleep(100);
+  chk(G.advanced===0&&G.P.__cat==="music"&&G.busy===false,`G4 ${lang}: edit during pending Continue: no advance, pick kept, control released`,G.advanced,G.P.__cat,G.busy);d.C._pool.end()}
  // guided: A resolves after B completed -> no second advance
  await seed("Electrician","home");d=mk(lang);{const G=d.G;await G.load();G.type("Chef");const HG=gate();let first=true;d.C._st.hook=async op=>{if(op[0]==="select"&&/profession_category/.test(op[1])&&d.C._st.arm&&first){first=false;await HG.p}else if(op[0]==="update"&&"profession_category"in op[1])d.C._st.arm=true};
   const Ag=G.tap();await sleep(250);G.pick("music");await G.tap();HG.rel();await Ag;await sleep(100);chk(G.advanced===1,`G3 ${lang}: A resolving after B advanced does not advance again`,G.advanced);d.C._pool.end()}
@@ -87,6 +90,9 @@ if(load(SNIP,makeC(DB)).owPCBeg){
   // (b) A superseded before it writes: no category write at all
   await seed("Electrician","home");{const C=makeC(DB),M=load(SNIP,C);const A=M.owPCBeg();M.owPCBeg();const r=await M.owPCSave(U,{job_title:"Photographer",__catT:true,__cat:"photo"},lang,()=>{},A);const d=await row();
    chk(r==="S"&&d.cat==="home"&&!C._st.calls.some(c=>c[0]==="update"),`V6b ${lang}: attempt superseded before its write issues no write`,r,d);C._pool.end()}
+  // (b2) A superseded while the classifier runs: no write after the classifier returns
+  await seed("Electrician","home");{const C=makeC(DB),M=load(SNIP,C);C._st.clsDelay=300;C._st.cls={category:"photo",confidence:.95};const A=M.owPCBeg();const pa=M.owPCSave(U,{job_title:"Notary Public",__catT:true},lang,()=>{},A);await sleep(100);M.owPCBeg();const r=await pa;const d=await row();
+   chk(r==="S"&&d.cat==="home"&&!C._st.calls.some(c=>c[0]==="update"),`V6e ${lang}: attempt superseded during classification writes nothing`,r,d);C._pool.end()}
   // (c) A's read-back resolves after B began: A is "S", callback never fires (v11 returned true here)
   await seed("Electrician","home");{const C=makeC(DB),M=load(SNIP,C);const H=gate();let w=false,cbs=0;C._st.hook=async op=>{if(op[0]==="update"&&"profession_category"in op[1])w=true;else if(op[0]==="select"&&w&&/profession_category/.test(op[1])&&!C._st.h){C._st.h=1;await H.p}};
    const A=M.owPCBeg();const pa=M.owPCSave(U,{job_title:"Photographer",__catT:true,__cat:"photo"},lang,()=>cbs++,A);await sleep(200);M.owPCBeg();H.rel();const r=await pa;
