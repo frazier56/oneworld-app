@@ -1,0 +1,54 @@
+PASS S1a en first save under denied reads shows partial-save message, not Saved
+PASS S1b en server marks category stale with the title change
+PASS S1c en FRESH device shows photo (not Home as manual)
+PASS S1d en fresh-device ordinary Save repairs: persisted=photo, shown=photo
+PASS S1e en reopen shows photo, nothing pending
+PASS S3a en manual Food not marked stale by title change
+PASS S3b en fresh device shows manual Food
+PASS S3c en save keeps Food; persisted==shown
+PASS S4a en write failure after title: honest error + server stale
+PASS S4b en other device recovers photo
+PASS S1a co first save under denied reads shows partial-save message, not Saved
+PASS S1b co server marks category stale with the title change
+PASS S1c co FRESH device shows dental (not Home as manual)
+PASS S1d co fresh-device ordinary Save repairs: persisted=dental, shown=dental
+PASS S1e co reopen shows dental, nothing pending
+PASS S3a co manual Food not marked stale by title change
+PASS S3b co fresh device shows manual Food
+PASS S3c co save keeps Food; persisted==shown
+PASS S4a co write failure after title: honest error + server stale
+PASS S4b co other device recovers dental
+PASS S5 no title change + denied reads => plain Saved, no category write
+PASS S6 healthy save: photo, fresh, auto
+PASS S7a explicit Food (differs from title) is manual
+PASS S7b explicit pick equal to title match is stored auto
+PASS S7c explicit clear writes null
+PASS S8 Other replaced by classifier result, stored auto, shown
+PASS S8b classifier down: Other kept, no crash
+PASS S8c classifier returns unknown category: ignored
+PASS S9a stale loaded as re-inferred + flagged to write
+PASS S10 transient read error: one attempt, no mode flip
+PASS S11a title change, category untouched, auto => stale
+PASS S11b different category written => fresh
+PASS S11b2 client-style write (same category, stale=false explicit) => fresh
+PASS S11c manual category never stale
+PASS S11d null category never stale
+PASS S11e unrelated update does nothing
+PASS S11f same title written again is not a change
+PASS S11g title+DIFFERENT category together stays fresh
+PASS S11h known harmless limitation: title + IDENTICAL category in one statement is treated as untouched (client re-infers)
+PASS S12a legacy DB: loads via fallback select, no server mode
+PASS S12b legacy DB: save works, only profession_category written
+PASS S12c legacy DB: never sends v8 columns
+PASS S13 no category column at all: title saved, honest partial message
+PASS S14 two devices save same title concurrently: photo, fresh
+PASS S15 offline: profile write throws before category (caller handles)
+PASS S16 migration v8 re-runs cleanly (idempotent)
+PASS S17a en onboarding About: reads denied => not blocked, title saved, server stale
+PASS S17b en onboarding About healthy: photo written fresh
+PASS S17c en onboarding About: category write refused => blocked with retry message (as before)
+PASS S17a co onboarding About: reads denied => not blocked, title saved, server stale
+PASS S17b co onboarding About healthy: dental written fresh
+PASS S17c co onboarding About: category write refused => blocked with retry message (as before)
+
+RESULT 52/52 pass, 0 fail

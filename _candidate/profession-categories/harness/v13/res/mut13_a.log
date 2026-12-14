@@ -1,0 +1,5 @@
+0 CAUGHT (8 failing checks) no queue: Acq does not wait for the previous section
+4 CAUGHT (8 failing checks) no re-assert: older late completion is not replayed
+8 CAUGHT (2 failing checks) re-assert sends only the title/profile PATCH (not the category)
+12 CAUGHT (22 failing checks) standalone initial PATCH outside the queue
+16 CAUGHT (2 failing checks) guided PATCH not recorded for re-assert

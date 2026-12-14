@@ -1,0 +1,23 @@
+import React from "react";import {createRoot} from "react-dom/client";
+const q=new URLSearchParams(location.search),LANG=q.get("lang")||"en",MODE=q.get("mode")||"std";if(q.get("dark"))document.documentElement.classList.add("dark");
+const post=async(p,o)=>{const r=await fetch("http://127.0.0.1:55590"+p,{method:"POST",body:JSON.stringify(o||{})});return r.json()};
+const C={functions:{invoke:(n,o)=>post("/invoke",{name:n,body:o.body})},from:t=>({select:cols=>({eq:(k,v)=>({maybeSingle:()=>post("/select",{cols})})}),update:obj=>({eq:(k,v)=>post("/update",{obj})})})};
+const m=React,a={jsx:(t,p,k)=>React.createElement(t,k!=null?{...p,key:k}:p),jsxs:(t,p,k)=>React.createElement(t,k!=null?{...p,key:k}:p)};
+const u=(l,e,s)=>(l==="es"||l==="co")?s:e;
+const PC=(function(C,m,a,u){/*SNIP*/;return{owPCField,owPCApply,owPCPre,owPCSave,owPCRead,owPCMsg,owPCMatch}})(C,m,a,u);
+const {owPCField,owPCApply,owPCPre,owPCSave,owPCRead,owPCMsg,owPCMatch}=PC;
+const OBZ=/*OBZ*/;
+const FIELD={label:u(LANG,"Title or what you do (optional)","Cargo u oficio (opcional)"),placeholder:u(LANG,"Type it or pick a category","Escríbalo o elija una categoría")};
+function Std(){const [n,r]=m.useState({job_title:"",__jt0:""});const [msg,setMsg]=m.useState("");const [saved,setSaved]=m.useState("");
+ m.useEffect(()=>{(async()=>{const {data:N}=await post("/select",{cols:"job_title"});r(h=>({...h,job_title:N.job_title||"",__jt0:N.job_title||""}));owPCRead("u1").then(({data:qq,error:z})=>{!z&&qq&&r(h=>({...h,__catR:!0,...owPCApply(h,qq,N.job_title,"u1")}))},()=>{})})()},[]);
+ const v=(w,y)=>r(x=>({...x,[w]:y,...(w==="job_title"||w==="__cat"||w==="__catM"||w==="__catT"||w==="__catU"?{__tch:!0}:{})}));
+ const save=async()=>{setMsg("");setSaved("");const obzN=await owPCPre("u1",n);const {error}=await post("/update",{obj:{job_title:n.job_title}});if(error){setMsg("profile: "+error.message);return}
+  const k=await owPCSave("u1",obzN,LANG,obzPt=>r(h=>({...h,...obzPt})));if(k!==!0){setMsg(owPCMsg(LANG,k));return}setSaved("1")};
+ return <div className="wrap"><h1>Profile</h1>{a.jsx(owPCField,{f:FIELD,value:n.job_title||"",onChange:y=>v("job_title",y),cat:n.__cat??null,man:!!n.__catM,onCat:(y,mm,tt,uu)=>{v("__cat",y),v("__catM",!!mm),tt&&v("__catT",!0),uu&&v("__catU",!0)},lang:LANG})}<button id="save" className="card w-full rounded-2xl px-4 py-3" onClick={save}>{u(LANG,"Save","Guardar")}</button><div id="msg" style={{wordBreak:"break-word"}}>{msg}</div><div id="saved">{saved}</div></div>};
+function Guided(){const [P,SP0]=m.useState({bio:"I do good work for people in my city.",job:"",__jt0:"",ok:false});const Pr=m.useRef(P);Pr.current=P;const SP=f=>{const nv=typeof f==="function"?f(Pr.current):f;Pr.current=nv;SP0(nv)};
+ const [msg,setMsg]=m.useState(null);const [adv,setAdv]=m.useState(0);const [busy,setBusy]=m.useState(false);
+ m.useEffect(()=>{(async()=>{const {data:Oe}=await post("/select",{cols:"bio,job_title"});SP(ze=>({...ze,ok:!0,job:ze.__tch?ze.job:Oe&&Oe.job_title||"",__jt0:Oe&&Oe.job_title||""}));
+  let ae=!0,nn=0;const run=()=>{owPCRead("u1",1).then(({data:qq,error:zz})=>{if(zz){nn++<3&&setTimeout(run,600*nn);return}SP(tt=>({...tt,__catR:!0,...(qq?owPCApply(tt,qq,qq.job_title,"u1"):null)}))},()=>{nn++<3&&setTimeout(run,600*nn)})};run()})()},[]);
+ const tap=async()=>{const f=new Function("obzP","p","c","owPCPre","y","ht","owPCSave","n","obzSP","owPCMsg","obzGo","u","return "+OBZ)(Pr.current,setMsg,setBusy,owPCPre,{current:"u1"},async o=>{const {error}=await post("/update",{obj:o});return error?error.message:null},owPCSave,LANG,SP,owPCMsg,()=>setAdv(x=>x+1),u);await f()};
+ return <div className="wrap"><h1>About you</h1>{a.jsx(owPCField,{f:FIELD,value:P.job,onChange:ae=>SP(Oe=>({...Oe,job:String(ae).slice(0,80),__tch:!0,__xAck:!1})),cat:P.__cat??null,man:!!P.__catM,onCat:(ae,Oe,ze,uu)=>SP(tt=>({...tt,__cat:ae,__catM:!!Oe,__tch:!0,...(ze?{__catT:!0}:{}),...(uu?{__catU:!0}:{})})),lang:LANG})}<button id="cont" className="card w-full rounded-2xl px-4 py-3" onClick={tap}>{u(LANG,"Continue","Continuar")}</button><div id="msg" style={{wordBreak:"break-word"}}>{msg||""}</div><div id="adv">{adv}</div></div>};
+createRoot(document.getElementById("r")).render(MODE==="guided"?<Guided/>:<Std/>);

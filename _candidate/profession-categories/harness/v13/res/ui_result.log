@@ -1,0 +1,77 @@
+PASS C1a en_light Save is disabled/pending while the category confirmation is held
+PASS C1b en_light no Saved tick beside Music
+PASS C1c en_light localized category error shown, fits 390px
+PASS C1d en_light DB keeps A's photo; Save released
+PASS C2 en_light ordinary save: pending, then Saved with committed photo
+PASS C3 en_light B succeeded; A released later: Music shown, Saved, no message
+PASS C4 en_light guided: superseded Continue does not advance; B's failure shown; Food stored
+PASS C5 en_light guided: B waits for A to settle (queued), then advances exactly once
+PASS C6a en_light forced: A's initial PATCH held, Save pending
+PASS C6c en_light forced: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d en_light forced: re-opening shows B + Music
+PASS C6a en_light wait: A's initial PATCH held, Save pending
+PASS C6b en_light: B is not sent while A's write is unsettled
+PASS C6c en_light wait: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d en_light wait: re-opening shows B + Music
+PASS C7b en_light forced: guided: after A completes late B's title + Music stand, advanced once
+PASS C7a en_light: guided B is not sent/advanced while A's write is unsettled
+PASS C7b en_light wait: guided: after A completes late B's title + Music stand, advanced once
+PASS no page errors en_light
+PASS C1a en_dark Save is disabled/pending while the category confirmation is held
+PASS C1b en_dark no Saved tick beside Music
+PASS C1c en_dark localized category error shown, fits 390px
+PASS C1d en_dark DB keeps A's photo; Save released
+PASS C2 en_dark ordinary save: pending, then Saved with committed photo
+PASS C3 en_dark B succeeded; A released later: Music shown, Saved, no message
+PASS C4 en_dark guided: superseded Continue does not advance; B's failure shown; Food stored
+PASS C5 en_dark guided: B waits for A to settle (queued), then advances exactly once
+PASS C6a en_dark forced: A's initial PATCH held, Save pending
+PASS C6c en_dark forced: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d en_dark forced: re-opening shows B + Music
+PASS C6a en_dark wait: A's initial PATCH held, Save pending
+PASS C6b en_dark: B is not sent while A's write is unsettled
+PASS C6c en_dark wait: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d en_dark wait: re-opening shows B + Music
+PASS C7b en_dark forced: guided: after A completes late B's title + Music stand, advanced once
+PASS C7a en_dark: guided B is not sent/advanced while A's write is unsettled
+PASS C7b en_dark wait: guided: after A completes late B's title + Music stand, advanced once
+PASS no page errors en_dark
+PASS C1a co_light Save is disabled/pending while the category confirmation is held
+PASS C1b co_light no Saved tick beside Music
+PASS C1c co_light localized category error shown, fits 390px
+PASS C1d co_light DB keeps A's dental; Save released
+PASS C2 co_light ordinary save: pending, then Saved with committed dental
+PASS C3 co_light B succeeded; A released later: Music shown, Saved, no message
+PASS C4 co_light guided: superseded Continue does not advance; B's failure shown; Food stored
+PASS C5 co_light guided: B waits for A to settle (queued), then advances exactly once
+PASS C6a co_light forced: A's initial PATCH held, Save pending
+PASS C6c co_light forced: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d co_light forced: re-opening shows B + Music
+PASS C6a co_light wait: A's initial PATCH held, Save pending
+PASS C6b co_light: B is not sent while A's write is unsettled
+PASS C6c co_light wait: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d co_light wait: re-opening shows B + Music
+PASS C7b co_light forced: guided: after A completes late B's title + Music stand, advanced once
+PASS C7a co_light: guided B is not sent/advanced while A's write is unsettled
+PASS C7b co_light wait: guided: after A completes late B's title + Music stand, advanced once
+PASS no page errors co_light
+PASS C1a co_dark Save is disabled/pending while the category confirmation is held
+PASS C1b co_dark no Saved tick beside Music
+PASS C1c co_dark localized category error shown, fits 390px
+PASS C1d co_dark DB keeps A's dental; Save released
+PASS C2 co_dark ordinary save: pending, then Saved with committed dental
+PASS C3 co_dark B succeeded; A released later: Music shown, Saved, no message
+PASS C4 co_dark guided: superseded Continue does not advance; B's failure shown; Food stored
+PASS C5 co_dark guided: B waits for A to settle (queued), then advances exactly once
+PASS C6a co_dark forced: A's initial PATCH held, Save pending
+PASS C6c co_dark forced: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d co_dark forced: re-opening shows B + Music
+PASS C6a co_dark wait: A's initial PATCH held, Save pending
+PASS C6b co_dark: B is not sent while A's write is unsettled
+PASS C6c co_dark wait: after A completes late the DB and the screen keep B + Music, Saved
+PASS C6d co_dark wait: re-opening shows B + Music
+PASS C7b co_dark forced: guided: after A completes late B's title + Music stand, advanced once
+PASS C7a co_dark: guided B is not sent/advanced while A's write is unsettled
+PASS C7b co_dark wait: guided: after A completes late B's title + Music stand, advanced once
+PASS no page errors co_dark
+UI RESULT 76/76 pass, 0 fail
