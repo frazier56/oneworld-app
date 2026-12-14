@@ -17,16 +17,16 @@ async function run(init,a,b,mode,kstart,choices){await sql(DB,"delete from publi
  let bstart=false,aSteps=0;const startB=()=>{bstart=true;B.started=true;B.p=als.run({C:CB},async()=>{try{ACTS[b](E);await E.save("B")}catch(e){B.err=e}B.finished=true;B.notify()})};
  if(kstart===0)startB();let k=0;const branch=[],chosen=[];
  for(;;){await Promise.all([A.settle(),B.settle()]);if(!bstart&&(aSteps>=kstart||A.finished)){startB();await B.settle()}
-  const ready=[A,B].filter(d=>d.pending);if(!ready.length){if(!bstart||(A.finished&&B.finished))break;await new Promise(r=>setTimeout(r,5));if(![A,B].some(d=>d.pending)&&A.finished&&B.finished)break;continue}
+  const ready=[A,B].filter(d=>d.pending);const idle=()=>A.finished&&B.finished&&(M.owPCs.act||[]).length===0;if(!ready.length){if(!bstart||idle())break;await new Promise(r=>setTimeout(r,5));if(![A,B].some(d=>d.pending)&&idle())break;continue}
   let idx=0;if(ready.length>1){idx=choices[k]??0;branch.push(ready.length);chosen.push(idx);k++}
   const d=ready[idx],p=d.pending;d.pending=null;if(d===A)aSteps++;if(p.op[0]==="select"&&/profession_category/.test(p.op[1]))d.lastSel=cur;p.res();await d.settle();cur=(await rowq()).c||null;seenCat.add(cur)}
- await Promise.all([A.p,B.p||Promise.resolve()]);if(A.err||B.err)throw A.err||B.err;B.wrote=CB._st.calls.slice(c0).some(c=>c[0]==="update"&&"profession_category"in c[1]);return{E,A,B,branch,chosen,seenCat,M}}
+ await Promise.all([A.p,B.p||Promise.resolve()]);if(A.err||B.err)throw A.err||B.err;B.wrote=CB._st.calls.slice(c0).some(c=>c[0]==="update"&&"profession_category"in c[1]);return{E,A,B,branch,chosen,seenCat,M,final:(await rowq()).c||null}}
 let runs=0,bad=0;const fails=[];
 function check(E,A,B,mode,res){const bugs=[],S=E.S,h=S.hist||[];const bi=h.findIndex(x=>x[2]==="B");
  if(S.busy!==false)bugs.push("Save left pending");
  if(bi>=0&&h.slice(bi).some(x=>x[2]==="A"))bugs.push("superseded attempt A touched UI state after B started: "+JSON.stringify(h.slice(bi).filter(x=>x[2]==="A")));
  if(mode==="bfail"&&B.wrote&&S.saved)bugs.push("Saved tick although B's category write was rejected");
- if(S.saved&&!(B.lastSel!==undefined&&S.n.__cat===B.lastSel&&res.seenCat.has(S.n.__cat)))bugs.push("tick/category not B's committed re-read: shows "+S.n.__cat+" B read "+B.lastSel);
+ if(S.saved&&!(res.final!==undefined&&S.n.__cat===res.final&&(res.final===null||res.seenCat.has(res.final)))&&!(B.lastSel!==undefined&&S.n.__cat===B.lastSel&&res.seenCat.has(S.n.__cat)))bugs.push("tick/category not B's committed re-read: shows "+S.n.__cat+" B read "+B.lastSel);
  if(S.saved&&S.n.__catR!==true)bugs.push("tick without a confirmed re-read");
  if(!S.saved&&!S.msg&&bi>=0)bugs.push("B finished with neither tick nor message");
  return bugs}

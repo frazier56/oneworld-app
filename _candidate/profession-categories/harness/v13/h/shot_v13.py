@@ -7,9 +7,9 @@ def chk(ok,name,*x):
     print(("PASS " if ok else "FAIL ")+name,*(x if not ok else []),flush=True)
 def post(p,o=None):
     r=urllib.request.Request("http://127.0.0.1:56124"+p,data=json.dumps(o or {}).encode(),method="POST");return json.load(urllib.request.urlopen(r))
-H="file:///tmp/p11/h12/index.html";OUT=os.environ.get("OUT","/tmp/p11/res12/shots");os.makedirs(OUT,exist_ok=True)
+H="file:///dev/shm/w13/h/index.html";OUT=os.environ.get("OUT","/dev/shm/w13/shots");os.makedirs(OUT,exist_ok=True)
 RETRY={"en":"could not save the category","co":"no pudimos guardar la categoría"}
-RESET={"readErr":None,"bCommit":None,"lateDelay":0,"denyReadCat":False,"denyWriteCat":False,"clsFail":False,"readDelay":0,"holdRB":False,"wrote":False,"held":False,"cls":{"category":"wellness","confidence":0.9}}
+RESET={"readErr":None,"bCommit":None,"lateDelay":0,"denyReadCat":False,"denyWriteCat":False,"clsFail":False,"readDelay":0,"holdRB":False,"holdInit":False,"wrote":False,"held":False,"cls":{"category":"wellness","confidence":0.9}}
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-sandbox","--allow-file-access-from-files"])
     def page(lang,dark,errs,mode="std"):
@@ -49,7 +49,40 @@ with sync_playwright() as p:
         post("/seed",{"title":"Electrician","cat":"home"});post("/ctl",RESET);post("/ctl",{"holdRB":True})
         ctx,pg=page(lang,dark,errs,"guided");pg.fill("#ow-prof","Chef" if lang=="en" else "Cocinero");pg.click("#cont");pg.wait_for_timeout(500);pg.select_option("select","music");pg.evaluate("()=>{window.__tap()}");pg.wait_for_timeout(700);a1=pg.inner_text("#adv")
         post("/release");pg.wait_for_timeout(800);row=post("/row")
-        chk(a1=="1" and pg.inner_text("#adv")=="1" and row["cat"]=="music",f"C5 {tag} guided: B advances once; A's release does not advance again",a1,pg.inner_text("#adv"),row);ctx.close()
+        chk(a1=="0" and pg.inner_text("#adv")=="1" and row["cat"]=="music",f"C5 {tag} guided: B waits for A to settle (queued), then advances exactly once",a1,pg.inner_text("#adv"),row);ctx.close()
+        # ---- v13: Max's v12 hold. A's initial title/profile PATCH is received by the server and held; Done; re-open in the same tab; save B + Music; A completes late
+        tA,tB=(("Photographer","Wedding DJ") if lang=="en" else ("Fotógrafo","DJ de bodas"))
+        for mode in ("forced","wait"):
+            post("/seed",{"title":"Electrician","cat":"home"});post("/ctl",RESET);post("/ctl",{"holdInit":True})
+            ctx,pg=page(lang,dark,errs);pg.evaluate("()=>{window.__cfg.wq=%d}"%(500 if mode=="forced" else 6000))
+            pg.fill("#ow-prof",tA);pg.click("#save");pg.wait_for_timeout(600)
+            chk(pg.is_disabled("#save") and pg.inner_text("#busy")=="1",f"C6a {tag} {mode}: A's initial PATCH held, Save pending")
+            pg.click("#done");pg.wait_for_selector("#ow-prof");pg.wait_for_timeout(300)
+            pg.fill("#ow-prof",tB);pg.select_option("select","music");pg.click("#save")
+            if mode=="forced":
+                pg.wait_for_function("document.querySelector('#saved').innerText==='1'",timeout=5000);post("/releaseInit");pg.wait_for_timeout(1800)
+            else:
+                pg.wait_for_timeout(1200);r0=post("/row");chk(r0["title"]=="Electrician",f"C6b {tag}: B is not sent while A's write is unsettled",r0)
+                post("/releaseInit");pg.wait_for_function("document.querySelector('#saved').innerText==='1'",timeout=8000);pg.wait_for_timeout(600)
+            row=post("/row")
+            chk(row["title"]==tB and row["cat"]=="music" and pg.input_value("#ow-prof")==tB and sel(pg)=="music" and pg.inner_text("#saved")=="1" and pg.inner_text("#msg")=="" and pg.inner_text("#busy")=="" and fits(pg),f"C6c {tag} {mode}: after A completes late the DB and the screen keep B + Music, Saved",row,pg.input_value("#ow-prof"),sel(pg),pg.inner_text("#msg"))
+            pg.screenshot(path=f"{OUT}/c6_{mode}_{tag}.png")
+            pg.click("#done");pg.wait_for_selector("#ow-prof");pg.wait_for_timeout(900)
+            chk(pg.input_value("#ow-prof")==tB and sel(pg)=="music",f"C6d {tag} {mode}: re-opening shows B + Music",pg.input_value("#ow-prof"),sel(pg));ctx.close()
+        # guided About: the same race
+        for mode in ("forced","wait"):
+            post("/seed",{"title":"Electrician","cat":"home"});post("/ctl",RESET);post("/ctl",{"holdInit":True})
+            ctx,pg=page(lang,dark,errs,"guided");pg.evaluate("()=>{window.__cfg.wq=%d}"%(500 if mode=="forced" else 6000))
+            pg.fill("#ow-prof",tA);pg.click("#cont");pg.wait_for_timeout(600);pg.click("#done");pg.wait_for_selector("#ow-prof");pg.wait_for_timeout(300)
+            pg.fill("#ow-prof",tB);pg.select_option("select","music");pg.click("#cont")
+            if mode=="forced":
+                pg.wait_for_function("document.querySelector('#adv').innerText==='1'",timeout=5000);post("/releaseInit");pg.wait_for_timeout(1800)
+            else:
+                pg.wait_for_timeout(1200);chk(pg.inner_text("#adv")=="0" and post("/row")["title"]=="Electrician",f"C7a {tag}: guided B is not sent/advanced while A's write is unsettled")
+                post("/releaseInit");pg.wait_for_function("document.querySelector('#adv').innerText==='1'",timeout=8000);pg.wait_for_timeout(600)
+            row=post("/row")
+            chk(row["title"]==tB and row["cat"]=="music" and pg.inner_text("#adv")=="1" and pg.inner_text("#msg")=="",f"C7b {tag} {mode}: guided: after A completes late B's title + Music stand, advanced once",row,pg.inner_text("#adv"),pg.inner_text("#msg"))
+            pg.screenshot(path=f"{OUT}/c7_{mode}_{tag}.png");ctx.close()
         chk(not errs,f"no page errors {tag}",errs)
     b.close()
 print(f"UI RESULT {n-bad}/{n} pass, {bad} fail");sys.exit(1 if bad else 0)
