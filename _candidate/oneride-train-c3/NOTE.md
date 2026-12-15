@@ -1,0 +1,1 @@
+C3 = C2 (f448b80c) + Send gated for the whole first-read window. patch_c3.py rebuilds the chunk from C2's Vehicle-d7hG__69.js. vehtest3.py <base> <locale> <light|dark> <390|320>: 24 checks per run. spa.py serves a working tree. Build id 20261216001500-trainc3 is in app-version.json AND the entry (a mismatch would trigger the update reload).
