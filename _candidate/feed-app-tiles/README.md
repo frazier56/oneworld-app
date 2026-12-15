@@ -1,0 +1,1 @@
+Feed app sheet as a 3x3 tile grid (visual only). Patch of the built feed chunk: new hashed chunk WorldFeed-HDti8xVe.js, two chunk references and the build ID edited in the entry, app-version.json. Old chunk left in place. Tested at 320, 360 and 390 wide, EN and CO, tap, Escape, backdrop close, reduced motion. Focus order unchanged from live.
