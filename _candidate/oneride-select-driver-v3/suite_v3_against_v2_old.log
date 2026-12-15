@@ -1,0 +1,74 @@
+PASS [en/light] stale-only: Choose drivers link does not carry dead id /rides/drivers
+PASS [en/light] stale-only: directory URL has no dead id https://app.oneworldlabs.ai/rides/drivers
+PASS [en/light] stale-only: no Request CTA with zero pressed rows 0
+PASS [en/light] stale-only: selecting a driver afterwards counts exactly one Request a ride · 1
+PASS [en/light] directory drops dead id, count = pressed rows https://app.oneworldlabs.ai/rides/drivers?to=22f15c21-2d4d-4d54-bea4-dfe546b22e7e Request a ride · 1
+PASS [en/light] mixed stale: first Send creates nothing 0
+PASS [en/light] mixed stale: confirmation lists final recipient by name ver receives $ 7.200 |  | Suggested for this route: $ 9.000 |  | Note for the driver | Optional | 💳 | visa ••4242 | › |  | Some drivers you chose are no longer available. |  | Send only to: Nader Hadd
+PASS [en/light] mixed stale: after confirm exactly one request to only the valid driver [{'p_pickup': {'label': 'Calle 10 #40-20, Medellín', 'country': 'CO', 'cs': 'geocode'}, 'p_stops': [], 'p_dropoff': {'label': 'Parque Lleras, Medellín'}, 'p_pickup_at': '2026-12-16T13:00:00.000Z', 'p_
+FAIL [en/light] focus moves into confirmation panel on open BODY
+FAIL [en/light] Tab stays trapped inside panel 
+FAIL [en/light] Escape cancels, creates nothing, focus returns to Send BODY
+FAIL [en/light] loading shimmer has localized status (directory) (0, 0)
+FAIL [en/light] loading shimmer has localized status (request) (0, 0)
+PASS [en/light] 503 directory: visible error + Retry (no endless loading) neRide | PRIVATE RIDES, AGREED PRICE | EN | Drivers | Tap for insights |  | Tap a driver to choose him. Pick one
+PASS [en/light] 503 directory: Retry recovers without reload 2
+PASS [en/light] 503 request: visible error + Retry within 6s neRide | PRIVATE RIDES, AGREED PRICE | EN | Request a ride | Tap for insights | Drivers |  | W
+PASS [en/light] 503 request: Retry recovers and shows driver 
+PASS [en/light] no horizontal overflow 
+PASS [en/dark] stale-only: Choose drivers link does not carry dead id /rides/drivers
+PASS [en/dark] stale-only: directory URL has no dead id https://app.oneworldlabs.ai/rides/drivers
+PASS [en/dark] stale-only: no Request CTA with zero pressed rows 0
+PASS [en/dark] stale-only: selecting a driver afterwards counts exactly one Request a ride · 1
+PASS [en/dark] directory drops dead id, count = pressed rows https://app.oneworldlabs.ai/rides/drivers?to=22f15c21-2d4d-4d54-bea4-dfe546b22e7e Request a ride · 1
+PASS [en/dark] mixed stale: first Send creates nothing 0
+PASS [en/dark] mixed stale: confirmation lists final recipient by name ver receives $ 7.200 |  | Suggested for this route: $ 9.000 |  | Note for the driver | Optional | 💳 | visa ••4242 | › |  | Some drivers you chose are no longer available. |  | Send only to: Nader Hadd
+PASS [en/dark] mixed stale: after confirm exactly one request to only the valid driver [{'p_pickup': {'label': 'Calle 10 #40-20, Medellín', 'country': 'CO', 'cs': 'geocode'}, 'p_stops': [], 'p_dropoff': {'label': 'Parque Lleras, Medellín'}, 'p_pickup_at': '2026-12-16T13:00:00.000Z', 'p_
+FAIL [en/dark] focus moves into confirmation panel on open BODY
+FAIL [en/dark] Tab stays trapped inside panel 
+FAIL [en/dark] Escape cancels, creates nothing, focus returns to Send BODY
+FAIL [en/dark] loading shimmer has localized status (directory) (0, 0)
+FAIL [en/dark] loading shimmer has localized status (request) (0, 1)
+PASS [en/dark] 503 directory: visible error + Retry (no endless loading) neRide | PRIVATE RIDES, AGREED PRICE | EN | Drivers | Tap for insights |  | Tap a driver to choose him. Pick one
+PASS [en/dark] 503 directory: Retry recovers without reload 2
+PASS [en/dark] 503 request: visible error + Retry within 6s neRide | PRIVATE RIDES, AGREED PRICE | EN | Request a ride | Tap for insights | Drivers |  | W
+PASS [en/dark] 503 request: Retry recovers and shows driver 
+PASS [en/dark] no horizontal overflow 
+PASS [es/light] stale-only: Choose drivers link does not carry dead id /rides/drivers
+PASS [es/light] stale-only: directory URL has no dead id https://app.oneworldlabs.ai/rides/drivers
+PASS [es/light] stale-only: no Request CTA with zero pressed rows 0
+PASS [es/light] stale-only: selecting a driver afterwards counts exactly one Pedir un viaje · 1
+PASS [es/light] directory drops dead id, count = pressed rows https://app.oneworldlabs.ai/rides/drivers?to=22f15c21-2d4d-4d54-bea4-dfe546b22e7e Pedir un viaje · 1
+PASS [es/light] mixed stale: first Send creates nothing 0
+PASS [es/light] mixed stale: confirmation lists final recipient by name 00 |  | Sugerido para esta ruta: $ 9.000 |  | Nota para el conductor | Opcional | 💳 | visa ••4242 | › |  | Algunos conductores que eligió ya no están disponibles. |  | ¿Enviar solo a: Nader Haddad? | 
+PASS [es/light] mixed stale: after confirm exactly one request to only the valid driver [{'p_pickup': {'label': 'Calle 10 #40-20, Medellín', 'country': 'CO', 'cs': 'geocode'}, 'p_stops': [], 'p_dropoff': {'label': 'Parque Lleras, Medellín'}, 'p_pickup_at': '2026-12-16T13:00:00.000Z', 'p_
+FAIL [es/light] focus moves into confirmation panel on open BODY
+FAIL [es/light] Tab stays trapped inside panel 
+FAIL [es/light] Escape cancels, creates nothing, focus returns to Send BUTTON
+FAIL [es/light] loading shimmer has localized status (directory) (0, 0)
+FAIL [es/light] loading shimmer has localized status (request) (0, 1)
+PASS [es/light] 503 directory: visible error + Retry (no endless loading) neRide | VIAJES PRIVADOS, PRECIO ACORDADO | CO | Conductores | Toque para ver ideas |  | Toque un conductor para
+PASS [es/light] 503 directory: Retry recovers without reload 2
+PASS [es/light] 503 request: visible error + Retry within 6s neRide | VIAJES PRIVADOS, PRECIO ACORDADO | CO | Pedir un viaje | Toque para ver ideas | C
+PASS [es/light] 503 request: Retry recovers and shows driver 
+PASS [es/light] no horizontal overflow 
+PASS [es/dark] stale-only: Choose drivers link does not carry dead id /rides/drivers
+PASS [es/dark] stale-only: directory URL has no dead id https://app.oneworldlabs.ai/rides/drivers
+PASS [es/dark] stale-only: no Request CTA with zero pressed rows 0
+PASS [es/dark] stale-only: selecting a driver afterwards counts exactly one Pedir un viaje · 1
+PASS [es/dark] directory drops dead id, count = pressed rows https://app.oneworldlabs.ai/rides/drivers?to=22f15c21-2d4d-4d54-bea4-dfe546b22e7e Pedir un viaje · 1
+PASS [es/dark] mixed stale: first Send creates nothing 0
+PASS [es/dark] mixed stale: confirmation lists final recipient by name 00 |  | Sugerido para esta ruta: $ 9.000 |  | Nota para el conductor | Opcional | 💳 | visa ••4242 | › |  | Algunos conductores que eligió ya no están disponibles. |  | ¿Enviar solo a: Nader Haddad? | 
+PASS [es/dark] mixed stale: after confirm exactly one request to only the valid driver [{'p_pickup': {'label': 'Calle 10 #40-20, Medellín', 'country': 'CO', 'cs': 'geocode'}, 'p_stops': [], 'p_dropoff': {'label': 'Parque Lleras, Medellín'}, 'p_pickup_at': '2026-12-16T13:00:00.000Z', 'p_
+FAIL [es/dark] focus moves into confirmation panel on open BODY
+FAIL [es/dark] Tab stays trapped inside panel 
+FAIL [es/dark] Escape cancels, creates nothing, focus returns to Send BUTTON
+FAIL [es/dark] loading shimmer has localized status (directory) (0, 0)
+FAIL [es/dark] loading shimmer has localized status (request) (0, 0)
+PASS [es/dark] 503 directory: visible error + Retry (no endless loading) neRide | VIAJES PRIVADOS, PRECIO ACORDADO | CO | Conductores | Toque para ver ideas |  | Toque un conductor para
+PASS [es/dark] 503 directory: Retry recovers without reload 2
+PASS [es/dark] 503 request: visible error + Retry within 6s neRide | VIAJES PRIVADOS, PRECIO ACORDADO | CO | Pedir un viaje | Toque para ver ideas | C
+PASS [es/dark] 503 request: Retry recovers and shows driver 
+PASS [es/dark] no horizontal overflow 
+PASS [360] confirm panel no overflow 
+TOTAL 53 / 73
