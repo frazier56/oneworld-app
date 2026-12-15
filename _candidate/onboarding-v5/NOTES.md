@@ -1,0 +1,3 @@
+# Onboarding v5 (on top of v4 1e520f83)
+Fixes Max's v4 HOLD: finish buttons land on the real Profile (/profile, /profile?view=public); ad publish is idempotent (one persisted draft, parent found by its first uploaded media, missing item rows created, honest partial failure); credential retry updates the same row (merge upsert), draft survives reload, year 1950-2100 on client and SQL; migration file restricts reads (no anon, own rows + public profiles) with column grants. Migration is a FILE, NOT APPLIED.
+Caveat: the `media` storage bucket is public, so a credential photo URL is fetchable by anyone who has that (unguessable) URL even though the row is protected.
