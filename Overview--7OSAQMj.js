@@ -1,4 +1,4 @@
-import{d$ as O,u as R,e0 as P,l as j,e1 as D,s as OBS,j as e,aM as I,b7 as _,L as m,y as x,dh as b,a as RX}from"./index-DpAwH6VP.js";import{l as A,m as N,p as B}from"./moneyRows-CIsyPFY1.js";const OBSU=RX.lazy(()=>import("./Setup-DS5yFa4V.js"));
+import{d$ as O,u as R,e0 as P,l as j,e1 as D,s as OBS,j as e,aM as I,b7 as _,L as m,y as x,dh as b,a as RX}from"./index-dnqbN6Aq.js";import{l as A,m as N,p as B}from"./moneyRows-CIsyPFY1.js";const OBSU=RX.lazy(()=>import("./Setup-DS5yFa4V.js"));
 function OBF(p){const{copy:s}=O();return e.jsxs("div",{className:"pb-10","data-ow":"ob-first-setup",children:[e.jsx("p",{className:"mb-3 text-[14px] opacity-75",children:s("Start with your profile. It is the first thing customers see.","Empiece con su perfil. Es lo primero que ven sus clientes.")}),e.jsx(RX.Suspense,{fallback:e.jsx("p",{className:"py-8 text-center text-sm opacity-60",children:s("Loading…","Cargando…")}),children:e.jsx(OBSU,{onCreated:p.onCreated})})]})}
 function OBG(p){
  const{copy:s}=O(),biz=p.biz,uid=p.uid,sk="ob-gs:"+uid+":"+biz.id,tk="ob-tour1:"+uid+":"+biz.id,shk="ob-share:"+uid+":"+biz.id;
