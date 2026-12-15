@@ -1,0 +1,44 @@
+diff --git a/oneworld-app/src/products/oneevent/components/events/CreateEventForm.tsx b/oneworld-app/src/products/oneevent/components/events/CreateEventForm.tsx
+index 80b927a..aa6557d 100644
+--- a/oneworld-app/src/products/oneevent/components/events/CreateEventForm.tsx
++++ b/oneworld-app/src/products/oneevent/components/events/CreateEventForm.tsx
+@@ -1321,7 +1321,7 @@ function CreateEventFormInner({ owner, onBack, onPublish, onSaveDraft, onAutoSav
+       : ce("The host reviews your request before confirming your spot.");
+     return (
+       <div className="min-h-screen bg-background">
+-        <div className="ow-follow-chrome sticky top-[var(--ow-head)] z-50 border-b border-primary/30 bg-primary/5 backdrop-blur-md">
++        <div className="ow-follow-chrome sticky top-[var(--ow-head)] z-50 border-b border-primary/30 bg-card backdrop-blur-md">
+           <div className="max-w-lg lg:max-w-3xl mx-auto px-4">
+             <div className="h-14 flex items-center justify-between gap-3">
+               <button onClick={() => setShowApplicationPreview(false)} className="flex items-center gap-2 text-sm font-medium text-primary hover:opacity-80 transition-opacity">
+@@ -1356,7 +1356,7 @@ function CreateEventFormInner({ owner, onBack, onPublish, onSaveDraft, onAutoSav
+   }
+ 
+   return (
+-    <div className="min-h-screen relative overflow-x-hidden">
++    <div className="min-h-screen relative overflow-x-clip">
+       {/* Teal/green gradient background — bold and consistent */}
+       <div className="fixed inset-0 -z-10 overflow-hidden">
+         <div className="absolute inset-0 bg-background" />
+@@ -1372,7 +1372,7 @@ function CreateEventFormInner({ owner, onBack, onPublish, onSaveDraft, onAutoSav
+ 
+       {/* Sticky Header */}
+       <div className="ow-follow-chrome sticky top-[var(--ow-head)] z-40 border-b border-ink/12 dark:border-white/10 backdrop-blur-xl lg:mx-auto lg:mt-2 lg:max-w-3xl lg:rounded-2xl lg:border"
+-        style={{ background: "linear-gradient(180deg, hsl(var(--card) / 0.95) 0%, hsl(var(--card) / 0.85) 100%)" }}>
++        style={{ background: "hsl(var(--card))" }}>
+         <div className="max-w-lg lg:max-w-3xl mx-auto px-2 lg:px-4">
+           {/* Row 1: Back + Title + autosave (mobile) / full row (desktop) */}
+           <div className="h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-3">
+diff --git a/oneworld-app/src/products/oneevent/components/events/EventPreview.tsx b/oneworld-app/src/products/oneevent/components/events/EventPreview.tsx
+index d42c781..aeda464 100644
+--- a/oneworld-app/src/products/oneevent/components/events/EventPreview.tsx
++++ b/oneworld-app/src/products/oneevent/components/events/EventPreview.tsx
+@@ -115,7 +115,7 @@ export default function EventPreview({ formData, onBack, onPublish }: Props) {
+       {/* Preview banner — v24 DN (Lee): the back link gets its OWN title row (there was no
+           title there anyway), and the two real actions sit centered beneath it, polished.
+           "You're previewing" reads as a state, not a button. */}
+-      <div className="ow-follow-chrome sticky top-[var(--ow-head)] z-50 border-b border-primary/30 bg-primary/5 backdrop-blur-md">
++      <div className="ow-follow-chrome sticky top-[var(--ow-head)] z-50 border-b border-primary/30 bg-card backdrop-blur-md">
+         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+           <div className="flex h-8 items-center">
+             <button onClick={onBack} className="flex items-center gap-2 text-sm font-semibold text-primary hover:opacity-80 transition-opacity">
