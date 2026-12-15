@@ -1,0 +1,109 @@
+PASS F1 explicit-city-en-wl-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-en-wl-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-en-wl-stored:Medellín advances to the next step
+PASS F1 explicit-city-en-wl-stored:blank request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-en-wl-stored:blank saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-en-wl-stored:blank advances to the next step
+PASS F1 explicit-city-en-fb-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-en-fb-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-en-fb-stored:Medellín advances to the next step
+PASS F1 explicit-city-en-fb-stored:blank request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-en-fb-stored:blank saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-en-fb-stored:blank advances to the next step
+PASS F1c abandoned-owner-en first completion pending (Medellín)
+PASS F1c abandoned-owner-en B sent a completion of its own (['Medellín', 'Bogotá'])
+PASS F1c abandoned-owner-en B sent Bogotá, never the dead tab's Medellín (['Medellín', 'Bogotá'])
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS A pending-en reached Advertise
+PASS A pending-en stale local city is NOT shown while the read is pending ('')
+PASS A pending-en handoff disabled while pending
+PASS A pending-en after the read the SERVER city shows ('Medellín')
+PASS A pending-en handoff enabled
+PASS A null-location-en reached Advertise
+PASS A null-location-en stale local city not shown when stored location is empty ('')
+PASS A null-location-en handoff blocked until a city is entered
+PASS A null-location-en no write yet
+PASS A null-location-en explicit entry enables handoff
+PASS A null-location-en exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A null-location-en composer opens
+PASS A re-enter-en the explicit Bogotá stays ('Bogotá')
+PASS A re-enter-en exactly one location write, Bogotá, before the composer (['{"location":"Bogotá"}'])
+PASS T2 two-contexts-en-migration A advances
+PASS T2 two-contexts-en-migration B advances
+PASS T2 two-contexts-en-migration city kept from the first commit (Medellín) comp=[('A', 'Medellín'), ('B', 'Bogotá')]
+PASS T2 two-contexts-en-migration welcome invoked exactly once across both browsers (['A'])
+PASS T2 two-contexts-en-no-migration A advances
+PASS T2 two-contexts-en-no-migration B advances
+PASS T2 two-contexts-en-no-migration no migration: each browser still sends at most one welcome, no crash (['A', 'B'])
+PASS F1 explicit-city-es-wl-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-es-wl-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-es-wl-stored:Medellín advances to the next step
+PASS F1 explicit-city-es-wl-stored:blank request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-es-wl-stored:blank saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-es-wl-stored:blank advances to the next step
+PASS F1 explicit-city-es-fb-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-es-fb-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-es-fb-stored:Medellín advances to the next step
+PASS F1 explicit-city-es-fb-stored:blank request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-es-fb-stored:blank saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-es-fb-stored:blank advances to the next step
+PASS F1c abandoned-owner-es first completion pending (Medellín)
+PASS F1c abandoned-owner-es B sent a completion of its own (['Medellín', 'Bogotá'])
+PASS F1c abandoned-owner-es B sent Bogotá, never the dead tab's Medellín (['Medellín', 'Bogotá'])
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS A pending-es reached Advertise
+PASS A pending-es stale local city is NOT shown while the read is pending ('')
+PASS A pending-es handoff disabled while pending
+PASS A pending-es after the read the SERVER city shows ('Medellín')
+PASS A pending-es handoff enabled
+PASS A null-location-es reached Advertise
+PASS A null-location-es stale local city not shown when stored location is empty ('')
+PASS A null-location-es handoff blocked until a city is entered
+PASS A null-location-es no write yet
+PASS A null-location-es explicit entry enables handoff
+PASS A null-location-es exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A null-location-es composer opens
+PASS A re-enter-es the explicit Bogotá stays ('Bogotá')
+PASS A re-enter-es exactly one location write, Bogotá, before the composer (['{"location":"Bogotá"}'])
+PASS T2 two-contexts-es-migration A advances
+PASS T2 two-contexts-es-migration B advances
+PASS T2 two-contexts-es-migration city kept from the first commit (Medellín) comp=[('A', 'Medellín'), ('B', 'Bogotá')]
+PASS T2 two-contexts-es-migration welcome invoked exactly once across both browsers (['A'])
+PASS T2 two-contexts-es-no-migration A advances
+PASS T2 two-contexts-es-no-migration B advances
+PASS T2 two-contexts-es-no-migration no migration: each browser still sends at most one welcome, no crash (['A', 'B'])
+SUMMARY pass=72 fail=0
