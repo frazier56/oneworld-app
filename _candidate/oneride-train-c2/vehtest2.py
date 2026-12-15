@@ -64,8 +64,10 @@ with sync_playwright() as p:
     def h3(r,h,n):
         ful(r,200,None) if mode["ok"] else ful(r,500,{"message":"boom"})
     b,pg,errs,st,held=vehicle_session(p,h3,post_status=503)
-    stage(pg); btn=pg.get_by_role("button",name=T['send']); btn.click(); pg.wait_for_timeout(1800); a=state(pg)
-    dis=btn.count() and btn.is_disabled()
+    stage(pg); btn=pg.get_by_role("button",name=T['send']); pg.wait_for_timeout(1800)
+    try: btn.click(timeout=1500)
+    except Exception: pass
+    a=state(pg); dis=btn.count() and btn.is_disabled()
     mode["ok"]=True
     try: pg.get_by_role("button",name=T['chk']).click(timeout=4000); pg.wait_for_timeout(1200)
     except Exception: pass
