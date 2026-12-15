@@ -1,0 +1,52 @@
+PASS enL1 card shown
+PASS enL1 no percent invented
+PASS enL1 profile button
+PASS enL1 app choices=1
+PASS enL1 no Coming soon
+FAIL enL1 lands on middle tab http://127.0.0.1:8801/events/events/
+PASS enFalse no page errors
+PASS esD1 card shown
+PASS esD1 no percent invented
+PASS esD1 profile button
+PASS esD1 app choices=1
+PASS esD1 no Coming soon
+FAIL esD1 lands on middle tab http://127.0.0.1:8801/events/events/
+PASS esTrue no page errors
+PASS enD0 card shown
+PASS enD0 no percent invented
+PASS enD0 profile button
+PASS enD0 app choices=5
+PASS enD0 no Coming soon
+FAIL enD0 back -> setupFeed
+FAIL enD0 refresh resumes setupFeed with Back
+PASS enTrue no page errors
+PASS esL0 card shown
+PASS esL0 no percent invented
+PASS esL0 profile button
+PASS esL0 app choices=5
+PASS esL0 no Coming soon
+FAIL esL0 back -> setupFeed
+PASS esL0 refresh resumes setupFeed with Back
+PASS esFalse no page errors
+PASS chain at setupNext
+PASS refresh keeps setupNext+Back
+FAIL back from setupNext -> setupFeed
+FAIL chain at setupFeed
+FAIL refresh keeps setupFeed+Back
+FAIL back from setupFeed -> setupReviews
+FAIL chain at setupReviews
+FAIL refresh keeps setupReviews+Back
+FAIL back from setupReviews -> setupLinks
+FAIL chain at setupLinks
+FAIL refresh keeps setupLinks+Back
+FAIL back from setupLinks -> setupAbout
+FAIL chain at setupAbout
+FAIL refresh keeps setupAbout+Back
+FAIL back from setupAbout -> setupPhoto
+FAIL chain at setupPhoto
+FAIL refresh keeps setupPhoto+Back
+FAIL back from setupPhoto -> tiles
+PASS browser back stays in app (not blank)
+PASS repeated browser back never blank
+PASS chain no page errors
+TOTAL 30 / 51

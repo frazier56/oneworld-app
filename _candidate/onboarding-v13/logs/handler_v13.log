@@ -1,0 +1,10 @@
+PASS S1 provider failure returns 502
+PASS S1 claim released after failure
+PASS S1 retry delivers (200 sent:true)
+PASS S1 exactly one accepted delivery
+PASS S1 third call is already claimed, no extra provider call
+PASS S2 concurrent: exactly one provider accept
+PASS S2 concurrent: one sent:true one already claimed
+PASS S3 502 and claim stays (no duplicate possible)
+PASS S3 later call does not send (already claimed)
+SUMMARY pass=9 fail=0

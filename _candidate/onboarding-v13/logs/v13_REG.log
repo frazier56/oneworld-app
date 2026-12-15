@@ -1,0 +1,41 @@
+PASS A pending-en reached Advertise
+PASS A pending-en stale local city is NOT shown while the read is pending ('')
+PASS A pending-en handoff disabled while pending
+PASS A pending-en after the read the SERVER city shows ('Medellín')
+PASS A pending-en handoff enabled
+PASS A null-location-en reached Advertise
+PASS A null-location-en stale local city not shown when stored location is empty ('')
+PASS A null-location-en handoff blocked until a city is entered
+PASS A null-location-en no write yet
+PASS A null-location-en explicit entry enables handoff
+PASS A null-location-en exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A null-location-en composer opens
+PASS A re-enter-en the explicit Bogotá stays ('Bogotá')
+PASS A re-enter-en exactly one location write, Bogotá, before the composer (['{"location":"Bogotá"}'])
+PASS F1 explicit-city-en-wl-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-en-wl-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-en-wl-stored:Medellín advances to the next step
+PASS F1 explicit-city-en-fb-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-en-fb-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-en-fb-stored:Medellín advances to the next step
+PASS A pending-es reached Advertise
+PASS A pending-es stale local city is NOT shown while the read is pending ('')
+PASS A pending-es handoff disabled while pending
+PASS A pending-es after the read the SERVER city shows ('Medellín')
+PASS A pending-es handoff enabled
+PASS A null-location-es reached Advertise
+PASS A null-location-es stale local city not shown when stored location is empty ('')
+PASS A null-location-es handoff blocked until a city is entered
+PASS A null-location-es no write yet
+PASS A null-location-es explicit entry enables handoff
+PASS A null-location-es exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A null-location-es composer opens
+PASS A re-enter-es the explicit Bogotá stays ('Bogotá')
+PASS A re-enter-es exactly one location write, Bogotá, before the composer (['{"location":"Bogotá"}'])
+PASS F1 explicit-city-es-wl-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-es-wl-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-es-wl-stored:Medellín advances to the next step
+PASS F1 explicit-city-es-fb-stored:Medellín request carries the entered city (['Bogotá'])
+PASS F1 explicit-city-es-fb-stored:Medellín saved city is Bogotá (Bogotá)
+PASS F1 explicit-city-es-fb-stored:Medellín advances to the next step
+SUMMARY pass=40 fail=0

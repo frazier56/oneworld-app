@@ -1,0 +1,17 @@
+PASS T2b v12-two-contexts-en-migration A advances
+PASS T2b v12-two-contexts-en-migration B advances
+PASS T2b v12-two-contexts-en-migration city kept from the first commit (Medellín) comp=[('A', 'Medellín'), ('B', 'Bogotá')]
+PASS T2b v12-two-contexts-en-migration provider reached exactly once across both browsers (['A'], invoked ['A', 'B'])
+PASS T2b v12-two-contexts-en-migration browsers never claimed (0)
+PASS T2b v12-two-contexts-en-no-migration A advances
+PASS T2b v12-two-contexts-en-no-migration B advances
+PASS T2b v12-two-contexts-en-no-migration no migration: handler cannot claim, nothing is sent twice, each browser invokes at most once (['A', 'B'])
+PASS T2b v12-two-contexts-es-migration A advances
+PASS T2b v12-two-contexts-es-migration B advances
+PASS T2b v12-two-contexts-es-migration city kept from the first commit (Medellín) comp=[('A', 'Medellín'), ('B', 'Bogotá')]
+PASS T2b v12-two-contexts-es-migration provider reached exactly once across both browsers (['A'], invoked ['A', 'B'])
+PASS T2b v12-two-contexts-es-migration browsers never claimed (0)
+PASS T2b v12-two-contexts-es-no-migration A advances
+PASS T2b v12-two-contexts-es-no-migration B advances
+PASS T2b v12-two-contexts-es-no-migration no migration: handler cannot claim, nothing is sent twice, each browser invokes at most once (['A', 'B'])
+SUMMARY pass=16 fail=0
