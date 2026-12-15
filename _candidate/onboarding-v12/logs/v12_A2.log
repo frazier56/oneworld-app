@@ -1,0 +1,129 @@
+PASS A2 same-value-en-same reached Advertise
+PASS A2 same-value-en-same read still pending, handoff enabled by the explicit entry
+PASS A2 same-value-en-same exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A2 same-value-en-same composer opens
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS A2 same-value-en-seq reached Advertise
+PASS A2 same-value-en-seq read still pending, handoff enabled by the explicit entry
+PASS A2 same-value-en-seq exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A2 same-value-en-seq composer opens
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS A2 no-edit-en no entry and no read: handoff still disabled
+PASS A2 no-edit-en no write
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS A2 same-value-es-same reached Advertise
+PASS A2 same-value-es-same read still pending, handoff enabled by the explicit entry
+PASS A2 same-value-es-same exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A2 same-value-es-same composer opens
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS A2 same-value-es-seq reached Advertise
+PASS A2 same-value-es-seq read still pending, handoff enabled by the explicit entry
+PASS A2 same-value-es-seq exactly one location write, Bogotá (['{"location":"Bogotá"}'])
+PASS A2 same-value-es-seq composer opens
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS A2 no-edit-es no entry and no read: handoff still disabled
+PASS A2 no-edit-es no write
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+SUMMARY pass=20 fail=0

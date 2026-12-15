@@ -1,0 +1,33 @@
+FAIL W1 welcome-en-wl-handler:ok browser never calls claim_welcome_email (1)
+PASS W1 welcome-en-wl-handler:ok handler invoked exactly once (1)
+FAIL W1 welcome-en-wl-handler:ok provider called exactly once (0)
+PASS W1 welcome-en-wl-handler:ok advances
+FAIL W1 welcome-en-wl-handler:missing browser never calls claim_welcome_email (1)
+PASS W1 welcome-en-wl-handler:missing handler invoked exactly once (1)
+PASS W1 welcome-en-wl-handler:missing handler not deployed: no crash, onboarding advances
+PASS W1 welcome-en-wl-handler:missing advances
+FAIL W1 welcome-en-fb-handler:ok browser never calls claim_welcome_email (1)
+PASS W1 welcome-en-fb-handler:ok handler invoked exactly once (1)
+FAIL W1 welcome-en-fb-handler:ok provider called exactly once (0)
+PASS W1 welcome-en-fb-handler:ok advances
+FAIL W1 welcome-en-fb-handler:missing browser never calls claim_welcome_email (1)
+PASS W1 welcome-en-fb-handler:missing handler invoked exactly once (1)
+PASS W1 welcome-en-fb-handler:missing handler not deployed: no crash, onboarding advances
+PASS W1 welcome-en-fb-handler:missing advances
+FAIL W1 welcome-es-wl-handler:ok browser never calls claim_welcome_email (1)
+PASS W1 welcome-es-wl-handler:ok handler invoked exactly once (1)
+FAIL W1 welcome-es-wl-handler:ok provider called exactly once (0)
+PASS W1 welcome-es-wl-handler:ok advances
+FAIL W1 welcome-es-wl-handler:missing browser never calls claim_welcome_email (1)
+PASS W1 welcome-es-wl-handler:missing handler invoked exactly once (1)
+PASS W1 welcome-es-wl-handler:missing handler not deployed: no crash, onboarding advances
+PASS W1 welcome-es-wl-handler:missing advances
+FAIL W1 welcome-es-fb-handler:ok browser never calls claim_welcome_email (1)
+PASS W1 welcome-es-fb-handler:ok handler invoked exactly once (1)
+FAIL W1 welcome-es-fb-handler:ok provider called exactly once (0)
+PASS W1 welcome-es-fb-handler:ok advances
+FAIL W1 welcome-es-fb-handler:missing browser never calls claim_welcome_email (1)
+PASS W1 welcome-es-fb-handler:missing handler invoked exactly once (1)
+PASS W1 welcome-es-fb-handler:missing handler not deployed: no crash, onboarding advances
+PASS W1 welcome-es-fb-handler:missing advances
+SUMMARY pass=20 fail=12

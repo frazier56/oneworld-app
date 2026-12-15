@@ -1,0 +1,3 @@
+PASS T2 two-contexts-es-no-migration B advances
+PASS T2 two-contexts-es-no-migration no migration: each browser still sends at most one welcome, no crash (['A', 'B'])
+SUMMARY pass=70 fail=2
