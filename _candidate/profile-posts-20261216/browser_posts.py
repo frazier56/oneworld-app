@@ -117,8 +117,8 @@ async def main():
         await hold(pg,tile+":nth-child(5)");await pg.wait_for_timeout(200);await pg.click("[data-ow=post-delete]");await pg.wait_for_timeout(300)
         ok("delete asks for confirm first",await pg.locator("[data-ow=post-delete-confirm]").count()==1 and S["delCalls"]==0)
         if SH:await pg.screenshot(path=f"/tmp/ppo/shots/{tag}_confirm.png")
-        await pg.click("[data-ow=post-delete-yes]");await pg.wait_for_timeout(1800)
-        ok("failed delete: post still in view, message shown",await pg.locator(tile).count()==before and await pg.locator("[data-ow=post-msg]").count()==1)
+        await pg.click("[data-ow=post-delete-yes]");await pg.wait_for_timeout(1800);await pg.screenshot(path="/tmp/ppo/shots/dbg_fail.png");print("T+1.8",await pg.locator(tile).count());await pg.wait_for_timeout(3000);print("T+4.8",await pg.locator(tile).count(),await pg.locator("[data-ow=post-msg]").count())
+        print("DBG",before,await pg.locator(tile).count(),await pg.locator("[data-ow=post-msg]").count(),S["log"][-3:],S["delCalls"]);ok("failed delete: post still in view, message shown",await pg.locator(tile).count()==before and await pg.locator("[data-ow=post-msg]").count()==1)
         # double tap delete once
         S["failDel"]=False;S["delCalls"]=0
         await pg.click("[data-ow=post-delete]");await pg.wait_for_timeout(200)
