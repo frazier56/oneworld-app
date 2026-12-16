@@ -13,3 +13,9 @@ Not built: native background tracking (web stops publishing when the app is in t
 - Pending: D2g (versioned sharing state) rebase: public function must use the server row's session AND version.
 
 - D2g rebase: no SQL change needed. ride_trip_public already reads session from the server row (sharing on, session non-null, location row of that session), D2g bumps version/clears session on Stop and ride end; D3b proof columns unaffected.
+
+## D3c (fixes for Max's D3 hold, items 2-4; item 1 is D2h/D2i)
+- Public link is bound to the driver booked when it was created (`ride_trip_shares.driver_id`, migration `20261216h_oneride_train_d3c.sql`, applied; rollback and `assertions_d3c.sql` alongside). Reassignment revokes the old link for good (trigger on `booked_driver_id`), the replacement gets a link only by creating one.
+- Route preview says "traffic at pickup" only when every leg has `duration_in_traffic`; otherwise "estimate" and the price carries the qualifier, EN and CO.
+- One cutoff for signed-in and public: dim at 90 s, clear at 5 minutes (`OW_GONE_S`, `GONE_S`, SQL 5 minutes); copy says so. The 10-minute public window is gone.
+- Tests: ride 126, page 56, price 39 (jsdom); real browser sweep 8 configs on D2g, 4 on D2h, all pass.
