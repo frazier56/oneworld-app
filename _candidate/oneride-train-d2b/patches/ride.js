@@ -1,0 +1,12 @@
+const {rd,wr,rep}=require("../lib.js");const fs=require("fs");
+const F="RideDetail-op5n9kg6.js";let s=rd(F);
+s=rep(s,'s as OWS,c4 as OWSEND}from"./index-DpAwH6VP.js";','s as OWS,c4 as OWSEND,bN as OWMAPS,ez as OWTH}from"./index-DpAwH6VP.js";');
+s=rep(s,'O?E=c(r,"Waiting for {0} to mark Started.","Esperando a que {0} marque Iniciar.",[i]):','O?E=c(r,"You\'ve arrived. Start the ride once {0} is in the car.","Usted llegó. Inicie el viaje cuando {0} esté en el carro.",[i]):');
+s=rep(s,'n={step:"started",label:t(r,"Start ride","Iniciar viaje")},R=t(r,"Mark Started once you\'re in the car.","Marque Iniciar cuando esté en el carro.")','R=t(r,"Your driver starts the ride once you\'re in the car.","Su conductor inicia el viaje cuando usted esté en el carro.")');
+s=rep(s,'children:n.label}),o&&p&&!N&&','children:n.label}),!o&&e.status==="booked"&&O&&a.jsx(OwStart,{ride:e,other:i,lang:r,onChanged:l}),o&&p&&!N&&');
+s=rep(s,'a.jsx(OwQuick,{ride:e,isRider:o,other:i,lang:r,onChanged:l})]})}','o?a.jsx(OwLiveMap,{ride:e,other:i,lang:r}):a.jsx(OwShare,{ride:e,other:i,lang:r}),a.jsx(OwQuick,{ride:e,isRider:o,other:i,lang:r,onChanged:l})]})}');
+s=rep(s,'"The ride hasn\'t started yet. The rider marks Started once in the car.","El viaje aún no ha empezado. El pasajero marca Iniciar cuando esté en el carro."','"The ride hasn\'t started yet. Tap Start ride first.","El viaje aún no ha empezado. Toque Iniciar viaje primero."');
+const i=s.indexOf("const OWQ_T="),j=s.indexOf("\nfunction et({");
+if(i<0||j<0||j<i)throw new Error("region");
+s=s.slice(0,i)+fs.readFileSync("/tmp/d2bwork/src/ride_live.js","utf8").trimEnd()+s.slice(j);
+wr(F,s);

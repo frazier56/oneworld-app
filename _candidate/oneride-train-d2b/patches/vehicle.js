@@ -1,0 +1,10 @@
+const {rd,wr,rep}=require("../lib.js");
+const F="Vehicle-UoOojw9v.js";let s=rd(F);
+s=rep(s,'vehicleClass:e.vehicle_class??"",luxury:!!e.is_luxury,clsTouched:!!e.vehicle_class}','vehicleClass:e.vehicle_class??e.suggested_class??"",luxury:!!e.is_luxury,clsTouched:!!e.vehicle_class}');
+s=rep(s,'const lx=!!(z.lux&&f.luxury);','const lx=!!f.luxury;');
+s=rep(s,'g.luxury=!!(z&&z.lux)}return g}','g.luxury=!1}return g}');
+s=rep(s,'if(r.luxury&&!(CG(r.make,r.model,r.year,MK)||{}).lux)return d(t(e,"Luxury is only for cars on our luxury list.","El lujo es solo para carros de nuestra lista de lujo."));','');
+s=rep(s,'"aria-checked":r.luxury,disabled:!can,onClick:()=>{p(f=>({...f,luxury:!f.luxury})),h(!1),d(null)},className:"ow-tap flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2.5 text-left disabled:opacity-50"','"aria-checked":!!r.luxury,"aria-readonly":!0,disabled:!0,className:"ow-tap flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2.5 text-left"');
+s=rep(s,'can?t(e,"On our luxury list","En nuestra lista de lujo"):t(e,"Not on our luxury list","No está en nuestra lista de lujo")','r.luxury?t(e,"Approved by One World","Aprobado por One World"):t(e,"One World approves Luxury after a review","One World aprueba el lujo después de una revisión")');
+s=rep(s,'t(e,"Riders choose a car type and pay by it.","Los pasajeros eligen un tipo de carro y pagan según este.")','(c&&!c.vehicle_class&&c.suggested_class?t(e,"We suggested this type for your car. Save to confirm it, or pick another. ","Sugerimos este tipo para su carro. Guarde para confirmarlo o elija otro. "):"")+t(e,"Riders are priced by the car type you confirm here.","A los pasajeros se les cobra según el tipo de carro que usted confirme aquí.")');
+wr(F,s);
