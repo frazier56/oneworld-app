@@ -68,37 +68,47 @@ a.jsx("p",{className:"mt-2 text-[14px] leading-snug opacity-75",children:c(r,"Wh
 a.jsx("p",{className:"mt-2 text-[13.5px] leading-snug opacity-75",children:t(r,"We only share it from On the way until the ride ends or is cancelled, then we delete it. You can stop any time.","Solo se comparte desde En camino hasta que el viaje termine o se cancele, y luego se borra. Puede detenerlo cuando quiera.")}),
 a.jsx("button",{type:"button",onClick:y,"data-ow":"ride-share-yes",className:"btn-primary mt-4 w-full",children:t(r,"Share my location","Compartir mi ubicación")}),
 a.jsx("button",{type:"button",onClick:n,"data-ow":"ride-share-no",className:"ow-tap mt-2 min-h-[44px] w-full text-[14px] font-bold underline underline-offset-4",children:t(r,"Not now","Ahora no")})]})}),document.body)}
+/* ---- D2d: ONE module-level single-flight queue per ride. Publish and stop live here, not in component state, so leaving the screen (Open messages, Back, remount) can never let a Stop overtake a publish that is still in flight. ---- */
+const OWSH=new Map();
+function owSh(id){let s=OWSH.get(id);if(!s){s={busy:!1,inflight:null,stopP:null,tries:0,timer:0,wake:null,fail:!1,subs:new Set()};OWSH.set(id,s)}return s}
+function owShNote(s){s.subs.forEach(f=>{try{f()}catch{}})}
+/* publish: refused (never sent) while a stop is pending or running, or while another publish is in flight */
+function owShPub(id,lat,lng,acc){const s=owSh(id);if(s.busy||s.stopP||owLs("ow_ride_loc_stop_"+id)==="1")return null;s.busy=!0;
+const p=Promise.resolve().then(()=>OWS.rpc("ride_share_location",{p_request:id,p_lat:lat,p_lng:lng,p_accuracy:acc==null?null:Math.round(acc)})).then(v=>v||{},er=>({error:er||{}})).finally(()=>{s.busy=!1;if(s.inflight===p)s.inflight=null});s.inflight=p;return p}
+/* stop: single-flight per ride, always sequenced AFTER the in-flight publish settles; failures stay pending and retry here (survives unmount) */
+function owShStop(id){const s=owSh(id),k="ow_ride_loc_stop_"+id;owLs(k,"1");if(s.stopP)return s.stopP;s.fail=!1;
+s.stopP=(async()=>{try{for(;;){
+while(s.inflight){try{await s.inflight}catch{}}
+const x=await Promise.resolve().then(()=>OWS.rpc("ride_share_stop",{p_request:id})).then(v=>v&&v.error?{error:v.error}:{ok:!0},er=>({error:er||{}}));
+if(!x.error){if(s.inflight)continue;owLs(k,null);s.tries=0;s.fail=!1;return}
+s.fail=!0;owShNote(s);const n=++s.tries;if(n>12)return;
+await new Promise(r=>{s.wake=r;s.timer=setTimeout(r,Math.min(3e4,2e3*n))});s.wake=null}}
+finally{s.stopP=null;owShNote(s)}})();owShNote(s);return s.stopP}
+function owShRetry(id){const s=owSh(id);s.tries=0;if(s.stopP){clearTimeout(s.timer);s.wake&&s.wake()}else owShStop(id)}
 function OwShare({ride:e,other:i,lang:r}){
 const id=e.id,drv=e.booked_driver_id||"",okK=OWLOC_OK+":"+drv,offK="ow_ride_loc_off_"+id,stopK="ow_ride_loc_stop_"+id,
 elig=e.status==="booked"&&!!e.driver_on_way_at||e.status==="in_progress",
 [,rerender]=m.useState(0),bump=()=>rerender(x=>x+1),
-okv=!!drv&&owLs(okK)==="1",offv=owLs(offK)==="1",pend=owLs(stopK)==="1",
-[sheet,setSheet]=m.useState(!1),[st,setSt]=m.useState("idle"),[sfail,setSfail]=m.useState(!1),
-lastSend=m.useRef(0),sending=m.useRef(!1),shown=m.useRef(!1),inflight=m.useRef(null),stopBusy=m.useRef(!1),stopTimer=m.useRef(0),stopTry=m.useRef(0),alive0=m.useRef(!0),wasElig=m.useRef(!1);
-/* D2c: consent is stored per driver (a different driver in the same browser is asked again). A stop that fails stays pending and is retried: the screen never says "off" while the server still holds the location. */
-async function stopServer(rid){if(stopBusy.current)return;stopBusy.current=!0;
-try{try{await inflight.current}catch{}
-const x=await Promise.resolve(OWS.rpc("ride_share_stop",{p_request:rid})).then(v=>v&&v.error?{error:v.error}:{ok:!0},er=>({error:er||{}}));
-if(x.error){owLs("ow_ride_loc_stop_"+rid,"1");if(alive0.current){setSfail(!0);bump()}
-const n=++stopTry.current;if(n<=12&&alive0.current){clearTimeout(stopTimer.current);stopTimer.current=setTimeout(()=>{stopBusy.current=!1;stopServer(rid)},Math.min(3e4,2e3*n))}else stopBusy.current=!1;return}
-owLs("ow_ride_loc_stop_"+rid,null);stopTry.current=0;stopBusy.current=!1;if(alive0.current){setSfail(!1);bump()}}
-catch{stopBusy.current=!1}}
-const stopRef=m.useRef(stopServer);stopRef.current=stopServer;
-m.useEffect(()=>{alive0.current=!0;return()=>{alive0.current=!1;clearTimeout(stopTimer.current)}},[]);
-m.useEffect(()=>{lastSend.current=0;shown.current=!1;stopTry.current=0;setSfail(!1);bump();if(owLs(stopK)==="1"){stopBusy.current=!1;stopRef.current(id)}},[id,drv]);
+okv=!!drv&&owLs(okK)==="1",offv=owLs(offK)==="1",pend=owLs(stopK)==="1",sfail=owSh(id).fail,
+[sheet,setSheet]=m.useState(!1),[st,setSt]=m.useState("idle"),
+lastSend=m.useRef(0),shown=m.useRef(!1),wasElig=m.useRef(!1);
+/* D2c: consent is stored per driver. D2d: the screen only reads shared per-ride state; "not sharing" shows once the stop is confirmed (pend clears), never before. */
+m.useEffect(()=>{const s=owSh(id);s.subs.add(bump);return()=>{s.subs.delete(bump)}},[id]);
+m.useEffect(()=>{lastSend.current=0;shown.current=!1;bump();if(owLs(stopK)==="1")owShRetry(id)},[id,drv]);
 m.useEffect(()=>{if(elig&&!okv&&!offv&&!pend&&!shown.current){shown.current=!0;setSheet(!0)}},[elig,okv,offv,pend,id,drv]);
 m.useEffect(()=>{if(!elig||!okv||offv||pend){setSt("idle");return}
 let alive=!0;
-const stop=owGeoWatch(p=>{const now=Date.now();if(!alive||sending.current||now-lastSend.current<5e3||document.visibilityState==="hidden")return;lastSend.current=now;sending.current=!0;
-const pr=Promise.resolve(OWS.rpc("ride_share_location",{p_request:id,p_lat:p.lat,p_lng:p.lng,p_accuracy:p.acc==null?null:Math.round(p.acc)})).then(({error:x})=>{if(!alive)return;if(x){const s=String(x.message||"")+(x.code||"");setSt(/not open|55000|not your ride|42501/i.test(s)?"idle":"retry")}else setSt("live")},()=>{alive&&setSt("retry")}).finally(()=>{sending.current=!1});inflight.current=pr},
+const stop=owGeoWatch(p=>{const now=Date.now();if(!alive||now-lastSend.current<5e3||document.visibilityState==="hidden")return;
+const pr=owShPub(id,p.lat,p.lng,p.acc);if(!pr)return;lastSend.current=now;
+pr.then(({error:x})=>{if(!alive)return;if(x){const s=String(x.message||"")+(x.code||"");setSt(/not open|55000|not your ride|42501/i.test(s)?"idle":"retry")}else setSt("live")})},
 x=>{if(!alive)return;setSt(x&&x.code===1?"denied":"unavail")});
 return()=>{alive=!1;stop()}},[elig,okv,offv,pend,id,drv]);
-m.useEffect(()=>{if(wasElig.current&&!elig&&okv&&!offv){owLs(stopK,"1");bump();stopRef.current(id)}wasElig.current=elig},[elig]);
+m.useEffect(()=>{if(wasElig.current&&!elig&&okv&&!offv){owLs(stopK,"1");bump();owShStop(id)}wasElig.current=elig},[elig]);
 if(!elig&&!pend)return null;
 function yes(){owLs(okK,"1");owLs(offK,null);setSheet(!1);bump()}
 function no(){owLs(offK,"1");setSheet(!1);bump()}
-function stopNow(){owLs(offK,"1");owLs(stopK,"1");setSt("idle");stopTry.current=0;stopBusy.current=!1;bump();stopRef.current(id)}
-function retryNow(){clearTimeout(stopTimer.current);stopTry.current=0;stopBusy.current=!1;stopRef.current(id)}
+function stopNow(){owLs(offK,"1");owLs(stopK,"1");setSt("idle");bump();owShStop(id)}
+function retryNow(){owShRetry(id)}
 function again(){if(pend)return;owLs(offK,null);if(!okv)setSheet(!0);bump()}
 const msg=pend?(sfail?c(r,"We couldn't stop sharing yet, so {0} can still see your last location. We keep trying.","Aún no pudimos detener el uso compartido, así que {0} todavía puede ver su última ubicación. Seguimos intentando.",[i]):t(r,"Stopping…","Deteniendo…")):offv?t(r,"You're not sharing your location.","No está compartiendo su ubicación."):st==="denied"?t(r,"Location is off for this app. Turn it on in your phone settings to share it.","La ubicación está apagada para esta app. Actívela en los ajustes del teléfono para compartirla."):st==="unavail"?t(r,"We can't read your location right now.","No podemos leer su ubicación en este momento."):st==="retry"?c(r,"Location isn't reaching {0} right now. We keep trying.","Su ubicación no está llegando a {0} en este momento. Seguimos intentando.",[i]):st==="live"?c(r,"{0} can see where you are.","{0} puede ver dónde está usted.",[i]):okv?t(r,"Sharing your location starts in a moment.","Compartir su ubicación empieza en un momento."):null;
 return a.jsxs("div",{className:"space-y-1.5","data-ow":"ride-share","data-state":pend?(sfail?"stop-failed":"stopping"):offv?"off":st,children:[
@@ -138,11 +148,11 @@ const OWMAP_LIGHT=[{featureType:"poi",elementType:"labels",stylers:[{visibility:
 function OwLiveMap({ride:e,other:i,lang:r}){
 const show=e.status==="booked"&&!!e.driver_on_way_at,arrived=!!e.driver_arrived_at,
 [loc,setLoc]=m.useState(null),[now,setNow]=m.useState(()=>Date.now()),[etaD,setEtaD]=m.useState(null),[mapOk,setMapOk]=m.useState(!0),
-box=m.useRef(null),mp=m.useRef(null),seq=m.useRef(0),dir=m.useRef({t:0,k:""}),dark=OWTH().theme==="dark",
+box=m.useRef(null),mp=m.useRef(null),seq=m.useRef(0),lastAt=m.useRef(0),dir=m.useRef({t:0,k:""}),dark=OWTH().theme==="dark",
 pk=e.pickup||{},pLat=typeof pk.lat==="number"?pk.lat:null,pLng=typeof pk.lng==="number"?pk.lng:null;
-m.useEffect(()=>{if(!show){setLoc(null);return}
+m.useEffect(()=>{lastAt.current=0;if(!show){setLoc(null);return}
 let dead=!1;const tick=()=>{if(document.visibilityState==="hidden")return;const my=++seq.current;
-Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d;setLoc(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)?row:null);setNow(Date.now())},()=>{})};
+Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d,okr=!!(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)),ts=okr?Date.parse(row.updated_at):NaN;if(okr&&Number.isFinite(ts)){if(ts<lastAt.current)return;lastAt.current=ts}setLoc(okr?row:null);setNow(Date.now())},()=>{})};
 tick();const iv=setInterval(tick,6e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);
 return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis)}},[show,e.id]);
 const ageS=loc&&loc.updated_at?Math.max(0,(now-Date.parse(loc.updated_at))/1e3):null,stale=ageS!=null&&ageS>90,
