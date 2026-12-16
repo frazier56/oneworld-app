@@ -44,8 +44,11 @@ function clock() {
 function installClock(c) {
   const real = { st: global.setTimeout, si: global.setInterval, ct: global.clearTimeout, ci: global.clearInterval, dn: Date.now };
   global.setTimeout = c.setTimeout; global.setInterval = c.setInterval; global.clearTimeout = c.clear; global.clearInterval = c.clear;
-  Date.now = c.now;
-  return () => { global.setTimeout = real.st; global.setInterval = real.si; global.clearTimeout = real.ct; global.clearInterval = real.ci; Date.now = real.dn; };
+  /* D2j: Date.now is the (possibly skewed: c.skew) wall clock; performance.now is the MONOTONIC clock and never skews */
+  const realPerf = Object.getOwnPropertyDescriptor(globalThis, "performance");
+  Date.now = () => c.now() + (c.skew || 0);
+  Object.defineProperty(globalThis, "performance", { value: { now: () => c.now() }, configurable: true, writable: true });
+  return () => { if (realPerf) Object.defineProperty(globalThis, "performance", realPerf); else delete globalThis.performance; global.setTimeout = real.st; global.setInterval = real.si; global.clearTimeout = real.ct; global.clearInterval = real.ci; Date.now = real.dn; };
 }
 
 const t = (l, en, es) => (l === "en" ? en : es);

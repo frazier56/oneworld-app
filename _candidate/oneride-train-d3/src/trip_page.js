@@ -1,14 +1,14 @@
 import{j as a,a as m,s as OWS,bN as OWMAPS}from"./index-DpAwH6VP.js";
 /* Public, read-only live trip page (D3). No sign-in. Shows only what ride_trip_public returns. */
 const ES=/^es/i.test(String(navigator.language||"")),T=(en,es)=>ES?es:en;
-const TOK=/^[0-9a-f]{64}$/,STALE_S=90,GONE_S=300; /* one rule, same as the signed-in rider map (ow_nav.js): dim after 90 s, remove after 5 min (Max hold D3 611bc952) */
+const TOK=/^[0-9a-f]{64}$/,STALE_S=90,GONE_S=300,MONO=()=>{try{if(typeof performance!=="undefined"&&performance&&typeof performance.now==="function")return performance.now()}catch{}return Date.now()}; /* D2j: age = server age_ms at receipt + MONOTONIC time since receipt; the viewer's wall clock is never compared with the server (Max hold D3e) */ /* one rule, same as the signed-in rider map (ow_nav.js): dim after 90 s, remove after 5 min (Max hold D3 611bc952) */
 function tokenFromPath(){const x=/^\/trip\/([^/?#]+)\/?$/.exec(location.pathname);return x?x[1]:""}
 function meta(name,content){let el=document.head.querySelector('meta[name="'+name+'"]');const made=!el;if(!el){el=document.createElement("meta");el.setAttribute("name",name);document.head.appendChild(el)}const old=el.getAttribute("content");el.setAttribute("content",content);return()=>{if(made)el.remove();else if(old==null)el.removeAttribute("content");else el.setAttribute("content",old)}}
 const DARK=[{elementType:"geometry",stylers:[{color:"#141a2a"}]},{elementType:"labels.text.fill",stylers:[{color:"#9aa3b5"}]},{elementType:"labels.text.stroke",stylers:[{color:"#0b0f1a"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#2a3245"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#0e1424"}]},{featureType:"poi",elementType:"labels",stylers:[{visibility:"off"}]}];
 const LIGHT=[{featureType:"poi",elementType:"labels",stylers:[{visibility:"off"}]}];
 function TripShare(){
 const token=tokenFromPath(),valid=TOK.test(token),
-[row,setRow]=m.useState(null),[st,setSt]=m.useState(valid?"loading":"gone"),[off,setOff]=m.useState(!1),[now,setNow]=m.useState(()=>Date.now()),
+[row,setRow]=m.useState(null),[st,setSt]=m.useState(valid?"loading":"gone"),[off,setOff]=m.useState(!1),[now,setNow]=m.useState(()=>MONO()),rcv=m.useRef(null),
 dark=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches,
 box=m.useRef(null),mp=m.useRef(null),seq=m.useRef(0),stop=m.useRef(!1),empty=m.useRef(0);
 m.useEffect(()=>{const u1=meta("robots","noindex, nofollow, noarchive"),u2=meta("referrer","no-referrer"),ot=document.title;document.title=T("Live trip · OneRide","Viaje en vivo · OneRide");
@@ -16,15 +16,16 @@ return()=>{u1();u2();document.title=ot}},[]);
 m.useEffect(()=>{if(!valid)return;let dead=!1;stop.current=!1;empty.current=0;
 const tick=()=>{if(stop.current||document.visibilityState==="hidden")return;const my=++seq.current;
 Promise.resolve(OWS.rpc("ride_trip_public",{p_token:token})).then(({data:d,error:x})=>{if(dead||my!==seq.current||stop.current)return;
-if(x){setOff(!0);setNow(Date.now());return}setOff(!1);setNow(Date.now());
-const r=Array.isArray(d)?d[0]:d;
-if(!r){empty.current+=1;if(empty.current>=90)stop.current=!0;setRow(null);setSt("gone");return}empty.current=0;
+if(x){setOff(!0);setNow(MONO());return}setOff(!1);
+const r=Array.isArray(d)?d[0]:d,mt=MONO();
+if(!r){empty.current+=1;if(empty.current>=90)stop.current=!0;setRow(null);setSt("gone");return}empty.current=0;rcv.current={m:mt,age:Number.isFinite(Number(r.age_ms))&&r.age_ms!=null?Number(r.age_ms)/1e3:null,clk:Date.now()};setNow(mt);
 if(r.ended){stop.current=!0;setRow(null);setSt("ended");return}
-setRow(r);setSt("live")},()=>{if(!dead&&my===seq.current){setOff(!0);setNow(Date.now())}})};
+setRow(r);setSt("live")},()=>{if(!dead&&my===seq.current){setOff(!0);setNow(MONO())}})};
 tick();const iv=setInterval(tick,8e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);
 return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis)}},[token,valid]);
-const locAt=row&&row.located_at?Date.parse(row.located_at):NaN,ageS=Number.isFinite(locAt)?Math.max(0,(now-locAt)/1e3):null,
+const locAt=row&&row.located_at?Date.parse(row.located_at):NaN,rc=rcv.current,ageS=!row||!row.located_at?null:rc&&rc.age!=null?Math.max(0,rc.age+(now-rc.m)/1e3):Number.isFinite(locAt)?Math.max(0,(rc?rc.clk+(now-rc.m):Date.now())-locAt)/1e3:null,
 hasDot=!!row&&st==="live"&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)&&ageS!=null&&ageS<=GONE_S,stale=hasDot&&ageS>STALE_S;
+m.useEffect(()=>{if(!hasDot)return;const iv=setInterval(()=>setNow(MONO()),1e3);return()=>clearInterval(iv)},[hasDot]); /* D2j: the 5-minute cutoff does not wait for the next 8 s read */
 m.useEffect(()=>{if(!hasDot||!box.current)return;let dead=!1;
 OWMAPS().then(g=>{if(dead||!box.current)return;let s=mp.current;
 if(!s||s.el!==box.current){const map=new g.maps.Map(box.current,{disableDefaultUI:!0,gestureHandling:"cooperative",clickableIcons:!1,styles:dark?DARK:LIGHT,backgroundColor:dark?"#141a2a":"#f2f2f0"});

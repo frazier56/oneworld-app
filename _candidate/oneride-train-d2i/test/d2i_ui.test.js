@@ -78,6 +78,33 @@ await sc("reload with a pending Stop after another device restarted "+lang,{},as
  ok(lang+" F1 the stored pending Stop is gone",localStorage.getItem("ow_ride_loc_stop_r1")!=="1");
  ok(lang+" F1 screen shows On with a Stop control, not Off/Stopping (state "+B.state()+")",!!B.$("[data-ow=ride-share-stop]")&&!OFFRE.test(B.txt())&&B.state()!=="stopping");
  await B.unmount()});
+// ---- D2j (Max D3e finding a): a Stop that got a 503 before it committed must not be forgotten on reload; the phone must not silently resume publishing in the same session
+for(const readFails of[false,true])
+await sc("D2j unresolved Stop survives reload (state read fails: "+readFails+") "+lang,{},async c=>{consent();
+ const A=c.tab();await A.render("share",P(lang));await c.clk.advance(300);
+ ok(lang+" J1 shared (server On)",c.SM.row&&c.SM.row.sharing===true);const sess0=c.SM.row.session;
+ c.stopErr=()=>true;await A.click("[data-ow=ride-share-stop]");await c.clk.advance(100);
+ ok(lang+" J1 server never got the Stop (still On)",c.SM.row.sharing===true);
+ A.kill();await A.unmount();c.stopErr=()=>true;if(readFails)c.stateErr=!0;const pub0=c.n("ride_share_location");
+ const B=c.tab();await B.render("share",P(lang));await c.clk.advance(700);
+ ok(lang+" J1 reload keeps the Stop marker while unresolved rf="+readFails,localStorage.getItem("ow_ride_loc_stop_r1")==="1");
+ ok(lang+" J1 no GPS watch re-armed ("+c.live()+" rf="+readFails+")",c.live()===0);
+ ok(lang+" J1 no position published after reload",c.n("ride_share_location")===pub0);
+ ok(lang+" J1 screen does not claim On",!B.$("[data-ow=ride-share-stop]")||/Stopping|Deteniendo|not sharing|No está/.test(B.txt())||B.state()!=="on");
+ c.stopErr=()=>false;c.stateErr=!1;await B.unmount();const C2=c.tab();await C2.render("share",P(lang));await c.clk.advance(700);
+ ok(lang+" J1 once reads work, the same session still On gets a NEW Stop and the server ends Off",c.SM.row.sharing===false);
+ ok(lang+" J1 marker cleared, watch still off ("+c.live()+")",localStorage.getItem("ow_ride_loc_stop_r1")!=="1"&&c.live()===0);
+ await C2.unmount()});
+// ---- D2j (Max D3e finding b, signed-in rider map): phone clock +-120 s must not change when the dot dims or goes (server age at receipt + monotonic time)
+for(const skew of[120000,-120000])
+await sc("D2j rider map, phone clock "+skew/1000+" s, then 503s "+lang,{},async c=>{consent();let k=0;c.clk.skew=skew;
+ c.getFn=()=>{k++;if(k===1)return{data:[{lat:6.2,lng:-75.57,updated_at:new Date(c.clk.now()).toISOString(),eta_min:9,server_now:new Date(c.clk.now()).toISOString()}],error:null};return{data:null,error:{message:"503"}}};
+ const r=c.tab();await r.render("live",P("en"));await c.clk.advance(50);
+ ok(lang+" K1 skew "+skew+" fresh point live",/9 min away/.test(r.txt()));
+ await c.clk.advance(121000);ok(lang+" K1 skew "+skew+" 121 s: not live, last updated (text: "+r.txt().slice(0,50)+")",!/min away/.test(r.txt())&&/last updated/.test(r.txt()));
+ await c.clk.advance(100000);ok(lang+" K1 skew "+skew+" 221 s: still shown as last updated",/last updated/.test(r.txt()));
+ await c.clk.advance(85000);ok(lang+" K1 skew "+skew+" true age ~306 s: hidden",/once their location is shared/.test(r.txt()));
+ await r.unmount()});
 // ---- Max finding 2: the first device shows stale Off after another device restarts sharing, until a Share tap
 for(const trig of["poll","focus","visible","online"])
 await sc("second-device restart "+trig+" "+lang,{},async c=>{consent();

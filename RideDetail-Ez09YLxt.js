@@ -69,7 +69,7 @@ a.jsx("p",{className:"mt-2 text-[13.5px] leading-snug opacity-75",children:t(r,"
 a.jsx("button",{type:"button",onClick:y,"data-ow":"ride-share-yes",className:"btn-primary mt-4 w-full",children:t(r,"Share my location","Compartir mi ubicación")}),
 a.jsx("button",{type:"button",onClick:n,"data-ow":"ride-share-no",className:"ow-tap mt-2 min-h-[44px] w-full text-[14px] font-bold underline underline-offset-4",children:t(r,"Not now","Ahora no")})]})}),document.body)}
 /*OWCORE-BEGIN*/
-/* ---- D2i (on top of D2h): an explicit Share/Stop is the driver's intent for THIS document and THIS tap. It is never stored across a reload and never re-sent under a new id (owShBoot drops it);
+/* ---- D2i (on top of D2h): an explicit Share/Stop is the driver's intent for THIS document and THIS tap. D2j: an unresolved Stop (no server answer) survives a reload as an Off claim and is re-sent only if a successful read shows the SAME session still On (as a new command; server order decides);
  a screen always shows what the SERVER says (owShRead on load, focus, visible, online and every 5 s while open), applied only if its version is not older than the highest seen. ---- */
 /* ---- D2h: location sharing ordered by the SERVER, never by a device clock. The server numbers every state change (version); every reply carries {state,session,version,session_age_ms}.
  This phone keeps ONE shared record per ride (localStorage ow_ride_srv_<ride>, read by every tab); a reply may only move it FORWARD (higher version).
@@ -94,13 +94,16 @@ try{window.dispatchEvent(new Event("storage"))}catch{}
 if(on&&owLs("ow_ride_loc_stop_"+id)!=="1"&&owLs("ow_ride_loc_off_"+id)==="1")owLs("ow_ride_loc_off_"+id,null);
 owShNote(s);return!0}
 /* D2i: once per document. A stored pending Stop (from before a reload) is NEVER re-sent: it is dropped here. What the screen shows then comes from the server (owShRead). */
-function owShBoot(id){const s=owSh(id);if(s.booted)return;s.booted=!0;if(!s.stopP)owLs("ow_ride_loc_stop_"+id,null);owShNote(s)}
+/* D2j: a Stop whose server answer never came back (503 / closed before it committed) is kept across a reload as "unresolved": the phone stays Off and never rearms the GPS watch. It is NOT blindly re-sent: a successful read resolves it (owShReconcile). */
+function owShBoot(id){const s=owSh(id);if(s.booted)return;s.booted=!0;if(!s.stopP&&owLs("ow_ride_loc_stop_"+id)==="1")owLs("ow_ride_loc_off_"+id,"1");owShNote(s)}
 /* D2i: what the server says, with no side effect (ride_share_state is read-only). Single flight. A failed read changes nothing. */
 function owShRead(id){const s=owSh(id);if(s.readP)return s.readP;s.lastRead=Date.now();
 s.readP=Promise.resolve().then(()=>OWS.rpc("ride_share_state",{p_request:id})).then(v=>v||{},er=>({error:er||{}})).then(v=>{const t=Date.now();
 if(v.error||!v.data||v.data.version==null)return;owShAdopt(id,v.data,t);owShReconcile(id)}).finally(()=>{s.readP=null;owShNote(s)});return s.readP}
 /* the highest version seen says On and this document has no Stop of its own in flight: stop claiming Off (the server never got that Stop, or another device shared after it) */
-function owShReconcile(id){const s=owSh(id);if(s.stopP||owLs("ow_ride_loc_stop_"+id)==="1")return;
+function owShReconcile(id){const s=owSh(id);if(s.stopP)return;
+if(owLs("ow_ride_loc_stop_"+id)==="1"){/* unresolved Stop + a successful read: server Off or a newer session than the one this Stop was for = resolved; same session still On = the Stop never committed, send it again as a NEW command (server order decides) */
+const r0=owShRd(id,s.drv),ss=owLs("ow_ride_loc_ss_"+id)||"";if(r0.st==="on"&&r0.sess&&String(r0.sess)===ss){owShStop(id);return}owLs("ow_ride_loc_stop_"+id,null);owLs("ow_ride_loc_ss_"+id,null)}
 if(owShRd(id,s.drv).st==="on"&&owLs("ow_ride_loc_off_"+id)==="1"){owLs("ow_ride_loc_off_"+id,null);owShNote(s)}}
 /* focus / visible / online / the 5 s poll all call this: at most one read a second */
 function owShPoke(id){const s=owSh(id);if(s.readP)return s.readP;if(Date.now()-(s.lastRead||0)<1e3)return Promise.resolve();return owShRead(id)}
@@ -127,7 +130,7 @@ s.busy=!0;const sess=r.sess,age=Math.max(0,Math.round(Date.now()-ts));
 const pr=Promise.resolve().then(()=>OWS.rpc("ride_share_location",{p_request:id,p_lat:p.lat,p_lng:p.lng,p_accuracy:p.acc==null?null:Math.round(p.acc),p_session:sess,p_age_ms:age})).then(v=>v||{},er=>({error:er||{}})).then(v=>{const t=Date.now();
 if(!v.error&&v.data&&v.data.version!=null)owShAdopt(id,v.data,t);return v}).finally(()=>{s.busy=!1});return pr}
 /* stop: sent at once, never waits for a publish, UNCONDITIONAL on the server, retries here until confirmed (survives unmount). The retry reuses the same number, so the server ignores a duplicate. */
-function owShStop(id,n){const s=owSh(id),k="ow_ride_loc_stop_"+id;if(n==null)n=++s.seq;s.stopN=n;s.tapSeq=n;owLs(k,"1");owLs("ow_ride_loc_off_"+id,"1");if(s.stopP){owShNote(s);return s.stopP}s.fail=!1;
+function owShStop(id,n){const s=owSh(id),k="ow_ride_loc_stop_"+id;if(n==null)n=++s.seq;s.stopN=n;s.tapSeq=n;if(owLs(k)!=="1")owLs("ow_ride_loc_ss_"+id,String(owShRd(id,s.drv).sess||""));owLs(k,"1");owLs("ow_ride_loc_off_"+id,"1");if(s.stopP){owShNote(s);return s.stopP}s.fail=!1;
 const alive=()=>s.tapSeq===s.stopN;
 s.stopP=(async()=>{try{for(;;){
 if(!alive())return;
@@ -137,7 +140,7 @@ if(!x.error){const t=Date.now();if(x.d&&x.d.version!=null)owShAdopt(id,x.d,t);
 if(x.d&&x.d.refused&&x.d.state==="on")owLs("ow_ride_loc_off_"+id,null);
 /* this Stop reached the server, but a newer On from another device arrived after it: the record is the truth */
 {const r2=owShRd(id,s.drv);if(alive()&&x.d&&x.d.version!=null&&r2.st==="on"&&r2.v>Number(x.d.version))owLs("ow_ride_loc_off_"+id,null)}
-if(s.stopN!==sent&&alive())continue;if(alive())owLs(k,null);s.tries=0;s.fail=!1;return}
+if(s.stopN!==sent&&alive())continue;if(alive()){owLs(k,null);owLs("ow_ride_loc_ss_"+id,null)}s.tries=0;s.fail=!1;return}
 s.fail=!0;owShNote(s);const n2=++s.tries;if(n2>12)return;
 await new Promise(r=>{s.wake=r;s.timer=setTimeout(r,Math.min(3e4,2e3*n2))});s.wake=null}}
 finally{s.stopP=null;owShNote(s)}})();owShNote(s);return s.stopP}
@@ -223,6 +226,8 @@ const OWMAP_LIGHT=[{featureType:"poi",elementType:"labels",stylers:[{visibility:
 const OWSITE="https://app.oneworldlabs.ai";
 /* one cutoff rule for signed-in and public: dim after 90 s, remove after 5 min (public page: trip_page.js GONE_S; server: ride_trip_public 5 min) */
 const OW_STALE_S=90,OW_GONE_S=300;
+/* D2j: ages are the server's age at receipt + monotonic time since; the phone wall clock is never compared with a server time (Max hold D3e) */
+function OWMONO(){try{if(typeof performance!=="undefined"&&performance&&typeof performance.now==="function")return performance.now()}catch{}return Date.now()}
 function owNavPt(p){if(!p||typeof p!=="object")return null;const label=typeof p.label==="string"?p.label.trim().slice(0,200):"",
 has=p.lat!=null&&p.lng!=null&&p.lat!==""&&p.lng!=="",lat=has?Number(p.lat):NaN,lng=has?Number(p.lng):NaN,
 ok=has&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&!(lat===0&&lng===0);
@@ -273,20 +278,20 @@ hint&&a.jsx("p",{role:"status",className:"text-[13px] font-bold","data-ow":"ride
 bad&&a.jsx("p",{role:"alert",className:"text-[13px] font-bold text-rose-600 dark:text-rose-300","data-ow":"ride-nav-bad",children:c(r,"Couldn't open the app. Address: {0}","No se pudo abrir la app. Dirección: {0}",[target.label])})]})}
 function OwLiveMap({ride:e,other:i,lang:r}){
 const inP=e.status==="in_progress",show=e.status==="booked"&&!!e.driver_on_way_at||inP,arrived=!inP&&!!e.driver_arrived_at,
-[loc0,setLoc]=m.useState(null),[now,setNow]=m.useState(()=>Date.now()),[etaD,setEtaD]=m.useState(null),[kmD,setKmD]=m.useState(null),[path,setPath]=m.useState(null),[geo,setGeo]=m.useState(null),[mapOk,setMapOk]=m.useState(!0),
-box=m.useRef(null),mp=m.useRef(null),seq=m.useRef(0),seqE=m.useRef(0),lastAt=m.useRef(0),ver=m.useRef({ver:0}),skew=m.useRef(0),dir=m.useRef({t:0,k:""}),dark=OWTH().theme==="dark",
+[loc0,setLoc]=m.useState(null),[now,setNow]=m.useState(()=>OWMONO()),[etaD,setEtaD]=m.useState(null),[kmD,setKmD]=m.useState(null),[path,setPath]=m.useState(null),[geo,setGeo]=m.useState(null),[mapOk,setMapOk]=m.useState(!0),
+rcv=m.useRef(null),box=m.useRef(null),mp=m.useRef(null),seq=m.useRef(0),seqE=m.useRef(0),lastAt=m.useRef(0),ver=m.useRef({ver:0}),skew=m.useRef(0),dir=m.useRef({t:0,k:""}),dark=OWTH().theme==="dark",
 dk=inP?"d":"p",raw=(inP?e.dropoff:e.pickup)||{},own=owNavPt(raw),gk=dk+"|"+(own&&own.label||""),
 dest=own&&own.lat!=null?own:geo&&geo.k===gk?geo:null,pLat=dest?dest.lat:null,pLng=dest?dest.lng:null;
 m.useEffect(()=>{lastAt.current=0;ver.current={ver:0};if(!show){setLoc(null);return}
 let dead=!1;const tick=()=>{if(document.visibilityState==="hidden")return;const my=++seq.current;
-Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d,okr0=owRdAccept(ver.current,row);if(!okr0)return;const okr=!!(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)),ts=okr?Date.parse(row.updated_at):NaN,sn=okr?Date.parse(row.server_now):NaN;if(Number.isFinite(sn))skew.current=sn-Date.now();if(okr&&Number.isFinite(ts)){if(ts<lastAt.current)return;lastAt.current=ts}setLoc(okr?row:null);setNow(Date.now())},()=>{})};
+Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d,okr0=owRdAccept(ver.current,row);if(!okr0)return;const okr=!!(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)),ts=okr?Date.parse(row.updated_at):NaN,sn=okr?Date.parse(row.server_now):NaN;if(Number.isFinite(sn))skew.current=sn-Date.now();if(okr&&Number.isFinite(ts)){if(ts<lastAt.current)return;lastAt.current=ts}rcv.current={m:OWMONO(),age:okr&&Number.isFinite(sn)&&Number.isFinite(ts)?Math.max(0,(sn-ts)/1e3):null};setLoc(okr?row:null);setNow(OWMONO())},()=>{})};
 tick();const iv=setInterval(tick,6e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);window.addEventListener("focus",vis);window.addEventListener("online",vis);
 return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis);window.removeEventListener("focus",vis);window.removeEventListener("online",vis)}},[show,e.id]);
 m.useEffect(()=>{seqE.current++;dir.current={t:0,k:""};setEtaD(null);setKmD(null);setPath(null)},[dk,e.id]);
 m.useEffect(()=>{if(!show||own&&own.lat!=null||!own||!own.label){return}let dead=!1;
 owGeocode(own.label,"co").then(v=>{if(!dead&&v)setGeo({...v,k:gk})});return()=>{dead=!0}},[show,gk]);
-m.useEffect(()=>{if(!show)return;const iv=setInterval(()=>setNow(Date.now()),5e3);return()=>clearInterval(iv)},[show]);
-const ts0=loc0?Date.parse(loc0.updated_at):NaN,age0=loc0?(Number.isFinite(ts0)?Math.max(0,(now+skew.current-ts0)/1e3):1e9):null,gone=age0!=null&&age0>OW_GONE_S,loc=gone?null:loc0,ageS=gone?null:age0,stale=ageS!=null&&ageS>OW_STALE_S,
+m.useEffect(()=>{if(!show)return;const iv=setInterval(()=>setNow(OWMONO()),5e3);return()=>clearInterval(iv)},[show]);
+const ts0=loc0?Date.parse(loc0.updated_at):NaN,age0=loc0?(rcv.current&&rcv.current.age!=null?Math.max(0,rcv.current.age+(now-rcv.current.m)/1e3):Number.isFinite(ts0)?Math.max(0,(Date.now()+skew.current-ts0)/1e3):1e9):null,gone=age0!=null&&age0>OW_GONE_S,loc=gone?null:loc0,ageS=gone?null:age0,stale=ageS!=null&&ageS>OW_STALE_S,
 lat=loc?loc.lat:null,lng=loc?loc.lng:null;
 m.useEffect(()=>{if(!show||arrived||lat==null||pLat==null||stale)return;const dd=pLat.toFixed(5)+","+pLng.toFixed(5),k=lat.toFixed(4)+","+lng.toFixed(4)+">"+dd,n=Date.now();if(dir.current.k===k||n-dir.current.t<45e3&&dir.current.d===dd)return;dir.current={t:n,k,d:dd};const my=++seqE.current;
 OWMAPS().then(g=>new g.maps.DirectionsService().route({origin:{lat,lng},destination:{lat:pLat,lng:pLng},travelMode:g.maps.TravelMode.DRIVING,drivingOptions:{departureTime:new Date(Date.now()+6e4),trafficModel:"bestguess"}})).then(res=>{if(my!==seqE.current)return;const rt=res&&res.routes&&res.routes[0],l=rt&&rt.legs&&rt.legs[0],s=l&&(l.duration_in_traffic||l.duration);

@@ -1,5 +1,5 @@
 /*OWCORE-BEGIN*/
-/* ---- D2i (on top of D2h): an explicit Share/Stop is the driver's intent for THIS document and THIS tap. It is never stored across a reload and never re-sent under a new id (owShBoot drops it);
+/* ---- D2i (on top of D2h): an explicit Share/Stop is the driver's intent for THIS document and THIS tap. D2j: an unresolved Stop (no server answer) survives a reload as an Off claim and is re-sent only if a successful read shows the SAME session still On (as a new command; server order decides);
  a screen always shows what the SERVER says (owShRead on load, focus, visible, online and every 5 s while open), applied only if its version is not older than the highest seen. ---- */
 /* ---- D2h: location sharing ordered by the SERVER, never by a device clock. The server numbers every state change (version); every reply carries {state,session,version,session_age_ms}.
  This phone keeps ONE shared record per ride (localStorage ow_ride_srv_<ride>, read by every tab); a reply may only move it FORWARD (higher version).
@@ -24,13 +24,16 @@ try{window.dispatchEvent(new Event("storage"))}catch{}
 if(on&&owLs("ow_ride_loc_stop_"+id)!=="1"&&owLs("ow_ride_loc_off_"+id)==="1")owLs("ow_ride_loc_off_"+id,null);
 owShNote(s);return!0}
 /* D2i: once per document. A stored pending Stop (from before a reload) is NEVER re-sent: it is dropped here. What the screen shows then comes from the server (owShRead). */
-function owShBoot(id){const s=owSh(id);if(s.booted)return;s.booted=!0;if(!s.stopP)owLs("ow_ride_loc_stop_"+id,null);owShNote(s)}
+/* D2j: a Stop whose server answer never came back (503 / closed before it committed) is kept across a reload as "unresolved": the phone stays Off and never rearms the GPS watch. It is NOT blindly re-sent: a successful read resolves it (owShReconcile). */
+function owShBoot(id){const s=owSh(id);if(s.booted)return;s.booted=!0;if(!s.stopP&&owLs("ow_ride_loc_stop_"+id)==="1")owLs("ow_ride_loc_off_"+id,"1");owShNote(s)}
 /* D2i: what the server says, with no side effect (ride_share_state is read-only). Single flight. A failed read changes nothing. */
 function owShRead(id){const s=owSh(id);if(s.readP)return s.readP;s.lastRead=Date.now();
 s.readP=Promise.resolve().then(()=>OWS.rpc("ride_share_state",{p_request:id})).then(v=>v||{},er=>({error:er||{}})).then(v=>{const t=Date.now();
 if(v.error||!v.data||v.data.version==null)return;owShAdopt(id,v.data,t);owShReconcile(id)}).finally(()=>{s.readP=null;owShNote(s)});return s.readP}
 /* the highest version seen says On and this document has no Stop of its own in flight: stop claiming Off (the server never got that Stop, or another device shared after it) */
-function owShReconcile(id){const s=owSh(id);if(s.stopP||owLs("ow_ride_loc_stop_"+id)==="1")return;
+function owShReconcile(id){const s=owSh(id);if(s.stopP)return;
+if(owLs("ow_ride_loc_stop_"+id)==="1"){/* unresolved Stop + a successful read: server Off or a newer session than the one this Stop was for = resolved; same session still On = the Stop never committed, send it again as a NEW command (server order decides) */
+const r0=owShRd(id,s.drv),ss=owLs("ow_ride_loc_ss_"+id)||"";if(r0.st==="on"&&r0.sess&&String(r0.sess)===ss){owShStop(id);return}owLs("ow_ride_loc_stop_"+id,null);owLs("ow_ride_loc_ss_"+id,null)}
 if(owShRd(id,s.drv).st==="on"&&owLs("ow_ride_loc_off_"+id)==="1"){owLs("ow_ride_loc_off_"+id,null);owShNote(s)}}
 /* focus / visible / online / the 5 s poll all call this: at most one read a second */
 function owShPoke(id){const s=owSh(id);if(s.readP)return s.readP;if(Date.now()-(s.lastRead||0)<1e3)return Promise.resolve();return owShRead(id)}
@@ -57,7 +60,7 @@ s.busy=!0;const sess=r.sess,age=Math.max(0,Math.round(Date.now()-ts));
 const pr=Promise.resolve().then(()=>OWS.rpc("ride_share_location",{p_request:id,p_lat:p.lat,p_lng:p.lng,p_accuracy:p.acc==null?null:Math.round(p.acc),p_session:sess,p_age_ms:age})).then(v=>v||{},er=>({error:er||{}})).then(v=>{const t=Date.now();
 if(!v.error&&v.data&&v.data.version!=null)owShAdopt(id,v.data,t);return v}).finally(()=>{s.busy=!1});return pr}
 /* stop: sent at once, never waits for a publish, UNCONDITIONAL on the server, retries here until confirmed (survives unmount). The retry reuses the same number, so the server ignores a duplicate. */
-function owShStop(id,n){const s=owSh(id),k="ow_ride_loc_stop_"+id;if(n==null)n=++s.seq;s.stopN=n;s.tapSeq=n;owLs(k,"1");owLs("ow_ride_loc_off_"+id,"1");if(s.stopP){owShNote(s);return s.stopP}s.fail=!1;
+function owShStop(id,n){const s=owSh(id),k="ow_ride_loc_stop_"+id;if(n==null)n=++s.seq;s.stopN=n;s.tapSeq=n;if(owLs(k)!=="1")owLs("ow_ride_loc_ss_"+id,String(owShRd(id,s.drv).sess||""));owLs(k,"1");owLs("ow_ride_loc_off_"+id,"1");if(s.stopP){owShNote(s);return s.stopP}s.fail=!1;
 const alive=()=>s.tapSeq===s.stopN;
 s.stopP=(async()=>{try{for(;;){
 if(!alive())return;
@@ -67,7 +70,7 @@ if(!x.error){const t=Date.now();if(x.d&&x.d.version!=null)owShAdopt(id,x.d,t);
 if(x.d&&x.d.refused&&x.d.state==="on")owLs("ow_ride_loc_off_"+id,null);
 /* this Stop reached the server, but a newer On from another device arrived after it: the record is the truth */
 {const r2=owShRd(id,s.drv);if(alive()&&x.d&&x.d.version!=null&&r2.st==="on"&&r2.v>Number(x.d.version))owLs("ow_ride_loc_off_"+id,null)}
-if(s.stopN!==sent&&alive())continue;if(alive())owLs(k,null);s.tries=0;s.fail=!1;return}
+if(s.stopN!==sent&&alive())continue;if(alive()){owLs(k,null);owLs("ow_ride_loc_ss_"+id,null)}s.tries=0;s.fail=!1;return}
 s.fail=!0;owShNote(s);const n2=++s.tries;if(n2>12)return;
 await new Promise(r=>{s.wake=r;s.timer=setTimeout(r,Math.min(3e4,2e3*n2))});s.wake=null}}
 finally{s.stopP=null;owShNote(s)}})();owShNote(s);return s.stopP}
