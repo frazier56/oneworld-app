@@ -50,13 +50,36 @@ try{const n=owNativeGeo();
 if(n&&typeof n.getCurrentPosition==="function"){n.getCurrentPosition({enableHighAccuracy:!0,timeout:ms}).then(p=>fin(owPt(p)),()=>fin(null));return}
 if(!navigator.geolocation){fin(null);return}
 navigator.geolocation.getCurrentPosition(p=>fin(owPt(p)),()=>fin(null),{enableHighAccuracy:!0,timeout:ms,maximumAge:10000})}catch{fin(null)}})}
-function owGeoWatch(onPos,onErr){let stopped=!1,id=null;const n=owNativeGeo();
+function owGeoWatchFg(onPos,onErr){let stopped=!1,id=null;const n=owNativeGeo();
 if(n){try{n.watchPosition({enableHighAccuracy:!0,timeout:2e4,maximumAge:4e3},(p,e)=>{if(stopped)return;const v=owPt(p);if(e||!v){onErr&&onErr(e||{code:2});return}onPos(v)}).then(v=>{if(stopped){try{n.clearWatch({id:v})}catch{}}else id=v},e=>onErr&&onErr(e||{code:2}))}catch(e){onErr&&onErr({code:2})}
 return()=>{stopped=!0;if(id!=null){try{n.clearWatch({id})}catch{}}}}
 if(!navigator.geolocation){onErr&&onErr({code:2});return()=>{}}
 let w=null;try{w=navigator.geolocation.watchPosition(p=>{if(stopped)return;const v=owPt(p);v&&onPos(v)},e=>{if(!stopped)onErr&&onErr(e)},{enableHighAccuracy:!0,timeout:2e4,maximumAge:4e3})}catch{onErr&&onErr({code:2})}
 return()=>{stopped=!0;try{w!=null&&navigator.geolocation.clearWatch(w)}catch{}}}
-const OWLOC_OK="ow_ride_loc_ok_v1";
+/* ---- D4: native background location. In the Android/iOS app (Capacitor) with the BackgroundGeolocation plugin installed, the ride location keeps
+ publishing while the app is behind Waze / screen off. Android: foreground service of type location with a persistent notice. iOS: background location mode.
+ Everywhere else (browser, installed app WITHOUT the plugin = every app released before this one) nothing changes: owGeoWatchFg is the old watch. ---- */
+let owBgN=0,owBgQ=Promise.resolve(),owBgCur=null;
+function owBgOn(){return owBgN>0}
+function owBgPlugin(){try{const C=window.Capacitor;if(!C||typeof C.isNativePlatform!=="function"||!C.isNativePlatform())return null;
+if(typeof C.isPluginAvailable==="function"&&!C.isPluginAvailable("BackgroundGeolocation"))return null;
+const p=(C.Plugins&&C.Plugins.BackgroundGeolocation)||(typeof C.registerPlugin==="function"?C.registerPlugin("BackgroundGeolocation"):null);
+return p&&typeof p.start==="function"&&typeof p.stop==="function"?p:null}catch{return null}}
+function owBgPt(l){return l&&Number.isFinite(l.latitude)&&Number.isFinite(l.longitude)&&Math.abs(l.latitude)<=90&&Math.abs(l.longitude)<=180?{lat:l.latitude,lng:l.longitude,acc:Number.isFinite(l.accuracy)?l.accuracy:null}:null}
+function owBgDenied(e){return/NOT_AUTHORIZED|PERMISSION|denied/i.test(String(e&&e.code||"")+" "+String(e&&e.message||""))}
+/* start/stop go through ONE queue so a re-run (stop then start) can never be reordered; the plugin has one callback, routed to the newest watcher only */
+function owGeoWatchBg(bg,onPos,onErr,lang,fallback){let stopped=!1,fb=null;owBgN++;
+const q=f=>{owBgQ=owBgQ.then(f).catch(()=>{})},
+h=(l,e)=>{if(stopped)return;if(e){onErr&&onErr({code:owBgDenied(e)?1:2});return}const v=owBgPt(l);v&&onPos(v)},
+es=lang!=="en";
+q(async()=>{if(stopped)return;owBgCur=h;
+try{await bg.start({backgroundTitle:es?"OneRide: compartiendo su ubicación":"OneRide: sharing your location",backgroundMessage:es?"Solo durante este viaje. Abra la app para detenerlo.":"Only during this ride. Open the app to stop.",requestPermissions:!0,stale:!1,distanceFilter:0,minIntervalMs:5e3},(l,e)=>{const c=owBgCur;c&&c(l,e)})}
+catch(e){if(owBgCur===h)owBgCur=null;if(stopped)return;if(owBgDenied(e)){onErr&&onErr({code:1});return}fb=fallback()}});
+return()=>{if(stopped)return;stopped=!0;owBgN--;
+q(async()=>{if(owBgCur===h)owBgCur=null;try{await bg.stop()}catch{}});
+if(fb){try{fb()}catch{}fb=null}}}
+function owGeoWatch(onPos,onErr,lang){const bg=owBgPlugin();return bg?owGeoWatchBg(bg,onPos,onErr,lang,()=>owGeoWatchFg(onPos,onErr)):owGeoWatchFg(onPos,onErr)}
+const OWLOC_OK="ow_ride_loc_ok_v1",OWBG_OK="ow_ride_loc_bg_ok_v1";
 function owLs(k,v){try{if(v===void 0)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}return null}
 
 /* ---- D2b: driver shares location while On the way / Arrived / In progress ---- */
@@ -66,7 +89,7 @@ return he.createPortal(a.jsx("div",{ref,tabIndex:-1,"data-ow":"ride-share-sheet"
 a.jsx("p",{id:"ow-share-title",className:"text-[16px] font-extrabold",children:c(r,"Share your location with {0}?","¿Compartir su ubicación con {0}?",[i])}),
 a.jsx("p",{className:"mt-2 text-[14px] leading-snug opacity-75",children:c(r,"While you're on the way, {0} sees a dot for your car on a map and how many minutes away you are.","Mientras va en camino, {0} ve un punto con su carro en un mapa y cuántos minutos le faltan.",[i])}),
 a.jsx("p",{className:"mt-2 text-[13.5px] leading-snug opacity-75",children:t(r,"We only share it from On the way until the ride ends or is cancelled, then we delete it. You can stop any time.","Solo se comparte desde En camino hasta que el viaje termine o se cancele, y luego se borra. Puede detenerlo cuando quiera.")}),
-a.jsx("button",{type:"button",onClick:y,"data-ow":"ride-share-yes",className:"btn-primary mt-4 w-full",children:t(r,"Share my location","Compartir mi ubicación")}),
+owBgPlugin()&&a.jsx("p",{"data-ow":"ride-share-bg-disclosure",className:"mt-2 rounded-xl border p-2.5 text-[13.5px] font-semibold leading-snug",children:c(r,"OneRide collects your location in the background, even when the app is closed or not in use (for example while you use Waze), only from On the way until the ride ends or is cancelled and only while sharing is on. It is used for one thing: showing {0} where you are and how far you are. A notice stays on your screen while it runs.","OneRide recopila su ubicación en segundo plano, incluso cuando la app está cerrada o no se está usando (por ejemplo mientras usa Waze), solo desde En camino hasta que el viaje termine o se cancele y solo mientras el uso compartido esté activado. Se usa para una sola cosa: mostrarle a {0} dónde está y qué tan lejos está. Mientras funciona verá un aviso en su pantalla.",[i])}),a.jsx("button",{type:"button",onClick:y,"data-ow":"ride-share-yes",className:"btn-primary mt-4 w-full",children:t(r,"Share my location","Compartir mi ubicación")}),
 a.jsx("button",{type:"button",onClick:n,"data-ow":"ride-share-no",className:"ow-tap mt-2 min-h-[44px] w-full text-[14px] font-bold underline underline-offset-4",children:t(r,"Not now","Ahora no")})]})}),document.body)}
 /* ---- D2e: sharing is ENFORCED ON THE SERVER (ride_location_sharing). The phone cannot turn it back on by accident:
  only ride_share_start (explicit, or automatic once and never after a Stop) turns it on; ride_share_stop turns it off and deletes the point
@@ -99,7 +122,7 @@ function OwShare({ride:e,other:i,lang:r}){
 const id=e.id,drv=e.booked_driver_id||"",okK=OWLOC_OK+":"+drv,offK="ow_ride_loc_off_"+id,stopK="ow_ride_loc_stop_"+id,
 elig=e.status==="booked"&&!!e.driver_on_way_at||e.status==="in_progress",
 [,rerender]=m.useState(0),bump=()=>rerender(x=>x+1),
-okv=!!drv&&owLs(okK)==="1",offv=owLs(offK)==="1",pend=owLs(stopK)==="1",sfail=owSh(id).fail,
+okv=!!drv&&owLs(okK)==="1"&&(!owBgPlugin()||owLs(OWBG_OK+":"+drv)==="1"),offv=owLs(offK)==="1",pend=owLs(stopK)==="1",sfail=owSh(id).fail,
 [sheet,setSheet]=m.useState(!1),[st,setSt]=m.useState("idle"),[sn,setSn]=m.useState(0),srv=owSh(id).srv,stFail=owSh(id).sfail,
 lastSend=m.useRef(0),shown=m.useRef(!1),wasElig=m.useRef(!1);
 /* D2c: consent is stored per driver. D2d: the screen only reads shared per-ride state; "not sharing" shows once the stop is confirmed (pend clears), never before. */
@@ -112,14 +135,14 @@ owShStart(id,!1).then(()=>{if(alive&&owSh(id).sfail)tm=setTimeout(()=>setSn(x=>x
 return()=>{alive=!1;clearTimeout(tm)}},[elig,okv,offv,pend,id,drv,sn,srv]);
 m.useEffect(()=>{if(!elig||!okv||offv||pend||srv!=="on"){setSt("idle");return}
 let alive=!0;
-const stop=owGeoWatch(p=>{const now=Date.now();if(!alive||now-lastSend.current<5e3||document.visibilityState==="hidden")return;
+const stop=owGeoWatch(p=>{const now=Date.now();if(!alive||now-lastSend.current<5e3||document.visibilityState==="hidden"&&!owBgOn())return;
 const pr=owShPub(id,p.lat,p.lng,p.acc);if(!pr)return;lastSend.current=now;
 pr.then(({error:x})=>{if(!alive)return;if(x){const s=String(x.message||"")+(x.code||"");setSt(/sharing is off|not open|55000|not your ride|42501/i.test(s)?"idle":"retry")}else setSt("live")})},
-x=>{if(!alive)return;setSt(x&&x.code===1?"denied":"unavail")});
+x=>{if(!alive)return;setSt(x&&x.code===1?"denied":"unavail")},r);
 return()=>{alive=!1;stop()}},[elig,okv,offv,pend,id,drv,srv]);
 m.useEffect(()=>{if(wasElig.current&&!elig&&okv&&(!offv||owSh(id).srv==="on")){owLs(stopK,"1");bump();owShStop(id)}wasElig.current=elig},[elig]);
 if(!elig&&!pend)return null;
-function yes(){owLs(okK,"1");owLs(offK,null);setSheet(!1);bump();owShStart(id,!0)}
+function yes(){owLs(okK,"1");owLs(OWBG_OK+":"+drv,"1");owLs(offK,null);setSheet(!1);bump();owShStart(id,!0)}
 function no(){owLs(offK,"1");setSheet(!1);bump()}
 function stopNow(){owLs(offK,"1");owLs(stopK,"1");setSt("idle");bump();owShStop(id)}
 function retryNow(){owShRetry(id)}

@@ -1,0 +1,10 @@
+<!-- ios/App/App/Info.plist : add inside the top <dict> -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>OneRide uses your location during a ride you chose to share, so your rider can see where you are and how far you are.</string>
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+<string>OneRide keeps sharing your location while you use Waze or lock the screen, only during a ride you chose to share, until the ride ends or you tap Stop.</string>
+<key>UIBackgroundModes</key>
+<array>
+  <string>location</string>
+</array>
+<!-- Spanish (es.lproj/InfoPlist.strings): same keys, Spanish text. -->

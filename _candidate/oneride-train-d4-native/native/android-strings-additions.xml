@@ -1,0 +1,6 @@
+<!-- android/app/src/main/res/values/strings.xml : add inside <resources> -->
+<string name="capacitor_background_geolocation_notification_channel_name">Ride location sharing</string>
+<!-- android/app/src/main/res/values-es/strings.xml : create if missing -->
+<string name="capacitor_background_geolocation_notification_channel_name">Ubicación del viaje</string>
+<!-- The plugin merges FINE/COARSE location, FOREGROUND_SERVICE, FOREGROUND_SERVICE_LOCATION, POST_NOTIFICATIONS, WAKE_LOCK, RECEIVE_BOOT_COMPLETED
+     and its service (foregroundServiceType=location) into the app manifest by itself. We do NOT add ACCESS_BACKGROUND_LOCATION. -->

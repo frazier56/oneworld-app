@@ -1,0 +1,10 @@
+--- capacitor.config.json (vc23)
++++ capacitor.config.json (vc24)
+@@
+   "android": {
+     "allowMixedContent": false,
+     "captureInput": true,
+-    "webContentsDebuggingEnabled": false
++    "webContentsDebuggingEnabled": false,
++    "useLegacyBridge": true
+   },
