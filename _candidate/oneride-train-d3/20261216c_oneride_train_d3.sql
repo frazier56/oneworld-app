@@ -64,8 +64,8 @@ begin
   return n;
 end $$;
 
--- PUBLIC reader (anon allowed). Wrong, revoked, malformed or long-expired token => zero rows.
--- Ended rides (completed/cancelled) answer for 15 minutes with status only: no dot, no car, no plate, no destination.
+-- PUBLIC reader (anon allowed). Wrong, revoked, malformed or ended-ride token => zero rows.
+-- Returns NOTHING unless the ride is booked/in_progress AND D2e's server-side sharing state is ON for the booked driver. Ended rides: nothing.
 create or replace function public.ride_trip_public(p_token text)
 returns table(status text, ended boolean, driver_first text, car_make text, car_model text, car_colour text, car_plate text,
               lat double precision, lng double precision, located_at timestamptz, eta_min integer,
@@ -79,14 +79,10 @@ begin
   if not found then return; end if;
   select * into q from public.ride_requests where id = s.ride_id;
   if not found then return; end if;
-  if q.status in ('completed','cancelled') then
-    if coalesce(q.completed_at, q.cancelled_at, q.updated_at) > now() - interval '15 minutes' then
-      return query select q.status, true, null::text, null::text, null::text, null::text, null::text,
-        null::double precision, null::double precision, null::timestamptz, null::int, null::double precision, null::double precision, null::text;
-    end if;
-    return;
-  end if;
+  -- Ended, cancelled or anything not live: NOTHING (no status-only answer, no grace window). Wrong token and ended ride look the same.
   if q.status not in ('booked','in_progress') then return; end if;
+  -- D2e: nothing at all unless the booked driver's location sharing is ON on the server (Stop, ride end or a driver change turn it off).
+  if not exists (select 1 from public.ride_location_sharing z where z.ride_id = q.id and z.sharing and z.driver_id = q.booked_driver_id) then return; end if;
   select split_part(trim(p.full_name), ' ', 1) into fn from public.profiles p where p.id = q.booked_driver_id;
   select * into v from public.ride_vehicles w where w.owner_id = q.booked_driver_id
    order by (w.verified_at is not null) desc, w.updated_at desc limit 1;

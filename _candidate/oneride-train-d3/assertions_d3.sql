@@ -44,6 +44,11 @@ begin
   reset role;
   -- anon reads by token: whitelist columns only
   set local role anon;
+  select count(*) into n from public.ride_trip_public(t); if n <> 0 then reset role; raise exception 'PROOF_FAIL answers while sharing is off (no state row) % rows', n; end if;
+  reset role;
+  delete from public.ride_location_sharing where ride_id=rid;
+  insert into public.ride_location_sharing (ride_id, driver_id, sharing, consent_at) values (rid, coalesce(drv, rider), true, now());
+  set local role anon;
   select count(*) into n from public.ride_trip_public(t); if n <> 1 then reset role; raise exception 'PROOF_FAIL anon read % rows', n; end if;
   select * into r from public.ride_trip_public(t);
   reset role;
@@ -53,6 +58,15 @@ begin
   insert into public.ride_driver_location (ride_id, driver_id, lat, lng) values (rid, coalesce(drv, rider), 6.21, -75.57);
   set local role anon; select * into r from public.ride_trip_public(t); reset role;
   if r.lat is null or r.status <> 'booked' or r.ended then raise exception 'PROOF_FAIL live dot'; end if;
+  update public.ride_location_sharing set sharing=false where ride_id=rid;
+  set local role anon; select count(*) into n from public.ride_trip_public(t); reset role;
+  if n <> 0 then raise exception 'PROOF_FAIL answers after Stop'; end if;
+  update public.ride_location_sharing set sharing=true, driver_id=stranger where ride_id=rid;
+  set local role anon; select count(*) into n from public.ride_trip_public(t); reset role;
+  if n <> 0 then raise exception 'PROOF_FAIL answers for another driver state'; end if;
+  update public.ride_location_sharing set driver_id=coalesce(drv, rider) where ride_id=rid;
+  set local role anon; select count(*) into n from public.ride_trip_public(t); reset role;
+  if n <> 1 then raise exception 'PROOF_FAIL not back after sharing on'; end if;
   -- the function's output columns are exactly the whitelist (no phone/email/rider/payment/pickup)
   select count(*) into n from pg_proc p, unnest(p.proargnames) a where p.proname='ride_trip_public' and a ~* '(phone|email|rider|pay|pickup|amount|stripe|price)';
   if n <> 0 then raise exception 'PROOF_FAIL non-whitelisted output column'; end if;
@@ -69,18 +83,18 @@ begin
   if n < 1 then raise exception 'PROOF_FAIL revoke count %', n; end if;
   set local role anon; select count(*) into n from public.ride_trip_public(t); reset role;
   if n <> 0 then raise exception 'PROOF_FAIL revoked link still answers'; end if;
-  -- new link, then the ride is cancelled: status only, no dot/car/plate/destination, location row gone
   set local role authenticated; t2 := public.ride_trip_share_create(rid); reset role;
   if t2 = t then raise exception 'PROOF_FAIL token reused after revoke'; end if;
+  set local role anon; select count(*) into n from public.ride_trip_public(t2); reset role;
+  if n <> 1 then raise exception 'PROOF_FAIL new link not live'; end if;
   update public.ride_requests set status='cancelled', cancelled_at=now() where id=rid;
   select count(*) into n from public.ride_driver_location where ride_id=rid; if n <> 0 then raise exception 'PROOF_FAIL location kept after cancel'; end if;
-  set local role anon; select * into r from public.ride_trip_public(t2); reset role;
-  if r.status is distinct from 'cancelled' or r.ended is not true or r.lat is not null or r.car_plate is not null or r.driver_first is not null or r.drop_lat is not null or r.drop_label is not null
-    then raise exception 'PROOF_FAIL leak after end'; end if;
-  -- 15 minutes after the end the link is dead
-  update public.ride_requests set cancelled_at = now() - interval '20 minutes', updated_at = now() - interval '20 minutes' where id=rid;
+  select count(*) into n from public.ride_location_sharing where ride_id=rid and sharing; if n <> 0 then raise exception 'PROOF_FAIL sharing still on after cancel'; end if;
   set local role anon; select count(*) into n from public.ride_trip_public(t2); reset role;
-  if n <> 0 then raise exception 'PROOF_FAIL link alive after grace'; end if;
+  if n <> 0 then raise exception 'PROOF_FAIL answers after cancel'; end if;
+  update public.ride_location_sharing set sharing=true where ride_id=rid;
+  set local role anon; select count(*) into n from public.ride_trip_public(t2); reset role;
+  if n <> 0 then raise exception 'PROOF_FAIL answers on cancelled ride with sharing on'; end if;
   -- cannot create on an ended ride
   set local role authenticated;
   begin perform public.ride_trip_share_create(rid); reset role; raise exception 'PROOF_FAIL create on ended ride';
