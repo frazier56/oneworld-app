@@ -59,8 +59,8 @@ dest=own&&own.lat!=null?own:geo&&geo.k===gk?geo:null,pLat=dest?dest.lat:null,pLn
 m.useEffect(()=>{lastAt.current=0;ver.current={ver:0};if(!show){setLoc(null);return}
 let dead=!1;const tick=()=>{if(document.visibilityState==="hidden")return;const my=++seq.current;
 Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d,okr0=owRdAccept(ver.current,row);if(!okr0)return;const okr=!!(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)),ts=okr?Date.parse(row.updated_at):NaN,sn=okr?Date.parse(row.server_now):NaN;if(Number.isFinite(sn))skew.current=sn-Date.now();if(okr&&Number.isFinite(ts)){if(ts<lastAt.current)return;lastAt.current=ts}setLoc(okr?row:null);setNow(Date.now())},()=>{})};
-tick();const iv=setInterval(tick,6e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);
-return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis)}},[show,e.id]);
+tick();const iv=setInterval(tick,6e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);window.addEventListener("focus",vis);window.addEventListener("online",vis);
+return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis);window.removeEventListener("focus",vis);window.removeEventListener("online",vis)}},[show,e.id]);
 m.useEffect(()=>{seqE.current++;dir.current={t:0,k:""};setEtaD(null);setKmD(null);setPath(null)},[dk,e.id]);
 m.useEffect(()=>{if(!show||own&&own.lat!=null||!own||!own.label){return}let dead=!1;
 owGeocode(own.label,"co").then(v=>{if(!dead&&v)setGeo({...v,k:gk})});return()=>{dead=!0}},[show,gk]);

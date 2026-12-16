@@ -6,7 +6,7 @@ const sh=c=>cp.execSync(c,{cwd:R,maxBuffer:1<<28}).toString();
 const rep=(s,a,b,n=1)=>{const c=s.split(a).length-1;if(c!==n)throw new Error("expected "+n+" got "+c+" for: "+a.slice(0,100));return s.split(a).join(b)};
 const hash=s=>cr.createHash("sha256").update(s).digest("base64url").slice(0,8).replace(/[-_]/g,"x");
 const src=n=>fs.readFileSync(R+"_candidate/oneride-train-d3/src/"+n,"utf8");
-const OLD={ps:"PriceStepper-XjqwoRxw.js",rq:"Request-YMgtfi9I.js",rd:"RideDetail-8YxQzrKs.js"};
+const OLD={ps:"PriceStepper-XjqwoRxw.js",rq:"Request-YMgtfi9I.js",rd:"RideDetail-jz1KlaLD.js"};
 // 1. PriceStepper: live-traffic hook with labelled estimate, price line, Waze-with-coordinates link, same drivingOptions on the drawn route
 let ps=sh("git show "+BASE+":"+OLD.ps);
 {const i=ps.indexOf("function q(e,r,a,t){"),j=ps.indexOf("const O=(e,r,a)=>");if(i<0||j<i)throw new Error("ps bounds");ps=ps.slice(0,i)+src("ps_hook.js")+ps.slice(j)}

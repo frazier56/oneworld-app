@@ -69,6 +69,8 @@ a.jsx("p",{className:"mt-2 text-[13.5px] leading-snug opacity-75",children:t(r,"
 a.jsx("button",{type:"button",onClick:y,"data-ow":"ride-share-yes",className:"btn-primary mt-4 w-full",children:t(r,"Share my location","Compartir mi ubicación")}),
 a.jsx("button",{type:"button",onClick:n,"data-ow":"ride-share-no",className:"ow-tap mt-2 min-h-[44px] w-full text-[14px] font-bold underline underline-offset-4",children:t(r,"Not now","Ahora no")})]})}),document.body)}
 /*OWCORE-BEGIN*/
+/* ---- D2i (on top of D2h): an explicit Share/Stop is the driver's intent for THIS document and THIS tap. It is never stored across a reload and never re-sent under a new id (owShBoot drops it);
+ a screen always shows what the SERVER says (owShRead on load, focus, visible, online and every 5 s while open), applied only if its version is not older than the highest seen. ---- */
 /* ---- D2h: location sharing ordered by the SERVER, never by a device clock. The server numbers every state change (version); every reply carries {state,session,version,session_age_ms}.
  This phone keeps ONE shared record per ride (localStorage ow_ride_srv_<ride>, read by every tab); a reply may only move it FORWARD (higher version).
  Stop and an explicit Share are UNCONDITIONAL (arrival order at the server decides). Each tab numbers its own Share/Stop commands 1,2,3 (a counter, no clock) with a per-tab client id: the server ignores a duplicate or older command of the same client.
@@ -84,13 +86,24 @@ function owShKey(id){return"ow_ride_srv_"+id}
 function owShRd(id,drv){try{const j=JSON.parse(owLs(owShKey(id))||"null");if(j&&Number.isFinite(j.v)&&String(j.drv||"")===String(drv||""))return j}catch{}return{v:0,st:null,sess:null,t0:0,drv:String(drv||"")}}
 /* a reply moves the record forward only. Equal or lower version = old news, ignored. t0 = when this session began, in THIS phone's clock (receive time minus the age the server reported). */
 function owShAdopt(id,r,tRecv){const s=owSh(id);if(!r||r.version==null||!Number.isFinite(Number(r.version)))return!1;
-const v=Number(r.version),cur=owShRd(id,s.drv);if(v<=cur.v)return!1;
+const v=Number(r.version),cur=owShRd(id,s.drv);if(v<=0||v<=cur.v)return!1;
 const on=r.state==="on"&&!!r.session,age=Number.isFinite(Number(r.session_age_ms))?Math.max(0,Number(r.session_age_ms)):0,rec=JSON.stringify({v,st:on?"on":"off",sess:on?r.session:null,t0:on?tRecv-age:0,drv:String(s.drv||"")});
 owLs(owShKey(id),rec);for(let i=0;i<3;i++){const x=owShRd(id,s.drv);if(x.v>=v)break;owLs(owShKey(id),rec)}
 try{window.dispatchEvent(new Event("storage"))}catch{}
 /* a newer On from the server (another device shared after this phone stopped) is the truth: stop claiming Off, unless this phone has a Stop of its own still in flight */
 if(on&&owLs("ow_ride_loc_stop_"+id)!=="1"&&owLs("ow_ride_loc_off_"+id)==="1")owLs("ow_ride_loc_off_"+id,null);
 owShNote(s);return!0}
+/* D2i: once per document. A stored pending Stop (from before a reload) is NEVER re-sent: it is dropped here. What the screen shows then comes from the server (owShRead). */
+function owShBoot(id){const s=owSh(id);if(s.booted)return;s.booted=!0;if(!s.stopP)owLs("ow_ride_loc_stop_"+id,null);owShNote(s)}
+/* D2i: what the server says, with no side effect (ride_share_state is read-only). Single flight. A failed read changes nothing. */
+function owShRead(id){const s=owSh(id);if(s.readP)return s.readP;s.lastRead=Date.now();
+s.readP=Promise.resolve().then(()=>OWS.rpc("ride_share_state",{p_request:id})).then(v=>v||{},er=>({error:er||{}})).then(v=>{const t=Date.now();
+if(v.error||!v.data||v.data.version==null)return;owShAdopt(id,v.data,t);owShReconcile(id)}).finally(()=>{s.readP=null;owShNote(s)});return s.readP}
+/* the highest version seen says On and this document has no Stop of its own in flight: stop claiming Off (the server never got that Stop, or another device shared after it) */
+function owShReconcile(id){const s=owSh(id);if(s.stopP||owLs("ow_ride_loc_stop_"+id)==="1")return;
+if(owShRd(id,s.drv).st==="on"&&owLs("ow_ride_loc_off_"+id)==="1"){owLs("ow_ride_loc_off_"+id,null);owShNote(s)}}
+/* focus / visible / online / the 5 s poll all call this: at most one read a second */
+function owShPoke(id){const s=owSh(id);if(s.readP)return s.readP;if(Date.now()-(s.lastRead||0)<1e3)return Promise.resolve();return owShRead(id)}
 /* what the screen and the GPS watch may do right now (one answer, from the shared record + this phone's own flags): the session id to publish with, or null */
 function owShArmed(id,drv,elig,okKey){if(!elig||owLs(okKey)!=="1"||owLs("ow_ride_loc_off_"+id)==="1"||owLs("ow_ride_loc_stop_"+id)==="1")return null;const r=owShRd(id,drv);return r.st==="on"&&r.sess?r.sess:null}
 /* start. force=false is the automatic start / join: it carries the version this tab last saw and the server refuses it if anything newer happened (a Stop!).
@@ -142,14 +155,16 @@ function OwShare({ride:e,other:i,lang:r}){
 const id=e.id,drv=e.booked_driver_id||"",okK=OWLOC_OK+":"+drv,offK="ow_ride_loc_off_"+id,stopK="ow_ride_loc_stop_"+id,
 elig=e.status==="booked"&&!!e.driver_on_way_at||e.status==="in_progress",
 [,rerender]=m.useState(0),bump=()=>rerender(x=>x+1);
-owSh(id).drv=drv;
+owSh(id).drv=drv;owShBoot(id);
 const okv=!!drv&&owLs(okK)==="1",rec=owShRd(id,drv),srvOff=rec.st==="off",offv=owLs(offK)==="1"||srvOff,pend=owLs(stopK)==="1",sfail=owSh(id).fail,
 [sheet,setSheet]=m.useState(!1),[st,setSt]=m.useState("idle"),[sn,setSn]=m.useState(0),stFail=owSh(id).sfail,
 sess=owShArmed(id,drv,elig,okK),
 lastSend=m.useRef(0),shown=m.useRef(!1),wasElig=m.useRef(!1);
 /* the screen only READS the shared record; "not sharing" shows once the stop is confirmed (pend clears), never before. */
 m.useEffect(()=>{const s=owSh(id);s.subs.add(bump);window.addEventListener("storage",bump);return()=>{s.subs.delete(bump);window.removeEventListener("storage",bump)}},[id]);
-m.useEffect(()=>{lastSend.current=0;shown.current=!1;bump();if(owLs(stopK)==="1")owShRetry(id)},[id,drv]);
+m.useEffect(()=>{lastSend.current=0;shown.current=!1;bump();if(drv)owShRead(id)},[id,drv]);
+/* D2i: the screen follows the server: read on load (above), on focus / visible / online, and every 5 s while the page is open. No tap needed. */
+m.useEffect(()=>{if(!drv)return;const poke=()=>{owShPoke(id)},vis=()=>{document.visibilityState==="visible"&&poke()},iv=setInterval(()=>{document.visibilityState!=="hidden"&&poke()},5e3);document.addEventListener("visibilitychange",vis);window.addEventListener("focus",poke);window.addEventListener("online",poke);return()=>{clearInterval(iv);document.removeEventListener("visibilitychange",vis);window.removeEventListener("focus",poke);window.removeEventListener("online",poke)}},[id,drv]);
 m.useEffect(()=>{if(elig&&!okv&&!offv&&!pend&&!shown.current){shown.current=!0;setSheet(!0)}},[elig,okv,offv,pend,id,drv]);
 /* automatic start (never after a Stop, never when the record says Off); retry quietly if it fails */
 m.useEffect(()=>{if(!elig||!okv||offv||pend||rec.st==="on")return;let alive=!0,tm=0;
@@ -265,8 +280,8 @@ dest=own&&own.lat!=null?own:geo&&geo.k===gk?geo:null,pLat=dest?dest.lat:null,pLn
 m.useEffect(()=>{lastAt.current=0;ver.current={ver:0};if(!show){setLoc(null);return}
 let dead=!1;const tick=()=>{if(document.visibilityState==="hidden")return;const my=++seq.current;
 Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d,okr0=owRdAccept(ver.current,row);if(!okr0)return;const okr=!!(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)),ts=okr?Date.parse(row.updated_at):NaN,sn=okr?Date.parse(row.server_now):NaN;if(Number.isFinite(sn))skew.current=sn-Date.now();if(okr&&Number.isFinite(ts)){if(ts<lastAt.current)return;lastAt.current=ts}setLoc(okr?row:null);setNow(Date.now())},()=>{})};
-tick();const iv=setInterval(tick,6e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);
-return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis)}},[show,e.id]);
+tick();const iv=setInterval(tick,6e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);window.addEventListener("focus",vis);window.addEventListener("online",vis);
+return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis);window.removeEventListener("focus",vis);window.removeEventListener("online",vis)}},[show,e.id]);
 m.useEffect(()=>{seqE.current++;dir.current={t:0,k:""};setEtaD(null);setKmD(null);setPath(null)},[dk,e.id]);
 m.useEffect(()=>{if(!show||own&&own.lat!=null||!own||!own.label){return}let dead=!1;
 owGeocode(own.label,"co").then(v=>{if(!dead&&v)setGeo({...v,k:gk})});return()=>{dead=!0}},[show,gk]);

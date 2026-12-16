@@ -1,0 +1,14 @@
+const {PGlite}=require("/tmp/tools/node_modules/@electric-sql/pglite"),fs=require("fs"),path=require("path");
+(async()=>{const db=new PGlite();
+await db.exec(`create role anon; create role authenticated; create schema auth;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claims',true)::json->>'sub','')::uuid $$;
+create table public.profiles(id uuid primary key);
+create table public.ride_requests(id uuid primary key, rider_id uuid, booked_driver_id uuid, status text, driver_on_way_at timestamptz, pickup jsonb);
+create table public.ride_location_sharing(ride_id uuid primary key references public.ride_requests(id) on delete cascade, driver_id uuid not null, sharing boolean not null default false, consent_at timestamptz, stopped_at timestamptz, updated_at timestamptz not null default now(), session_id uuid);
+create table public.ride_driver_location(ride_id uuid primary key, driver_id uuid not null, lat double precision not null, lng double precision not null, accuracy_m real, updated_at timestamptz not null default now(), session_id uuid);
+insert into public.profiles values (gen_random_uuid()),(gen_random_uuid()),(gen_random_uuid());
+insert into public.ride_requests select gen_random_uuid(),(select id from public.profiles order by id limit 1),null,'booked',null,null;
+grant usage on schema public,auth to authenticated; grant execute on function auth.uid() to authenticated;`);
+await db.exec(fs.readFileSync("../20261216e_oneride_train_d2g.sql","utf8").replace(/^\s*(begin|commit);\s*$/gim,""));
+await db.exec("create trigger ow_cleanup after update on public.ride_requests for each row execute function public.ride_location_cleanup();");
+try{await db.exec("begin;"+fs.readFileSync("../20261216e_proof.sql","utf8"))}catch(e){console.log(String(e.message).slice(0,300))}})();
