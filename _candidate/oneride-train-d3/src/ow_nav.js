@@ -51,12 +51,12 @@ bad&&a.jsx("p",{role:"alert",className:"text-[13px] font-bold text-rose-600 dark
 function OwLiveMap({ride:e,other:i,lang:r}){
 const inP=e.status==="in_progress",show=e.status==="booked"&&!!e.driver_on_way_at||inP,arrived=!inP&&!!e.driver_arrived_at,
 [loc0,setLoc]=m.useState(null),[now,setNow]=m.useState(()=>Date.now()),[etaD,setEtaD]=m.useState(null),[kmD,setKmD]=m.useState(null),[path,setPath]=m.useState(null),[geo,setGeo]=m.useState(null),[mapOk,setMapOk]=m.useState(!0),
-box=m.useRef(null),mp=m.useRef(null),seq=m.useRef(0),seqE=m.useRef(0),lastAt=m.useRef(0),skew=m.useRef(0),dir=m.useRef({t:0,k:""}),dark=OWTH().theme==="dark",
+box=m.useRef(null),mp=m.useRef(null),seq=m.useRef(0),seqE=m.useRef(0),lastAt=m.useRef(0),ver=m.useRef({ver:0}),skew=m.useRef(0),dir=m.useRef({t:0,k:""}),dark=OWTH().theme==="dark",
 dk=inP?"d":"p",raw=(inP?e.dropoff:e.pickup)||{},own=owNavPt(raw),gk=dk+"|"+(own&&own.label||""),
 dest=own&&own.lat!=null?own:geo&&geo.k===gk?geo:null,pLat=dest?dest.lat:null,pLng=dest?dest.lng:null;
-m.useEffect(()=>{lastAt.current=0;if(!show){setLoc(null);return}
+m.useEffect(()=>{lastAt.current=0;ver.current={ver:0};if(!show){setLoc(null);return}
 let dead=!1;const tick=()=>{if(document.visibilityState==="hidden")return;const my=++seq.current;
-Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d,okr=!!(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)),ts=okr?Date.parse(row.updated_at):NaN,sn=okr?Date.parse(row.server_now):NaN;if(Number.isFinite(sn))skew.current=sn-Date.now();if(okr&&Number.isFinite(ts)){if(ts<lastAt.current)return;lastAt.current=ts}setLoc(okr?row:null);setNow(Date.now())},()=>{})};
+Promise.resolve(OWS.rpc("ride_driver_location_get",{p_request:e.id})).then(({data:d,error:x})=>{if(dead||my!==seq.current||x)return;const row=Array.isArray(d)?d[0]:d,okr0=owRdAccept(ver.current,row);if(!okr0)return;const okr=!!(row&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)),ts=okr?Date.parse(row.updated_at):NaN,sn=okr?Date.parse(row.server_now):NaN;if(Number.isFinite(sn))skew.current=sn-Date.now();if(okr&&Number.isFinite(ts)){if(ts<lastAt.current)return;lastAt.current=ts}setLoc(okr?row:null);setNow(Date.now())},()=>{})};
 tick();const iv=setInterval(tick,6e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);
 return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis)}},[show,e.id]);
 m.useEffect(()=>{seqE.current++;dir.current={t:0,k:""};setEtaD(null);setKmD(null);setPath(null)},[dk,e.id]);

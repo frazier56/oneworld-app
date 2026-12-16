@@ -1,6 +1,6 @@
 // D3 ride-screen hostile tests: Waze/Maps hand-off, auto-open once, live map to drop-off, Share trip.
 const C=require("./common"),{H,ok,done,ROOT,T0,fakeMaps,loc,leg}=C;
-const base=C.execSync("git show bebbd167d09b808df4f7bb0283c8269be0f727ce:RideDetail-8xR8w93B.js",{cwd:ROOT,maxBuffer:1<<28}).toString();
+const base=C.execSync("git show 0a433be91a36f1b5d11e30f97830c458671b3719:RideDetail-UedwLjl7.js",{cwd:ROOT,maxBuffer:1<<28}).toString();
 const nav=H.fs.readFileSync(ROOT+"_candidate/oneride-train-d3/src/ow_nav.js","utf8");
 let pre=base.slice(base.indexOf("const OWQ_T="),base.indexOf("function OwLiveMap({ride:e,other:i,lang:r}){"));
 const must=(s,a,b)=>{if(s.split(a).length!==2)throw new Error("anchor "+a);return s.replace(a,b)};
