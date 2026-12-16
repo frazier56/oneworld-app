@@ -1,0 +1,5 @@
+const fs=require("fs");const css=fs.readFileSync("/tmp/d2b/index-1Hkh30z7.css","utf8");
+const esc=t=>t.replace(/([^a-zA-Z0-9_-])/g,"\\$1");
+const pairs=[["Drivers-WFBicNyb.js","Drivers.orig.js"],["Home-TLrHK5hm.js","Home.orig.js"],["Request-6sqAxFOz.js","Request.orig.js"],["RideDetail-op5n9kg6.js","Ride.orig.js"],["PriceStepper-DEtu9nDD.js","Price.orig.js"],["Vehicle-UoOojw9v.js",null],["PlacesAny-I7PTbenT.js","PlacesAny.orig.js"]];
+const toks=s=>{const o=new Set();for(const m of s.matchAll(/className:(?:`([^`]*)`|"([^"]*)")/g)){const v=(m[1]||m[2]||"").replace(/\$\{[^}]*\}/g," ");v.split(/\s+/).filter(Boolean).forEach(x=>o.add(x))}for(const m of s.matchAll(/"((?:[a-z0-9:\/\[\]\.!-]+ )+[a-z0-9:\/\[\]\.!-]+)"/g))m[1].split(" ").forEach(x=>o.add(x));return o};
+for(const [n,o] of pairs){const a=toks(fs.readFileSync("/tmp/d2b/"+n,"utf8")),b=o?toks(fs.readFileSync("/tmp/d2bwork/"+o,"utf8")):new Set();const miss=[];for(const t of a){if(b.has(t))continue;if(/^(ow-|input|card|btn-)/.test(t))continue;if(!css.includes("."+esc(t)))miss.push(t)}console.log(n,miss.join(" "))}

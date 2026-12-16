@@ -24,7 +24,6 @@ def hostinfo(pg):
     return pg.evaluate("""async()=>{const sh=await (await fetch('/index-DpAwH6VP.js',{cache:'force-cache'})).text();const m=/index-[A-Za-z0-9_-]+\\.js/.exec(sh);const h=m?m[0]:null;let id=null;if(h){const t=await (await fetch('/'+h,{cache:'force-cache'})).text();const x=/u2="([^"]+)"/.exec(t);id=x&&x[1]}return {shim:sh.slice(0,60),host:h,id}}""")
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']);c=b.new_context(viewport={'width':390,'height':780})
-    c.route('**/auth.oneworldlabs.ai/**',lambda rt:rt.fulfill(status=200,content_type='application/json',headers={'access-control-allow-origin':'*'},body='{}'))
     pg=c.new_page();errs=[];nav=[]
     pg.on('pageerror',lambda e:errs.append(str(e)[:100]));pg.on('framenavigated',lambda f:nav.append(f.url.split('8779')[-1][:40]) if f==pg.main_frame else None)
     pg.goto('http://127.0.0.1:8779/',wait_until='load');time.sleep(3)
