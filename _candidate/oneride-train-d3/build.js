@@ -1,7 +1,7 @@
 // Train D3: Waze/Maps hand-off, rider live map to drop-off, Share trip (public /trip/:token page), live-traffic route preview with price.
 // Reads the D2d chunks from git (BASE) and writes new content-hashed chunks, the host in place, app-version.json, names.json.
 const fs=require("fs"),cp=require("child_process"),cr=require("crypto");
-const R=process.env.ROOT||"/tmp/d3/",ID="20261217140000-traind3",AT="2026-12-17T14:00:00.000Z",BASE="0a433be91a36f1b5d11e30f97830c458671b3719";
+const R=process.env.ROOT||"/tmp/d3/",ID=process.env.ID||"20261217160000-traind3c",AT=process.env.AT||"2026-12-17T16:00:00.000Z",BASE=process.env.BASE||"0a433be91a36f1b5d11e30f97830c458671b3719",BASEID=process.env.BASEID||"20261217120000-traind2g";
 const sh=c=>cp.execSync(c,{cwd:R,maxBuffer:1<<28}).toString();
 const rep=(s,a,b,n=1)=>{const c=s.split(a).length-1;if(c!==n)throw new Error("expected "+n+" got "+c+" for: "+a.slice(0,100));return s.split(a).join(b)};
 const hash=s=>cr.createHash("sha256").update(s).digest("base64url").slice(0,8).replace(/[-_]/g,"x");
@@ -39,7 +39,7 @@ const RD="RideDetail-"+hash(rd)+".js";
 const tp=src("trip_page.js"),TP="TripShare-"+hash(tp)+".js";
 // 5. Host in place
 let host=sh("git show "+BASE+":index-WguBc3sX.js");
-host=rep(host,OLD.ps,PS,1);host=rep(host,OLD.rq,RQ,2);host=rep(host,OLD.rd,RD,2);host=rep(host,"20261217120000-traind2g",ID);
+host=rep(host,OLD.ps,PS,1);host=rep(host,OLD.rq,RQ,2);host=rep(host,OLD.rd,RD,2);host=rep(host,BASEID,ID);
 host=rep(host,'UZ=m.lazy(()=>Y(()=>import("./UatPortal-B-0k7bQ5.js")','TSH=m.lazy(()=>Y(()=>import("./'+TP+'"),[])),UZ=m.lazy(()=>Y(()=>import("./UatPortal-B-0k7bQ5.js")');
 host=rep(host,'a.jsx(O,{path:"/uat",','a.jsx(O,{path:"/trip/:token",element:a.jsx(Ke,{config:mt,bare:!0,skipTerms:!0,skipSetup:!0,publicPaths:[/^\\/trip\\/[^/]+\\/?$/],children:a.jsx(m.Suspense,{fallback:a.jsx(Rt,{}),children:a.jsx(TSH,{})})})}),a.jsx(O,{path:"/uat",');
 for(const o of Object.values(OLD))sh("git rm -q -f -- "+o);

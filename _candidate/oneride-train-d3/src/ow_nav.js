@@ -1,5 +1,7 @@
 /* ---- D3: hand-off to Waze / Google Maps, live map to the drop-off, Share trip ---- */
 const OWSITE="https://app.oneworldlabs.ai";
+/* one cutoff rule for signed-in and public: dim after 90 s, remove after 5 min (public page: trip_page.js GONE_S; server: ride_trip_public 5 min) */
+const OW_STALE_S=90,OW_GONE_S=300;
 function owNavPt(p){if(!p||typeof p!=="object")return null;const label=typeof p.label==="string"?p.label.trim().slice(0,200):"",
 has=p.lat!=null&&p.lng!=null&&p.lat!==""&&p.lng!=="",lat=has?Number(p.lat):NaN,lng=has?Number(p.lng):NaN,
 ok=has&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&!(lat===0&&lng===0);
@@ -63,7 +65,7 @@ m.useEffect(()=>{seqE.current++;dir.current={t:0,k:""};setEtaD(null);setKmD(null
 m.useEffect(()=>{if(!show||own&&own.lat!=null||!own||!own.label){return}let dead=!1;
 owGeocode(own.label,"co").then(v=>{if(!dead&&v)setGeo({...v,k:gk})});return()=>{dead=!0}},[show,gk]);
 m.useEffect(()=>{if(!show)return;const iv=setInterval(()=>setNow(Date.now()),5e3);return()=>clearInterval(iv)},[show]);
-const ts0=loc0?Date.parse(loc0.updated_at):NaN,age0=loc0?(Number.isFinite(ts0)?Math.max(0,(now+skew.current-ts0)/1e3):1e9):null,gone=age0!=null&&age0>300,loc=gone?null:loc0,ageS=gone?null:age0,stale=ageS!=null&&ageS>90,
+const ts0=loc0?Date.parse(loc0.updated_at):NaN,age0=loc0?(Number.isFinite(ts0)?Math.max(0,(now+skew.current-ts0)/1e3):1e9):null,gone=age0!=null&&age0>OW_GONE_S,loc=gone?null:loc0,ageS=gone?null:age0,stale=ageS!=null&&ageS>OW_STALE_S,
 lat=loc?loc.lat:null,lng=loc?loc.lng:null;
 m.useEffect(()=>{if(!show||arrived||lat==null||pLat==null||stale)return;const dd=pLat.toFixed(5)+","+pLng.toFixed(5),k=lat.toFixed(4)+","+lng.toFixed(4)+">"+dd,n=Date.now();if(dir.current.k===k||n-dir.current.t<45e3&&dir.current.d===dd)return;dir.current={t:n,k,d:dd};const my=++seqE.current;
 OWMAPS().then(g=>new g.maps.DirectionsService().route({origin:{lat,lng},destination:{lat:pLat,lng:pLng},travelMode:g.maps.TravelMode.DRIVING,drivingOptions:{departureTime:new Date(Date.now()+6e4),trafficModel:"bestguess"}})).then(res=>{if(my!==seqE.current)return;const rt=res&&res.routes&&res.routes[0],l=rt&&rt.legs&&rt.legs[0],s=l&&(l.duration_in_traffic||l.duration);
@@ -86,7 +88,7 @@ if(!show)return null;
 const eta=loc&&!arrived&&!stale?etaD??(Number.isFinite(loc.eta_min)?loc.eta_min:null):null,
 mins=ageS!=null?String(Math.max(1,Math.round(ageS/60))):"1",
 line=arrived?c(r,"{0} has arrived.","{0} llegó.",[i]):!loc?(inP?c(r,"{0} is driving you. The map shows up once their location is shared.","{0} lo lleva. El mapa aparece cuando comparta su ubicación.",[i]):c(r,"{0} is on the way. The map shows up once their location is shared.","{0} va en camino. El mapa aparece cuando comparta su ubicación.",[i])):
-stale?c(r,"{0}'s location was last updated {1} min ago.","La ubicación de {0} se actualizó hace {1} min.",[i,mins]):
+stale?c(r,"{0}'s location was last updated {1} min ago. The dot is removed after 5 minutes without an update.","La ubicación de {0} se actualizó hace {1} min. El punto se quita tras 5 minutos sin actualización.",[i,mins]):
 eta!=null?(inP?(kmD!=null?c(r,"{1} min to the drop-off · {2} km","{1} min al destino · {2} km",[i,String(eta),owKm(kmD)]):c(r,"{1} min to the drop-off","{1} min al destino",[i,String(eta)])):c(r,"{0} is {1} min away.","{0} está a {1} min.",[i,String(eta)])):
 (inP?c(r,"{0} is driving you.","{0} lo lleva.",[i]):c(r,"{0} is on the way.","{0} va en camino.",[i]));
 return a.jsxs("div",{className:"space-y-2","data-ow":"ride-live",children:[

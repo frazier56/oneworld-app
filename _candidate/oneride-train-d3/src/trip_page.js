@@ -1,7 +1,7 @@
 import{j as a,a as m,s as OWS,bN as OWMAPS}from"./index-DpAwH6VP.js";
 /* Public, read-only live trip page (D3). No sign-in. Shows only what ride_trip_public returns. */
 const ES=/^es/i.test(String(navigator.language||"")),T=(en,es)=>ES?es:en;
-const TOK=/^[0-9a-f]{64}$/,STALE_S=90;
+const TOK=/^[0-9a-f]{64}$/,STALE_S=90,GONE_S=300; /* one rule, same as the signed-in rider map (ow_nav.js): dim after 90 s, remove after 5 min (Max hold D3 611bc952) */
 function tokenFromPath(){const x=/^\/trip\/([^/?#]+)\/?$/.exec(location.pathname);return x?x[1]:""}
 function meta(name,content){let el=document.head.querySelector('meta[name="'+name+'"]');const made=!el;if(!el){el=document.createElement("meta");el.setAttribute("name",name);document.head.appendChild(el)}const old=el.getAttribute("content");el.setAttribute("content",content);return()=>{if(made)el.remove();else if(old==null)el.removeAttribute("content");else el.setAttribute("content",old)}}
 const DARK=[{elementType:"geometry",stylers:[{color:"#141a2a"}]},{elementType:"labels.text.fill",stylers:[{color:"#9aa3b5"}]},{elementType:"labels.text.stroke",stylers:[{color:"#0b0f1a"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#2a3245"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#0e1424"}]},{featureType:"poi",elementType:"labels",stylers:[{visibility:"off"}]}];
@@ -24,7 +24,7 @@ setRow(r);setSt("live")},()=>{if(!dead&&my===seq.current){setOff(!0);setNow(Date
 tick();const iv=setInterval(tick,8e3),vis=()=>{document.visibilityState==="visible"&&tick()};document.addEventListener("visibilitychange",vis);
 return()=>{dead=!0;clearInterval(iv);document.removeEventListener("visibilitychange",vis)}},[token,valid]);
 const locAt=row&&row.located_at?Date.parse(row.located_at):NaN,ageS=Number.isFinite(locAt)?Math.max(0,(now-locAt)/1e3):null,
-hasDot=!!row&&st==="live"&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)&&ageS!=null&&ageS<=600,stale=hasDot&&ageS>STALE_S;
+hasDot=!!row&&st==="live"&&Number.isFinite(row.lat)&&Number.isFinite(row.lng)&&ageS!=null&&ageS<=GONE_S,stale=hasDot&&ageS>STALE_S;
 m.useEffect(()=>{if(!hasDot||!box.current)return;let dead=!1;
 OWMAPS().then(g=>{if(dead||!box.current)return;let s=mp.current;
 if(!s||s.el!==box.current){const map=new g.maps.Map(box.current,{disableDefaultUI:!0,gestureHandling:"cooperative",clickableIcons:!1,styles:dark?DARK:LIGHT,backgroundColor:dark?"#141a2a":"#f2f2f0"});
@@ -55,7 +55,7 @@ sub&&a.jsx("p",{style:{margin:"6px 0 0",fontSize:"15px",color:mut},"data-ow":"tr
 st==="live"&&row.status==="in_progress"&&pct!=null&&a.jsxs("div",{style:{marginTop:"12px"},"data-ow":"trip-progress",children:[a.jsx("div",{role:"progressbar","aria-valuemin":0,"aria-valuemax":100,"aria-valuenow":pct,"aria-label":T("Trip progress","Avance del viaje"),style:{height:"10px",borderRadius:"6px",background:edge,overflow:"hidden"},children:a.jsx("div",{style:{height:"100%",width:pct+"%",background:"#0ea5a4"}})}),a.jsx("p",{style:{margin:"6px 0 0",fontSize:"13px",color:mut},children:T(pct+"% of the trip done",pct+"% del viaje")})]}),
 st==="live"&&a.jsxs("div",{style:cardS,children:[
 hasDot?a.jsx("div",{ref:box,"data-ow":"trip-map","data-stale":stale?"1":"0",style:{height:"260px",borderRadius:"12px",overflow:"hidden",background:edge,opacity:stale?.5:1},"aria-label":T("Map","Mapa")}):a.jsx("p",{style:{margin:0,fontSize:"14px",color:mut},"data-ow":"trip-nodot",children:T("The map shows up when the driver's location is available.","El mapa aparece cuando la ubicación del conductor esté disponible.")}),
-stale&&a.jsx("p",{role:"status",style:{margin:"10px 0 0",fontSize:"14px",fontWeight:700},"data-ow":"trip-stale",children:T("Last seen "+mins+" min ago. The driver may have the app in the background.","Visto hace "+mins+" min. Puede que el conductor tenga la app en segundo plano.")}),
+stale&&a.jsx("p",{role:"status",style:{margin:"10px 0 0",fontSize:"14px",fontWeight:700},"data-ow":"trip-stale",children:T("Last seen "+mins+" min ago. The driver may have the app in the background. The dot is removed after 5 minutes without an update.","Visto hace "+mins+" min. Puede que el conductor tenga la app en segundo plano. El punto se quita tras 5 minutos sin actualización.")}),
 a.jsxs("p",{style:{margin:"12px 0 0",fontSize:"15px"},"data-ow":"trip-car",children:[a.jsx("b",{children:first}),car?" · "+car:"",plate?" · ":"",plate&&a.jsx("b",{style:{letterSpacing:".06em"},children:plate})]}),
 row.drop_label&&a.jsx("p",{style:{margin:"8px 0 0",fontSize:"14px",color:mut},"data-ow":"trip-dest",children:T("Going to: ","Va hacia: ")+row.drop_label})]}),
 off&&st!=="gone"&&st!=="ended"&&a.jsx("p",{role:"status",style:{marginTop:"12px",fontSize:"13px",fontWeight:700,color:mut},"data-ow":"trip-offline",children:T("Reconnecting… showing the last update.","Reconectando… se muestra la última actualización.")}),
