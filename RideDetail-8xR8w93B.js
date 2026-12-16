@@ -68,26 +68,31 @@ a.jsx("p",{className:"mt-2 text-[14px] leading-snug opacity-75",children:c(r,"Wh
 a.jsx("p",{className:"mt-2 text-[13.5px] leading-snug opacity-75",children:t(r,"We only share it from On the way until the ride ends or is cancelled, then we delete it. You can stop any time.","Solo se comparte desde En camino hasta que el viaje termine o se cancele, y luego se borra. Puede detenerlo cuando quiera.")}),
 a.jsx("button",{type:"button",onClick:y,"data-ow":"ride-share-yes",className:"btn-primary mt-4 w-full",children:t(r,"Share my location","Compartir mi ubicación")}),
 a.jsx("button",{type:"button",onClick:n,"data-ow":"ride-share-no",className:"ow-tap mt-2 min-h-[44px] w-full text-[14px] font-bold underline underline-offset-4",children:t(r,"Not now","Ahora no")})]})}),document.body)}
-/* ---- D2e: sharing is ENFORCED ON THE SERVER (ride_location_sharing). The phone cannot turn it back on by accident:
+/* ---- D2f: every sharing interval has a SESSION id issued by ride_share_start; every publish carries it; the server refuses any other.
+ D2e: sharing is ENFORCED ON THE SERVER (ride_location_sharing). The phone cannot turn it back on by accident:
  only ride_share_start (explicit, or automatic once and never after a Stop) turns it on; ride_share_stop turns it off and deletes the point
  in one transaction; ride_share_location is refused when it is off, from any tab, any phone, any late request. Module-level state per ride below. ---- */
 const OWSH=new Map();
-function owSh(id){let s=OWSH.get(id);if(!s){s={busy:!1,inflight:null,stopP:null,startP:null,srv:null,sfail:!1,ep:0,tries:0,timer:0,wake:null,fail:!1,subs:new Set()};OWSH.set(id,s)}return s}
+function owSh(id){let s=OWSH.get(id);if(!s){s={busy:!1,inflight:null,stopP:null,startP:null,srv:null,sess:null,sfail:!1,ep:0,tries:0,timer:0,wake:null,fail:!1,subs:new Set()};OWSH.set(id,s)}return s}
 function owShNote(s){s.subs.forEach(f=>{try{f()}catch{}})}
 function owShMsg(er){return String(er&&er.message||"")+" "+String(er&&er.code||"")}
 /* the server said "off": remember it on this phone, stop the watch (the screen reads srv/off key) */
-function owShOff(id,s){s.srv="off";owLs("ow_ride_loc_off_"+id,"1");owShNote(s)}
+function owShOff(id,s){s.srv="off";s.sess=null;owLs("ow_ride_loc_off_"+id,"1");owShNote(s)}
 /* start: single flight. force=false is the automatic start (server keeps a stopped ride off), force=true is the driver's explicit Yes / Share my location */
 function owShStart(id,force){const s=owSh(id);if(s.startP)return force?s.startP.then(()=>owShStart(id,!0)):s.startP;const ep=s.ep;s.sfail=!1;
 s.startP=Promise.resolve().then(()=>OWS.rpc("ride_share_start",{p_request:id,p_force:!!force})).then(v=>v||{},er=>({error:er||{}})).then(v=>{
 if(ep!==s.ep||owLs("ow_ride_loc_stop_"+id)==="1")return;
-if(v.error){s.sfail=!/not open|not your ride|55000|42501/i.test(owShMsg(v.error));if(!s.sfail)s.srv=null;return}
-const z=v.data&&v.data.state;if(z==="on")s.srv="on";else if(z==="off")owShOff(id,s);else s.sfail=!0}).finally(()=>{s.startP=null;owShNote(s)});owShNote(s);return s.startP}
+if(v.error){s.sfail=!/not open|not your ride|55000|42501/i.test(owShMsg(v.error));if(!s.sfail){s.srv=null;s.sess=null}return}
+const z=v.data&&v.data.state,ss=v.data&&v.data.session;if(z==="on"&&ss){s.srv="on";s.sess=ss}else if(z==="on")s.sfail=!0;else if(z==="off")owShOff(id,s);else s.sfail=!0}).finally(()=>{s.startP=null;owShNote(s)});owShNote(s);return s.startP}
 /* publish: only while the server has said "on"; single flight; never while a stop is pending. A refusal "sharing is off" flips this phone to Off. */
-function owShPub(id,lat,lng,acc){const s=owSh(id);if(s.srv!=="on"||s.busy||s.stopP||owLs("ow_ride_loc_stop_"+id)==="1")return null;s.busy=!0;
-const p=Promise.resolve().then(()=>OWS.rpc("ride_share_location",{p_request:id,p_lat:lat,p_lng:lng,p_accuracy:acc==null?null:Math.round(acc)})).then(v=>v||{},er=>({error:er||{}})).then(v=>{if(v.error&&/sharing is off/i.test(owShMsg(v.error)))owShOff(id,s);return v}).finally(()=>{s.busy=!1;if(s.inflight===p)s.inflight=null});s.inflight=p;return p}
+function owShPub(id,lat,lng,acc){const s=owSh(id),sess=s.sess;if(s.srv!=="on"||!sess||s.busy||s.stopP||owLs("ow_ride_loc_stop_"+id)==="1")return null;s.busy=!0;
+const p=Promise.resolve().then(()=>OWS.rpc("ride_share_location",{p_request:id,p_lat:lat,p_lng:lng,p_accuracy:acc==null?null:Math.round(acc),p_session:sess})).then(v=>v||{},er=>({error:er||{}})).then(v=>{
+if(v.error){const m=owShMsg(v.error);
+if(/sharing is off/i.test(m))owShOff(id,s);
+else if(/session is stale/i.test(m)&&s.sess===sess){/* another interval started: drop the old session, ask the server what is current */s.srv=null;s.sess=null;owShNote(s);Promise.resolve().then(()=>owShStart(id,!1))}}
+return v}).finally(()=>{s.busy=!1;if(s.inflight===p)s.inflight=null});s.inflight=p;return p}
 /* stop: sent at once (never waits for a publish: the server orders them), single flight, failures stay pending and retry here (survives unmount) */
-function owShStop(id){const s=owSh(id),k="ow_ride_loc_stop_"+id;owLs(k,"1");owLs("ow_ride_loc_off_"+id,"1");s.srv="off";s.ep++;if(s.stopP)return s.stopP;s.fail=!1;
+function owShStop(id){const s=owSh(id),k="ow_ride_loc_stop_"+id;owLs(k,"1");owLs("ow_ride_loc_off_"+id,"1");s.srv="off";s.sess=null;s.ep++;if(s.stopP)return s.stopP;s.fail=!1;
 s.stopP=(async()=>{try{for(;;){
 const x=await Promise.resolve().then(()=>OWS.rpc("ride_share_stop",{p_request:id})).then(v=>v&&v.error?{error:v.error}:{ok:!0},er=>({error:er||{}}));
 if(!x.error){owLs(k,null);s.tries=0;s.fail=!1;return}
@@ -100,7 +105,7 @@ const id=e.id,drv=e.booked_driver_id||"",okK=OWLOC_OK+":"+drv,offK="ow_ride_loc_
 elig=e.status==="booked"&&!!e.driver_on_way_at||e.status==="in_progress",
 [,rerender]=m.useState(0),bump=()=>rerender(x=>x+1),
 okv=!!drv&&owLs(okK)==="1",offv=owLs(offK)==="1",pend=owLs(stopK)==="1",sfail=owSh(id).fail,
-[sheet,setSheet]=m.useState(!1),[st,setSt]=m.useState("idle"),[sn,setSn]=m.useState(0),srv=owSh(id).srv,stFail=owSh(id).sfail,
+[sheet,setSheet]=m.useState(!1),[st,setSt]=m.useState("idle"),[sn,setSn]=m.useState(0),srv=owSh(id).srv,sess=owSh(id).sess,stFail=owSh(id).sfail,
 lastSend=m.useRef(0),shown=m.useRef(!1),wasElig=m.useRef(!1);
 /* D2c: consent is stored per driver. D2d: the screen only reads shared per-ride state; "not sharing" shows once the stop is confirmed (pend clears), never before. */
 m.useEffect(()=>{const s=owSh(id);s.subs.add(bump);window.addEventListener("storage",bump);return()=>{s.subs.delete(bump);window.removeEventListener("storage",bump)}},[id]);
@@ -109,14 +114,14 @@ m.useEffect(()=>{if(elig&&!okv&&!offv&&!pend&&!shown.current){shown.current=!0;s
 /* D2e: ask the server to start (automatic, never after a Stop); retry quietly if it fails */
 m.useEffect(()=>{if(!elig||!okv||offv||pend||owSh(id).srv==="on")return;let alive=!0,tm=0;
 owShStart(id,!1).then(()=>{if(alive&&owSh(id).sfail)tm=setTimeout(()=>setSn(x=>x+1),4e3)});
-return()=>{alive=!1;clearTimeout(tm)}},[elig,okv,offv,pend,id,drv,sn,srv]);
-m.useEffect(()=>{if(!elig||!okv||offv||pend||srv!=="on"){setSt("idle");return}
+return()=>{alive=!1;clearTimeout(tm)}},[elig,okv,offv,pend,id,drv,sn,srv,sess]);
+m.useEffect(()=>{if(!elig||!okv||offv||pend||srv!=="on"||!sess){setSt("idle");return}
 let alive=!0;
 const stop=owGeoWatch(p=>{const now=Date.now();if(!alive||now-lastSend.current<5e3||document.visibilityState==="hidden")return;
 const pr=owShPub(id,p.lat,p.lng,p.acc);if(!pr)return;lastSend.current=now;
-pr.then(({error:x})=>{if(!alive)return;if(x){const s=String(x.message||"")+(x.code||"");setSt(/sharing is off|not open|55000|not your ride|42501/i.test(s)?"idle":"retry")}else setSt("live")})},
+pr.then(({error:x})=>{if(!alive)return;if(x){const s=String(x.message||"")+(x.code||"");setSt(/session is stale|sharing is off|not open|55000|not your ride|42501/i.test(s)?"idle":"retry")}else setSt("live")})},
 x=>{if(!alive)return;setSt(x&&x.code===1?"denied":"unavail")});
-return()=>{alive=!1;stop()}},[elig,okv,offv,pend,id,drv,srv]);
+return()=>{alive=!1;stop()}},[elig,okv,offv,pend,id,drv,srv,sess]);
 m.useEffect(()=>{if(wasElig.current&&!elig&&okv&&(!offv||owSh(id).srv==="on")){owLs(stopK,"1");bump();owShStop(id)}wasElig.current=elig},[elig]);
 if(!elig&&!pend)return null;
 function yes(){owLs(okK,"1");owLs(offK,null);setSheet(!1);bump();owShStart(id,!0)}
