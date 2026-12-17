@@ -1,0 +1,136 @@
+===== en False 390
+PASS S1 band line shows 50,000 and 150,000 You can set a price from 50.000 COP (≈ $14.38 USD) to 150.000 COP (≈ $43.15 USD).
+PASS S1 49999 blocked 
+PASS S1 50000 enabled 
+PASS S1 100000 enabled 
+PASS S1 150000 enabled 
+PASS S1 150001 blocked 
+PASS S1 49000 blocked 
+PASS S1 151000 blocked 
+PASS S2 start band 
+PASS S2 50000 enabled by stale band 
+PASS S2 band refreshed in place to 75,000-225,000 The price range changed. You can now set a price from 75.000 COP (≈ $21.58 USD) to 225.000 COP (≈ $64.73 USD).
+PASS S2 changed-copy shown The price range changed. You can now set a price from 75.000 COP (≈ $21.58 USD) to 225.000 COP (≈ $64.73 USD).
+PASS S2 same page (no reload) 
+PASS S2 input preserved (50,000) 50.000
+PASS S2 50000 now blocked 
+PASS S2 200000 now enabled 
+PASS S2 exactly one deliberate retry (2 quote calls total) [('quote', 50000), ('quote', 200000)]
+PASS S3 140000 enabled by stale band 
+PASS S3 band refreshed to 25,000-75,000 The price range changed. You can now set a price from 25.000 COP (≈ $7.19 USD) to 75.000 COP (≈ $21.58 USD).
+PASS S3 input preserved 
+PASS S3 140000 blocked 
+PASS S3 60000 enabled 
+PASS S3 one retry succeeded [('quote', 140000), ('quote', 60000)]
+PASS S3b write count is user driven only (2 for 2 taps) 
+PASS S4 unresolved while first read pending 
+PASS S4 newer band shown You can set a price from 75.000 COP (≈ $21.58 USD) to 225.000 COP (≈ $64.73 USD).
+PASS S4 older late response ignored You can set a price from 75.000 COP (≈ $21.58 USD) to 225.000 COP (≈ $64.73 USD).
+PASS S5 unresolved + Retry visible 
+PASS S5 counter blocked while unresolved 
+PASS S5 blocked even with a price typed 
+PASS S5 Retry resolves, no quote written []
+PASS S5 typed price preserved and enabled 
+PASS S5b after rejection + failed refresh: unresolved + Retry, old range not claimed 
+PASS S5b input preserved 
+PASS S5b Retry shows new range The price range changed. You can now set a price from 75.000 COP (≈ $21.58 USD) to 225.000 COP (≈ $64.73 USD).
+PASS S5b then one deliberate send [('quote', 50000), ('quote', 200000)]
+PASS S6 no band line, no retry, no unresolved 
+PASS S6 counter enabled (server decides) 
+PASS S6b null band: no band, enabled 
+PASS S7 legacy Ask: no ride_counter_band request []
+PASS S7 legacy Ask: send enabled 
+PASS S8 rider: no band line, no counter field, no rpc []
+PASS S9 routine ride reload refreshes band (no changed-copy) You can set a price from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS no page errors []
+===== es True 360
+PASS S1 band line shows 50,000 and 150,000 Puede fijar un precio de $ 50.000 a $ 150.000.
+PASS S1 49999 blocked 
+PASS S1 50000 enabled 
+PASS S1 100000 enabled 
+PASS S1 150000 enabled 
+PASS S1 150001 blocked 
+PASS S1 49000 blocked 
+PASS S1 151000 blocked 
+PASS S2 start band 
+PASS S2 50000 enabled by stale band 
+PASS S2 band refreshed in place to 75,000-225,000 El rango de precio cambió. Ahora puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S2 changed-copy shown El rango de precio cambió. Ahora puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S2 same page (no reload) 
+PASS S2 input preserved (50,000) 50.000
+PASS S2 50000 now blocked 
+PASS S2 200000 now enabled 
+PASS S2 exactly one deliberate retry (2 quote calls total) [('quote', 50000), ('quote', 200000)]
+PASS S3 140000 enabled by stale band 
+PASS S3 band refreshed to 25,000-75,000 El rango de precio cambió. Ahora puede fijar un precio de $ 25.000 a $ 75.000.
+PASS S3 input preserved 
+PASS S3 140000 blocked 
+PASS S3 60000 enabled 
+PASS S3 one retry succeeded [('quote', 140000), ('quote', 60000)]
+PASS S3b write count is user driven only (2 for 2 taps) 
+PASS S4 unresolved while first read pending 
+PASS S4 newer band shown Puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S4 older late response ignored Puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S5 unresolved + Retry visible 
+PASS S5 counter blocked while unresolved 
+PASS S5 blocked even with a price typed 
+PASS S5 Retry resolves, no quote written []
+PASS S5 typed price preserved and enabled 
+PASS S5b after rejection + failed refresh: unresolved + Retry, old range not claimed 
+PASS S5b input preserved 
+PASS S5b Retry shows new range El rango de precio cambió. Ahora puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S5b then one deliberate send [('quote', 50000), ('quote', 200000)]
+PASS S6 no band line, no retry, no unresolved 
+PASS S6 counter enabled (server decides) 
+PASS S6b null band: no band, enabled 
+PASS S7 legacy Ask: no ride_counter_band request []
+PASS S7 legacy Ask: send enabled 
+PASS S8 rider: no band line, no counter field, no rpc []
+PASS S9 routine ride reload refreshes band (no changed-copy) Puede fijar un precio de $ 60.000 a $ 180.000.
+PASS no page errors []
+===== es False 320
+PASS S1 band line shows 50,000 and 150,000 Puede fijar un precio de $ 50.000 a $ 150.000.
+PASS S1 49999 blocked 
+PASS S1 50000 enabled 
+PASS S1 100000 enabled 
+PASS S1 150000 enabled 
+PASS S1 150001 blocked 
+PASS S1 49000 blocked 
+PASS S1 151000 blocked 
+PASS S2 start band 
+PASS S2 50000 enabled by stale band 
+PASS S2 band refreshed in place to 75,000-225,000 El rango de precio cambió. Ahora puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S2 changed-copy shown El rango de precio cambió. Ahora puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S2 same page (no reload) 
+PASS S2 input preserved (50,000) 50.000
+PASS S2 50000 now blocked 
+PASS S2 200000 now enabled 
+PASS S2 exactly one deliberate retry (2 quote calls total) [('quote', 50000), ('quote', 200000)]
+PASS S3 140000 enabled by stale band 
+PASS S3 band refreshed to 25,000-75,000 El rango de precio cambió. Ahora puede fijar un precio de $ 25.000 a $ 75.000.
+PASS S3 input preserved 
+PASS S3 140000 blocked 
+PASS S3 60000 enabled 
+PASS S3 one retry succeeded [('quote', 140000), ('quote', 60000)]
+PASS S3b write count is user driven only (2 for 2 taps) 
+PASS S4 unresolved while first read pending 
+PASS S4 newer band shown Puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S4 older late response ignored Puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S5 unresolved + Retry visible 
+PASS S5 counter blocked while unresolved 
+PASS S5 blocked even with a price typed 
+PASS S5 Retry resolves, no quote written []
+PASS S5 typed price preserved and enabled 
+PASS S5b after rejection + failed refresh: unresolved + Retry, old range not claimed 
+PASS S5b input preserved 
+PASS S5b Retry shows new range El rango de precio cambió. Ahora puede fijar un precio de $ 75.000 a $ 225.000.
+PASS S5b then one deliberate send [('quote', 50000), ('quote', 200000)]
+PASS S6 no band line, no retry, no unresolved 
+PASS S6 counter enabled (server decides) 
+PASS S6b null band: no band, enabled 
+PASS S7 legacy Ask: no ride_counter_band request []
+PASS S7 legacy Ask: send enabled 
+PASS S8 rider: no band line, no counter field, no rpc []
+PASS S9 routine ride reload refreshes band (no changed-copy) Puede fijar un precio de $ 60.000 a $ 180.000.
+PASS no page errors []
+TOTAL 132 FAIL 0

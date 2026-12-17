@@ -1,0 +1,137 @@
+BEGIN
+CREATE SCHEMA
+CREATE ROLE
+CREATE ROLE
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:/tmp/rf8/app/_candidate/ridform8/migration/20261218m3_oneride_counter_band_ROLLBACK.sql:2: NOTICE:  function public.ride_counter_band(uuid) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+ t | ride_driver_respond 
+---+---------------------
+(0 rows)
+
+INSERT 0 2
+INSERT 0 2
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-0000000000d1
+(1 row)
+
+                   t                    |   try_    
+----------------------------------------+-----------
+ BASELINE old fn: quote 1 on offer ride | OK quoted
+(1 row)
+
+UPDATE 1
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+---- AFTER MIGRATION
+        t        |                  try_                  
+-----------------+----------------------------------------
+ band for driver | OK {"lo" : 50000.00, "hi" : 150000.00}
+(1 row)
+
+                   t                   |  try_   
+---------------------------------------+---------
+ band quotes-mode ride (null expected) | OK null
+(1 row)
+
+            t            |                            try_                            
+-------------------------+------------------------------------------------------------
+ quote 49999.99 (reject) | ERR price must be within 50 percent of the suggested price
+(1 row)
+
+            t             |                            try_                            
+--------------------------+------------------------------------------------------------
+ quote 150000.01 (reject) | ERR price must be within 50 percent of the suggested price
+(1 row)
+
+        t         |                            try_                            
+------------------+------------------------------------------------------------
+ quote 1 (reject) | ERR price must be within 50 percent of the suggested price
+(1 row)
+
+        t         |   try_    
+------------------+-----------
+ quote 50000 (ok) | OK quoted
+(1 row)
+
+                     t                     |   try_    
+-------------------------------------------+-----------
+ requote 150000 (ok, state quoted allowed) | OK quoted
+(1 row)
+
+      t       | quote_amount 
+--------------+--------------
+ stored quote |    150000.00
+(1 row)
+
+                      t                      |   try_    
+---------------------------------------------+-----------
+ quotes-mode ride, any price (unchanged, ok) | OK quoted
+(1 row)
+
+               t               |   try_    
+-------------------------------+-----------
+ accept offer ride (unchanged) | OK booked
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-0000000000e9
+(1 row)
+
+                     t                      |               try_                
+--------------------------------------------+-----------------------------------
+ band for a driver not on the ride (reject) | ERR this ride was not sent to you
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+            t             |       try_        
+--------------------------+-------------------
+ band signed out (reject) | ERR sign in first
+(1 row)
+
+         t         | anon_exec | auth_exec 
+-------------------+-----------+-----------
+ grants on band fn | f         | t
+(1 row)
+
+---- ROLLBACK FILE
+DROP FUNCTION
+CREATE FUNCTION
+              t              | count 
+-----------------------------+-------
+ band fn gone after rollback |     0
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-0000000000d1
+(1 row)
+
+UPDATE 1
+                      t                      |   try_    
+---------------------------------------------+-----------
+ after rollback file: quote 1 accepted again | OK quoted
+(1 row)
+
+ROLLBACK
+               t               | ?column? 
+-------------------------------+----------
+ after ROLLBACK: tables exist? | f
+(1 row)
+
