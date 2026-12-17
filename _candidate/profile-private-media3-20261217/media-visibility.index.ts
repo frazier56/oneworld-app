@@ -265,7 +265,7 @@ async function sharedElsewhere(admin: any, name: string, exceptPostIds: string[]
   const needles = [...new Set([base, encodeURIComponent(base)])];
   for (const [table, idCol] of [["media_posts", "id"], ["media_post_items", "post_id"]] as const) {
     for (const col of ["media_url", "thumbnail_url"]) for (const nd of needles) {
-      const { data, error } = await admin.from(table).select("id,post_id,media_url,thumbnail_url").ilike(col, "%" + esc(nd) + "%").limit(CAND);
+      const { data, error } = await admin.from(table).select(idCol === "id" ? "id,media_url,thumbnail_url" : "id,post_id,media_url,thumbnail_url").ilike(col, "%" + esc(nd) + "%").limit(CAND);
       if (error || !Array.isArray(data)) throw new Error("reference_read_failed");
       if (data.length >= CAND) throw new Error("reference_list_truncated");
       for (const r of data) {
