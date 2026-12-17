@@ -1,0 +1,42 @@
+PASS T1 en-US 320: locked on the first answer (input and Start disabled, wait text shown)
+PASS T1 en-US 320: still locked at +30 s
+PASS T1 en-US 320: unlocked at +65 s on the same screen, wait text gone
+PASS T1 en-US 320: next Start attempt IS sent to the server with the PIN (2 calls total), server answered, ride started
+PASS T1 en-US 320: no sideways overflow while locked
+PASS T1 en-US 390: locked on the first answer (input and Start disabled, wait text shown)
+PASS T1 en-US 390: still locked at +30 s
+PASS T1 en-US 390: unlocked at +65 s on the same screen, wait text gone
+PASS T1 en-US 390: next Start attempt IS sent to the server with the PIN (2 calls total), server answered, ride started
+PASS T1 en-US 390: no sideways overflow while locked
+PASS T1 es-CO 320: locked on the first answer (input and Start disabled, wait text shown)
+PASS T1 es-CO 320: still locked at +30 s
+PASS T1 es-CO 320: unlocked at +65 s on the same screen, wait text gone
+PASS T1 es-CO 320: next Start attempt IS sent to the server with the PIN (2 calls total), server answered, ride started
+PASS T1 es-CO 320: no sideways overflow while locked
+PASS T1 es-CO 390: locked on the first answer (input and Start disabled, wait text shown)
+PASS T1 es-CO 390: still locked at +30 s
+PASS T1 es-CO 390: unlocked at +65 s on the same screen, wait text gone
+PASS T1 es-CO 390: next Start attempt IS sent to the server with the PIN (2 calls total), server answered, ride started
+PASS T1 es-CO 390: no sideways overflow while locked
+PASS T2: lock from pin_locked:15 shows 15 minutes, input and Start disabled
+PASS T2: countdown follows the clock (+2 min => 13 minutes)
+PASS T2: at +14.5 min still locked and says less than a minute
+PASS T2: at +15 min 1 s unlocked, entry enabled, wait text gone
+PASS T2: then a wrong PIN shows tries left (lock cleared by the new answer)
+PASS T2: a further wrong PIN that the server answers with pin_locked:15 EXTENDS the lock (disabled again, 15 minutes)
+PASS T2: extended lock still holds at +14 min 50 s, opens after +15 min
+PASS T2: right PIN after the last unlock is sent and accepted (5 calls, last carries 4821, no page errors)
+PASS T3 [visibilitychange]: locked at first, unlocked after a 20-minute jump and the visibilitychange event
+PASS T3 [focus]: locked at first, unlocked after a 20-minute jump and the focus event
+PASS T3 [online]: locked at first, unlocked after a 20-minute jump and the online event
+PASS T3 [pageshow]: locked at first, unlocked after a 20-minute jump and the pageshow event
+PASS T4: after a reload the first tap goes to the server again and shows the server's 13 minutes
+PASS T5: device clock moved +30 min: unlocks early, never stuck
+PASS T5: server authoritative: the attempt is sent, server still locked => lock returns with the server's 3 minutes
+PASS T5: device clock moved back 3 h: the countdown still ends on the monotonic clock (unlocks after +3 min 5 s)
+PASS T6: "N tries left" is shown after a wrong PIN and never disables the box, even after time passes
+PASS T7: failed first read shows PIN unavailable, then the online event repairs it with no tap
+PASS T7: a failed quiet refresh keeps the good PIN on screen (never empty, never wrong)
+PASS T7: when the service later says no PIN (ride moved on) the card disappears
+40 pass 0 fail
+exit=0
