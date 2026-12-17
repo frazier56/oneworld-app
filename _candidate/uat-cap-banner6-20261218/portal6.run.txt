@@ -1,0 +1,263 @@
+PASS entry total [en light 320]
+PASS no guest banner on /uat [en light 320]
+PASS no overflow [en light 320]
+PASS no page errors [en light 320]
+PASS entry total [en light 360]
+PASS no guest banner on /uat [en light 360]
+PASS no overflow [en light 360]
+PASS no page errors [en light 360]
+PASS entry total [en light 390]
+PASS no guest banner on /uat [en light 390]
+PASS no overflow [en light 390]
+PASS no page errors [en light 390]
+PASS entry total [en dark 320]
+PASS no guest banner on /uat [en dark 320]
+PASS no overflow [en dark 320]
+PASS no page errors [en dark 320]
+PASS entry total [en dark 360]
+PASS no guest banner on /uat [en dark 360]
+PASS no overflow [en dark 360]
+PASS no page errors [en dark 360]
+PASS entry total [en dark 390]
+PASS no guest banner on /uat [en dark 390]
+PASS no overflow [en dark 390]
+PASS no page errors [en dark 390]
+PASS entry total [es light 320]
+PASS no guest banner on /uat [es light 320]
+PASS no overflow [es light 320]
+PASS no page errors [es light 320]
+PASS entry total [es light 360]
+PASS no guest banner on /uat [es light 360]
+PASS no overflow [es light 360]
+PASS no page errors [es light 360]
+PASS entry total [es light 390]
+PASS no guest banner on /uat [es light 390]
+PASS no overflow [es light 390]
+PASS no page errors [es light 390]
+PASS entry total [es dark 320]
+PASS no guest banner on /uat [es dark 320]
+PASS no overflow [es dark 320]
+PASS no page errors [es dark 320]
+PASS entry total [es dark 360]
+PASS no guest banner on /uat [es dark 360]
+PASS no overflow [es dark 360]
+PASS no page errors [es dark 360]
+PASS entry total [es dark 390]
+PASS no guest banner on /uat [es dark 390]
+PASS no overflow [es dark 390]
+PASS no page errors [es dark 390]
+PASS cap notice shown [en]
+PASS Start disabled at cap [en]
+PASS no start call at cap [en]
+PASS history error notice [en]
+PASS Start refused with retry message on history error [en]
+PASS resume shows running shift [en]
+PASS End failure: pending message shown and shift kept [en]
+PASS no overflow in pending state [en]
+PASS cap notice shown [es]
+PASS Start disabled at cap [es]
+PASS no start call at cap [es]
+PASS history error notice [es]
+PASS Start refused with retry message on history error [es]
+PASS resume shows running shift [es]
+PASS End failure: pending message shown and shift kept [es]
+PASS no overflow in pending state [es]
+PASS ending: live Ending line shown [en]
+PASS ending: no inactivity-pause copy while Ending [en]
+PASS ending: no stale failed-End message [en]
+PASS ending: pending intent persisted [en]
+PASS reload: still ending, shift not restarted [en]
+PASS reload: no pause copy [en]
+PASS retry saved: Ending line gone and saved message shown [en]
+PASS retry saved: stored shift and pending intent cleared [en]
+PASS retry saved: Start offered again [en]
+PASS retry saved: no failed-End message left [en]
+PASS ending: live Ending line shown [es]
+PASS ending: no inactivity-pause copy while Ending [es]
+PASS ending: no stale failed-End message [es]
+PASS ending: pending intent persisted [es]
+PASS reload: still ending, shift not restarted [es]
+PASS reload: no pause copy [es]
+PASS retry saved: Ending line gone and saved message shown [es]
+PASS retry saved: stored shift and pending intent cleared [es]
+PASS retry saved: Start offered again [es]
+PASS retry saved: no failed-End message left [es]
+PASS ending state no overflow [en light 320]
+PASS ending state no overflow [en light 360]
+PASS ending state no overflow [en light 390]
+PASS ending state no overflow [en dark 320]
+PASS ending state no overflow [en dark 360]
+PASS ending state no overflow [en dark 390]
+PASS ending state no overflow [es light 320]
+PASS ending state no overflow [es light 360]
+PASS ending state no overflow [es light 390]
+PASS ending state no overflow [es dark 320]
+PASS ending state no overflow [es dark 360]
+PASS ending state no overflow [es dark 390]
+PASS held beat: intent stored right after the click [en]
+PASS held beat: Ending line shown while the beat is held [en]
+PASS held beat: no End call yet, final report still waiting [en]
+PASS held beat + reload: shift not restarted, End sent and saved [en]
+PASS held beat + reload: no new heartbeat, no extra credit [en]
+PASS held beat + reload: stored shift and intent cleared [en]
+PASS held beat: intent stored right after the click [es]
+PASS held beat: Ending line shown while the beat is held [es]
+PASS held beat: no End call yet, final report still waiting [es]
+PASS held beat + reload: shift not restarted, End sent and saved [es]
+PASS held beat + reload: no new heartbeat, no extra credit [es]
+PASS held beat + reload: stored shift and intent cleared [es]
+PASS held-beat ending state no overflow [en light 320]
+PASS held-beat ending state no overflow [en light 360]
+PASS held-beat ending state no overflow [en light 390]
+PASS held-beat ending state no overflow [en dark 320]
+PASS held-beat ending state no overflow [en dark 360]
+PASS held-beat ending state no overflow [en dark 390]
+PASS held-beat ending state no overflow [es light 320]
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2659' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2809' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2885' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2961' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-3037' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-3113' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+Task was destroyed but it is pending!
+task: <Task pending name='Task-3189' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+PASS held-beat ending state no overflow [es light 360]
+PASS held-beat ending state no overflow [es light 390]
+PASS held-beat ending state no overflow [es dark 320]
+PASS held-beat ending state no overflow [es dark 360]
+PASS held-beat ending state no overflow [es dark 390]
+PASS guest banner still shown on /rentals
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+failures 0 of 121
+exit 0
