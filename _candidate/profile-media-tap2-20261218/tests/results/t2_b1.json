@@ -1,0 +1,62 @@
+[
+ [
+  "B1 [en] version checks ran (>=3 fetches)",
+  true,
+  "4"
+ ],
+ [
+  "B1 [en] no reload after cold open + 3 focus + 15s timer",
+  true,
+  "['http://127.0.0.1:4192/profile', 'http://127.0.0.1:4192/profile']"
+ ],
+ [
+  "B1 [en] no update banner (embedded == manifest)",
+  true,
+  "0"
+ ],
+ [
+  "B1 [en] manifest id",
+  true,
+  "20261218370000-mediatap2"
+ ],
+ [
+  "b1 en no page errors",
+  true,
+  "[]"
+ ],
+ [
+  "B1 [es] version checks ran (>=3 fetches)",
+  true,
+  "4"
+ ],
+ [
+  "B1 [es] no reload after cold open + 3 focus + 15s timer",
+  true,
+  "['http://127.0.0.1:4192/profile', 'http://127.0.0.1:4192/profile']"
+ ],
+ [
+  "B1 [es] no update banner (embedded == manifest)",
+  true,
+  "0"
+ ],
+ [
+  "B1 [es] manifest id",
+  true,
+  "20261218370000-mediatap2"
+ ],
+ [
+  "b1 es no page errors",
+  true,
+  "[]"
+ ],
+ [
+  "B1 warm: newer manifest -> exactly one reload (2 document loads), then stable, no loop",
+  true,
+  "['http://127.0.0.1:4192/profile', 'http://127.0.0.1:4192/profile?_v=1797550857156']"
+ ],
+ [
+  "b1 warm no page errors",
+  true,
+  "[]"
+ ]
+]

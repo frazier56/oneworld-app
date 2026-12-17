@@ -1,0 +1,57 @@
+[
+ [
+  "triple rapid tap archive -> exactly 1 PATCH",
+  true,
+  "1"
+ ],
+ [
+  "dbl no page errors",
+  true,
+  "[]"
+ ],
+ [
+  "failed archive shows 'Couldn't update'",
+  true,
+  "rn any of these off to hide it from visitors. You always see them yourself.\n\nMy events\nMy connected media\nSettingsSign out\n\n1 / 6\n\nFill the screen\n\nPost 1\n\nOneSocial\n\u2661\n3\n0\n\nCouldn't update. Try again."
+ ],
+ [
+  "failed archive leaves state unchanged (no archived note)",
+  true,
+  ""
+ ],
+ [
+  "fail no page errors",
+  true,
+  "[]"
+ ],
+ [
+  "public view hides archived post (5 tiles)",
+  true,
+  "5"
+ ],
+ [
+  "public view has no Archive button",
+  true,
+  ""
+ ],
+ [
+  "public view tile still opens viewer",
+  true,
+  ""
+ ],
+ [
+  "pub no page errors",
+  true,
+  "[]"
+ ],
+ [
+  "page still scrolls with media tiles present",
+  true,
+  "500"
+ ],
+ [
+  "scroll no page errors",
+  true,
+  "[]"
+ ]
+]

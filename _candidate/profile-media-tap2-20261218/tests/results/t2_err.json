@@ -1,0 +1,77 @@
+[
+ [
+  "ERR caption save failure shows visible message",
+  true,
+  "Couldn't save the caption. Try again."
+ ],
+ [
+  "ERR caption still in edit mode with text kept",
+  true,
+  ""
+ ],
+ [
+  "ERR caption retry succeeds (editor closes)",
+  true,
+  ""
+ ],
+ [
+  "ERR delete failure shows visible message",
+  true,
+  "Couldn't delete. Try again."
+ ],
+ [
+  "ERR viewer stays open after failed delete",
+  true,
+  ""
+ ],
+ [
+  "ERR delete retry closes viewer",
+  true,
+  ""
+ ],
+ [
+  "err no page errors",
+  true,
+  "[]"
+ ],
+ [
+  "ERR archive failure shows visible message, state unchanged",
+  true,
+  "Couldn't update. Try again."
+ ],
+ [
+  "ERR archive retry works",
+  true,
+  ""
+ ],
+ [
+  "ERR archive retry produced exactly 1 PATCH",
+  true,
+  "1"
+ ],
+ [
+  "err archive no page errors",
+  true,
+  "[]"
+ ],
+ [
+  "ERR archive failure shows visible message, state unchanged",
+  true,
+  "No se pudo actualizar. Int\u00e9ntelo de nuevo."
+ ],
+ [
+  "ERR archive retry works",
+  true,
+  ""
+ ],
+ [
+  "ERR archive retry produced exactly 1 PATCH",
+  true,
+  "1"
+ ],
+ [
+  "err es no page errors",
+  true,
+  "[]"
+ ]
+]
