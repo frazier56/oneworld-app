@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><body><script>
+window.__uploads=[];
+const C={storage:{from(bucket){return{upload:async(path,file,opts)=>{window.__uploads.push({bucket,path,size:file.size,type:file.type,name:file.name,opts});return{error:null}},getPublicUrl:p=>({data:{publicUrl:"https://x.test/"+bucket+"/"+p}}),remove:async()=>({error:null})}}}};
+const u=(l,en,es)=>l==="es"?es:en, be=(l,en,es,a)=>{let t=l==="es"?es:en;(a||[]).forEach((v,i)=>t=t.replace("{"+i+"}",v));return t};
+</script>
+<script id=code></script>
