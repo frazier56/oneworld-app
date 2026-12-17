@@ -91,30 +91,24 @@ begin
   return jsonb_build_object('proof_id', r.id, 'version', r.version, 'status', 'checking', 'replay', false, 'claimed', true);
 end $$;
 
--- Settle (service role only, ONE transaction): terminal status + any published rating commit together or not at all.
+-- Settle (service role only, ONE transaction). COMBO2: it can NEVER publish a rating or verify a driver. A model (or its absence) can only
+-- park a submission for a person ('pending_review', optionally pre-filling the numbers the model read as a suggestion) or close it for a
+-- technical reason ('rejected': missing upload, oversize, timeout). Publishing is ride_platform_proof_review (a person), pinned to the version.
 create or replace function public.ride_platform_proof_settle(
   p_id uuid, p_version integer, p_status text, p_reason text, p_rating numeric, p_trips integer, p_since date, p_ai jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare r public.ride_platform_proofs%rowtype;
 begin
-  if p_status not in ('verified','pending_review','rejected') then raise exception 'bad_status' using errcode = '22023'; end if;
+  if p_status not in ('pending_review','rejected') then raise exception 'bad_status' using errcode = '22023'; end if;
   select * into r from public.ride_platform_proofs where id = p_id for update;
   if not found then raise exception 'not_found' using errcode = 'P0002'; end if;
   if r.status <> 'checking' or r.version <> p_version then
     return jsonb_build_object('settled', false, 'proof_id', r.id, 'version', r.version, 'status', r.status, 'reason', r.reason_code, 'replay', true);
   end if;
-  if p_status = 'verified' then
-    if p_rating is null or p_rating < 0 or p_rating > 5 then raise exception 'rating_required' using errcode = '22023'; end if;
-    insert into public.ride_driver_platforms (driver_id, platform, rating, trips, member_since, status, verified_at, proof_id)
-    values (r.driver_id, r.platform, p_rating, p_trips, p_since, 'verified', now(), r.id)
-    on conflict (driver_id, platform) do update
-      set rating = excluded.rating, trips = excluded.trips, member_since = excluded.member_since, status = 'verified',
-          verified_at = now(), proof_id = excluded.proof_id, updated_at = now();
-  end if;
   update public.ride_platform_proofs
      set status = p_status, reason_code = p_reason,
-         rating = case when p_status = 'rejected' then null else p_rating end,
-         trips = case when p_status = 'rejected' then null else p_trips end,
+         rating = case when p_status = 'rejected' or p_rating is null or p_rating < 0 or p_rating > 5 then null else p_rating end,
+         trips = case when p_status = 'rejected' or p_trips is null or p_trips < 0 then null else p_trips end,
          member_since = case when p_status = 'rejected' then null else p_since end,
          ai = p_ai, settled_at = now(), updated_at = now(), version = version + 1,
          result = jsonb_build_object('status', p_status, 'reason', p_reason)

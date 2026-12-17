@@ -1,4 +1,32 @@
-# COMBO: MYCAR3 + DRVHIST3 holds fixed in one candidate
+# COMBO2: human-only car and driving-history decisions (answers MAX-20261217-COMBO-B4CC1A11-HOLD)
+Build id `20261218360000-oneridecombo2`. Candidate only: NOT released, nothing applied to the live database, nothing deployed. Base: COMBO b4cc1a117 on live main 52634786.
+
+## What changed (the racing part is removed, not patched)
+1. **No automatic decisions anywhere.** My car: `ride_vehicle_check_settle` accepts only `needs_review` (anything else raises `bad_status`); the edge function `ride-vehicle-check` v14 always stores the check as `needs_review` / `human_review`, needs no AI key, and only reads the model when `RIDE_VEHICLE_CHECK_ADVISORY=1` (default OFF; the answer is stored as advice, never a decision). Driving history: `ride_platform_proof_settle` accepts only `pending_review` / `rejected`, never publishes a rating; `ride-platform-verify` always stores `pending_review` / `human_review`; the model is read only when `RIDE_PROOF_ADVISORY=1` and then only fills suggested numbers. Only the admin RPCs (`admin_ride_car_decide`, `ride_platform_proof_review`) verify or reject.
+2. **Human decision stays authoritative.** A submission whose state token no longer matches (a person decided, or a newer check exists) writes nothing and returns the canonical newest check with `superseded:true`; a verified car is never touched; `admin_ride_car_decide` refuses an older check id with `stale_request`. A new submission after a rejection is a new pending check and never reopens or approves anything.
+3. **Kept from COMBO:** edge-v13 fixes that still apply, alert written inside the settlement transaction (one check, one alert on retry), executable `rollback_drvhist3.sql`, stale-proof gating.
+4. **Max follow-ups:** (a) Admin acknowledgement cases 14/18: any review failure that is not a definite refusal (42501/22023/P0002), including already_decided/not_pending and a lost acknowledgement, uses the same unresolved gate; both buttons stay off through failed reads and release only on a later successful read (row gone, or still pending with both pictures decoded); draft kept. (b) My car: staged photo groups are cleared on a canonical rejected / needs_review answer (submit answer, superseded answer, and pending-confirmation read path) except `too_many_attempts`.
+5. Copy: driver sees "We're receiving your screens" (no "reading"), Admin copy says a person reads every one (EN + es-CO).
+
+## Evidence (this build; native PG16 stand-in, real edge bundles, shipped chunks)
+- `tests/combo2/settle_matrix2_result.txt` 74/74 (mutation check: same matrix on the b4cc1a117 migration = 24 FAIL, 50 pass). Includes Max's exact scenario (A holds token, person rejects, B commits, A last) with B needs_review and B rejected, old-check-id approve/reject refused, verified car untouched, alert failure + retry, car edited, concurrent sessions.
+- Edge v14 fixtures `tests/combo2/edge2.mjs`: 30/30 default (no key, model never called) and 33/33 with key + advisory on (output in `edge2_result_*.txt`).
+- `tests/combo2/fn2_result.txt`: proof edge function 16/16 human-only and 16/16 advisory.
+- `mycar_proof_pg16_result.txt` 45/45 (live-equivalent schema, rolled back), `drvhist_proof_pg16_result.txt` 35/35, `recovery2_result.txt` 15/15.
+- Browser (Chrome, shipped chunks, real PG16 + real edge bundle): `e2e_result.txt` 50/50 (every submission waits for a person; approve updates the open driver page; lost reply, duplicate click, settle failure, EN/es-CO light/dark 320/390), `e2e_a_result.txt` 23/23, `e2e_stale_result.txt` 22/22, `e2e_ack_result.txt` 27/27 (cases 14/18, both approve and reject, applied and not-applied lost acknowledgement, forced clicks, es-CO, dark, 320), `mycar_veh_flow_result.txt` 30/30 (12 new: staged photos cleared), `mycar_run2_result.txt` 127/127 (Payout Links / Admin regression harness). Screens in `tests/combo2/shots/`.
+- LocalPayout chunk byte-identical to main; `git diff 52634786` outside `_candidate/` is only new `Vehicle-ihaRQGFG.js`, `AdminScreen-ifWuBlgs.js`, `index-WguBc3sX.js`, `app-version.json`.
+- `tests/fn.test.mjs` (asserted AI auto-verify) is removed; `fn2.test.mjs` replaces it.
+
+## Apply order after Max PASS
+1. `mycar3/20261218310000_oneride_mycar_repair.sql` 2. deploy `mycar3/ride-vehicle-check_index.ts` as `ride-vehicle-check` v14 (no AI key needed; leave `RIDE_VEHICLE_CHECK_ADVISORY` unset) 3. `sql/20261218340000_drvhist_additive.sql` 4. deploy `fn/` as `ride-platform-verify` (leave `RIDE_PROOF_ADVISORY` unset) 5. release the chunks 6. `sql/20261218340001_drvhist_lockdown.sql`. Rollbacks unchanged (`mycar3/...rollback.sql`, `sql/rollback_drvhist3.sql`).
+
+## Not done
+- Live rolled-back proof NOT run (it is a 50 KB single statement; skipped, earlier attempt was cancelled by the tool confirmation). Passes 45/45 on a live-equivalent local schema. Production-schema-equivalent full replay remains an open integration check.
+- Timestamp-ordered supersession is not built (not needed: nothing automatic can complete). Re-enabling AI decisions would need a new migration and review.
+- profile-media and ride-form forks also change `index-*.js` / `app-version.json`: the release merge must rebase those two files.
+
+---
+# (previous) # COMBO: MYCAR3 + DRVHIST3 holds fixed in one candidate
 Build id `20261218350000-oneridecombo`. Candidate only: NOT released, nothing applied to the live database, nothing deployed.
 Answers `MAX-20261217-MYCAR3-F02FC0E9-HOLD` and `MAX-20261217-DRVHIST3-4978E222-HOLD`. Base: DRVHIST3 4978e222 (which already folds MYCAR3 f02fc0e9 and payout3 main 52634786).
 Payout 3 Admin links/reconciliation and LocalPayout are byte-identical to main (merge asserts it; `git diff 52634786` outside `_candidate/` is three client files: new `AdminScreen-4Ux5YOgZ.js`, `Vehicle-4tns_Q5k.js` (same bytes as DRVHIST3), `index-WguBc3sX.js`, plus `app-version.json`).

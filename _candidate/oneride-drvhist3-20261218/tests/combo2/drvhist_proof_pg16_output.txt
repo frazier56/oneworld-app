@@ -1,0 +1,56 @@
+
+
+
+
+
+
+
+
+
+
+
+
+1
+
+2bd6d61d-bfda-4dc3-ba24-96df80a931a5
+
+0c1b834c-a63d-4841-81e6-4d93562f576e
+
+
+
+
+admin lists pending w/ version|t|
+approve ok|t|
+approved: verified row w/ numbers|t|
+bucket private + 3 storage policies|t|
+claim creates checking|t|
+current version settles to pending_review (suggestion kept)|t|
+daily cap of 5|t|
+double approve = replay, one decision|t|
+driver cannot call claim|t|
+driver cannot call settle|t|
+driver cannot read ai|t|
+driver cannot read result|t|
+driver cannot self-verify|t|
+driver sees own proofs w/ submission_key|t|
+duplicate click/parallel same key = already_open, no 2nd row|t|
+missing version refused|t|
+non-admin list refused|t|
+older version settle = no-op replay|t|
+opposite after decision refused|t|
+orphans: only old unreferenced|t|
+pending_review does not publish|t|
+pending_review stores no out-of-range suggestion|t|
+re-verify checking does not change old rating|t|
+refused settle keeps prior rating|t|
+refused settle leaves checking, version unchanged, nothing published|t|
+reject: no platform row created, reason recorded|t|
+replay returns same durable result|t|
+same key stale checking re-claimed (version+1)|t|
+second key while open = already_open|t|
+settle can NEVER verify (bad_status raised)|t|
+settle published NOTHING: no platform row, suggestion stored on the proof only|t|
+settle verified refused, proof still checking|t|
+stale other-key checking closed as timeout|t|
+stale version refused|t|
+terminal replay by key|t|

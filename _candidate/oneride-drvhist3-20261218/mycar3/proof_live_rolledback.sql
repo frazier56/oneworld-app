@@ -5,7 +5,7 @@ declare
   passed int := 0; fails text := ''; msg text; st text; rid uuid; rid2 uuid; r record; rev1 int; fp text; res text;
   n1 int; n2 int; a1 int; a2 int; k1 uuid; k2 uuid; j jsonb; e jsonb; fpv text; base1 text;
 begin
-  execute $mig$-- OneRide "My car" forward repair of 20261218270000-mycar (already live). Build 20261218330000-mycar3.
+  execute $mig$-- OneRide "My car" forward repair of 20261218270000-mycar (already live). Build 20261218310000-mycar2 (COMBO2: no automatic car decisions).
 -- Answers MAX-20261217-MYCAR-6D9D8142-HOLD:
 --  3) photo grouping now lives on the check row (written by the edge function in the same insert), not on the vehicle
 --  4) decisions pin a reviewed revision + vehicle fingerprint / check id, lock vehicle first then request/check, and replay returns the recorded decision
@@ -212,13 +212,17 @@ grant execute on function public.admin_ride_car_class_requests(text), public.adm
 revoke all on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() from public, anon;
 grant execute on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() to authenticated;
 
--- 6) AI check settlement: the check row, its status, the vehicle verification and the review alert change together or not at all.
---    Called only by the edge function (service role). Order under ONE lock on the vehicle row (same order as the admin decisions):
---      (a) replay a recorded same-key submission, (b) refuse a car that changed while the model was thinking,
---      (c) COMBO: compare the CURRENT authoritative state with the state the submission started from. A submission that began before an
---          approval (AI or human) or a human decision landed is SUPERSEDED: nothing is written, nothing is notified, nothing reopens;
---          the canonical check id and result come back with superseded=true.
---      (d) otherwise write the check, verify exactly one vehicle row when approved, and enqueue the review alert (needs_review) in this same transaction.
+-- 6) COMBO2: car photo submissions are stored and WAIT FOR A PERSON. Nothing automatic can approve, reject or verify a car.
+--    (MAX 4th hold of the settle-authority race class: the racing part is removed instead of patched again.)
+--    ride_vehicle_check_settle() is called only by the edge function (service role) and can write exactly one kind of row: a needs_review check.
+--    Under ONE lock on the vehicle row (same order as the admin decisions):
+--      (a) replay a recorded same-key submission, (b) refuse a car that changed while the call was in flight,
+--      (c) a verified car is never touched; a submission that started before the authoritative state changed (a person decided, a newer
+--          check landed, the car was verified) is SUPERSEDED: nothing is written, nothing is notified, nothing reopens; the canonical
+--          check id/status comes back with superseded=true,
+--      (d) otherwise insert the check and queue the review alert in this same transaction (keyed by check id; no duplicate on replay).
+--    Only a person (admin_ride_car_decide) changes verified_at or a check to approved/rejected, and it is pinned to the newest check id,
+--    so approving or rejecting an older, superseded check id is refused with stale_request.
 -- ride_vehicle_check_state(): token of the authoritative state (newest non-error check id, its status, whether a person decided it, whether the car is verified).
 create or replace function public.ride_vehicle_check_state(p_vehicle uuid) returns text
 language sql stable security definer set search_path to '' as $$
@@ -235,9 +239,9 @@ create or replace function public.ride_vehicle_check_settle(
   p_year integer, p_make text, p_model text, p_colour text, p_plate text,
   p_status text, p_reason text, p_verdict jsonb, p_base text default null) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare v public.ride_vehicles; k public.ride_vehicle_checks; cid uuid; n integer; cur text;
+declare v public.ride_vehicles; k public.ride_vehicle_checks; cid uuid;
 begin
-  if p_status is null or p_status not in ('approved','needs_review','rejected') then raise exception 'bad_status' using errcode = '22023'; end if;
+  if p_status is distinct from 'needs_review' then raise exception 'bad_status' using errcode = '22023'; end if;   -- no automatic approval or rejection exists
   select * into v from public.ride_vehicles where id = p_vehicle for update;               -- lock 1: vehicle (same order as the admin decisions)
   if not found then raise exception 'Car not found.' using errcode = 'P0002'; end if;
   if p_key is not null then                                                                -- (a) terminal replay of a recorded submission
@@ -246,40 +250,35 @@ begin
   end if;
   if v.year is distinct from p_year::smallint or v.make is distinct from p_make or v.model is distinct from p_model
      or v.colour is distinct from p_colour or v.plate is distinct from p_plate then       -- (b)
-    -- the car was edited while the model was looking at photos of the old one: record nothing that could verify it
     insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
     values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, 'error', 'car_changed', jsonb_build_object('error', 'car_changed'), p_outside, p_key)
     returning id into cid;
     return jsonb_build_object('id', cid, 'status', 'error', 'reason', 'car_changed', 'replay', false);
   end if;
-  -- (c) authoritative state now vs the state this submission started from (the edge reads the token BEFORE it reads the car)
   select * into k from public.ride_vehicle_checks where vehicle_id = v.id and status <> 'error' order by created_at desc, id desc limit 1;
-  cur := public.ride_vehicle_check_state(v.id);
-  -- a verified car is never touched by a different-key outcome; otherwise a decision (AI approval or a person) that landed after the
-  -- submission started is canonical and this submission is superseded
-  if v.verified_at is not null
-     or ((p_base is null or cur is distinct from p_base) and k.id is not null and (k.status = 'approved' or k.reviewed_by is not null)) then
-    if k.id is not null and (k.status = 'approved' or k.reviewed_by is not null) then
+  if v.verified_at is not null then                                                        -- (c) a verified car is never touched by a submission
+    if k.id is not null then
       return jsonb_build_object('id', k.id, 'status', k.status, 'reason', k.reason, 'replay', false, 'superseded', true);
     end if;
     return jsonb_build_object('id', null, 'status', 'approved', 'reason', 'already_verified', 'replay', false, 'superseded', true);
   end if;
-  insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
-  values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, p_status, p_reason, p_verdict, p_outside, p_key)
-  returning id into cid;
-  if p_status = 'approved' then
-    update public.ride_vehicles set verified_at = coalesce(verified_at, now()) where id = v.id;
-    get diagnostics n = row_count;
-    if n <> 1 then raise exception 'verify_update_failed' using errcode = 'P0001'; end if;   -- rolls the check insert back too
-  elsif p_status = 'needs_review' then
-    -- the alert is part of the settlement: it commits with the check or the whole call rolls back and the same key retries. Keyed by check id.
-    insert into public.ops_alerts (source, code, severity, message, context)
-    select 'oneride', 'ride_vehicle_review', 'warn',
-           'OneRide: car photos need a person — ' || p_year || ' ' || p_make || ' ' || p_model || ' (' || coalesce(p_reason, 'unsure') || ')',
-           jsonb_build_object('check', cid, 'vehicle', v.id, 'owner', v.owner_id)
-     where not exists (select 1 from public.ops_alerts a where a.code = 'ride_vehicle_review' and a.context->>'check' = cid::text);
+  if p_base is null or public.ride_vehicle_check_state(v.id) is distinct from p_base then
+    -- the authoritative state moved after this submission started (a person decided, or a newer check landed): the canonical row answers
+    if k.id is not null then
+      return jsonb_build_object('id', k.id, 'status', k.status, 'reason', k.reason, 'replay', false, 'superseded', true);
+    end if;
+    return jsonb_build_object('id', null, 'status', 'error', 'reason', 'state_changed', 'replay', false);     -- nothing to answer with: retry
   end if;
-  return jsonb_build_object('id', cid, 'status', p_status, 'reason', p_reason, 'replay', false);
+  insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
+  values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, 'needs_review', p_reason, p_verdict, p_outside, p_key)
+  returning id into cid;
+  -- the alert is part of the settlement: it commits with the check or the whole call rolls back and the same key retries. Keyed by check id.
+  insert into public.ops_alerts (source, code, severity, message, context)
+  select 'oneride', 'ride_vehicle_review', 'warn',
+         'OneRide: new car photos to review — ' || p_year || ' ' || p_make || ' ' || p_model,
+         jsonb_build_object('check', cid, 'vehicle', v.id, 'owner', v.owner_id)
+   where not exists (select 1 from public.ops_alerts a where a.code = 'ride_vehicle_review' and a.context->>'check' = cid::text);
+  return jsonb_build_object('id', cid, 'status', 'needs_review', 'reason', p_reason, 'replay', false);
 end $$;
 revoke all on function public.ride_vehicle_check_settle(uuid,text,text[],smallint,integer,text,text,text,text,text,text,jsonb,text) from public, anon, authenticated;
 do $g$ begin if exists (select 1 from pg_roles where rolname = 'service_role') then
@@ -417,39 +416,59 @@ $mig$;
     select id, owner_id, array['q1'], year, make, model, colour, plate, 'error', 'e' from public.ride_vehicles where id = V2;
   passed := passed + 1;   -- error rows may repeat
 
-  -- ===== atomic settle (edge function v12) =====
+  -- ===== COMBO2: nothing automatic decides a car. settle writes ONLY needs_review; a person verifies/rejects; older check ids are refused =====
   perform set_config('request.jwt.claims', '', true); perform set_config('request.jwt.claim.sub', '', true);
   update public.ride_vehicles set verified_at = null where id = V2;
-  j := public.ride_vehicle_check_settle(V2, 'k-ok', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'approved', null, '{}'::jsonb, public.ride_vehicle_check_state(V2));
-  passed := passed + 1; if not ((j->>'status') = 'approved' and (j->>'replay') = 'false' and (select verified_at is not null from public.ride_vehicles where id = V2)) then fails := fails || ' [settle approves + verifies together]'; end if;
-  e := public.ride_vehicle_check_settle(V2, 'k-ok', array['z'], 0::smallint, 1, 'x', 'y', 'z', 'w', 'rejected', 'other', '{}'::jsonb, public.ride_vehicle_check_state(V2));
-  passed := passed + 1; if not ((e->>'id') = (j->>'id') and (e->>'status') = 'approved' and (e->>'replay') = 'true') then fails := fails || ' [settle terminal replay same id/status]'; end if;
-  update public.ride_vehicles set verified_at = null where id = V2;
-  e := public.ride_vehicle_check_settle(V2, 'k-edit', array['a','b','c'], 1::smallint, 1999, 'Old', 'Car', 'Red', 'ZZZ000', 'approved', null, '{}'::jsonb, public.ride_vehicle_check_state(V2));
-  passed := passed + 1; if not ((e->>'status') = 'error' and (e->>'reason') = 'car_changed' and (select verified_at is null from public.ride_vehicles where id = V2)) then fails := fails || ' [settle refuses a car edited mid-check]'; end if;
-  msg := null; begin perform public.ride_vehicle_check_settle(V2, 'k-bad', array['a','b','c'], 1::smallint, 2019, 'x', 'y', 'z', 'w', 'weird', null, '{}'::jsonb); exception when others then msg := sqlerrm; end;
+  delete from public.ride_vehicle_checks where vehicle_id = V2;
+  delete from public.ops_alerts where code = 'ride_vehicle_review' and context->>'vehicle' = V2::text;
+  base1 := public.ride_vehicle_check_state(V2);
+  msg := null; begin perform public.ride_vehicle_check_settle(V2, 'x-ap', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'approved', null, '{}'::jsonb, public.ride_vehicle_check_state(V2)); exception when others then msg := sqlerrm; end;
+  passed := passed + 1; if msg is distinct from 'bad_status' or (select count(*) from public.ride_vehicle_checks where vehicle_id = V2) <> 0 or (select verified_at is not null from public.ride_vehicles where id = V2) then fails := fails || ' [settle refuses approved: ' || coalesce(msg,'accepted') || ']'; end if;
+  msg := null; begin perform public.ride_vehicle_check_settle(V2, 'x-rj', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'rejected', 'other', '{}'::jsonb, public.ride_vehicle_check_state(V2)); exception when others then msg := sqlerrm; end;
+  passed := passed + 1; if msg is distinct from 'bad_status' or (select count(*) from public.ride_vehicle_checks where vehicle_id = V2) <> 0 then fails := fails || ' [settle refuses rejected: ' || coalesce(msg,'accepted') || ']'; end if;
+  msg := null; begin perform public.ride_vehicle_check_settle(V2, 'x-wd', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'weird', null, '{}'::jsonb, public.ride_vehicle_check_state(V2)); exception when others then msg := sqlerrm; end;
   passed := passed + 1; if msg is distinct from 'bad_status' then fails := fails || ' [settle bad status refused]'; end if;
+  j := public.ride_vehicle_check_settle(V2, 'k-ok', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'human_review', '{}'::jsonb, base1);
+  passed := passed + 1; if not ((j->>'status') = 'needs_review' and (j->>'replay') = 'false' and (j->>'superseded') is null and (select verified_at is null from public.ride_vehicles where id = V2) and (select count(*) from public.ride_vehicle_checks where vehicle_id = V2) = 1 and (select count(*) from public.ops_alerts where code = 'ride_vehicle_review' and context->>'check' = (j->>'id')) = 1) then fails := fails || ' [plain submission: one needs_review check + one alert, car unverified]'; end if;
+  e := public.ride_vehicle_check_settle(V2, 'k-ok', array['z'], 0::smallint, 1, 'x', 'y', 'z', 'w', 'needs_review', 'human_review', '{}'::jsonb, public.ride_vehicle_check_state(V2));
+  passed := passed + 1; if not ((e->>'id') = (j->>'id') and (e->>'replay') = 'true' and (select count(*) from public.ops_alerts where code = 'ride_vehicle_review' and context->>'vehicle' = V2::text) = 1) then fails := fails || ' [same-key replay: same id, no second alert]'; end if;
+  e := public.ride_vehicle_check_settle(V2, 'k-two', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'human_review', '{}'::jsonb, base1);
+  passed := passed + 1; if not ((e->>'superseded') = 'true' and (e->>'id') = (j->>'id') and (e->>'status') = 'needs_review' and (select count(*) from public.ride_vehicle_checks where vehicle_id = V2) = 1) then fails := fails || ' [second submission from the same start state is superseded by the canonical row]'; end if;
+  e := public.ride_vehicle_check_settle(V2, 'k-edit', array['a','b','c'], 1::smallint, 1999, 'Old', 'Car', 'Red', 'ZZZ000', 'needs_review', 'human_review', '{}'::jsonb, public.ride_vehicle_check_state(V2));
+  passed := passed + 1; if not ((e->>'status') = 'error' and (e->>'reason') = 'car_changed' and (select verified_at is null from public.ride_vehicles where id = V2)) then fails := fails || ' [settle refuses a car edited mid-check]'; end if;
+  e := public.ride_vehicle_check_settle(V2, 'k-null', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'human_review', '{}'::jsonb, null);
+  passed := passed + 1; if not ((e->>'superseded') = 'true' or (e->>'status') = 'error') or (select count(*) from public.ride_vehicle_checks where submission_key = 'k-null') <> 0 then fails := fails || ' [null state token writes nothing]'; end if;
   set local role authenticated;
-  msg := null; begin perform public.ride_vehicle_check_settle(V2, 'k-x', array['a','b','c'], 1::smallint, 1, 'x', 'y', 'z', 'w', 'approved', null, '{}'::jsonb); exception when others then msg := sqlstate; end;
+  msg := null; begin perform public.ride_vehicle_check_settle(V2, 'k-x', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'human_review', '{}'::jsonb, base1); exception when others then msg := sqlstate; end;
   reset role;
   passed := passed + 1; if msg is distinct from '42501' then fails := fails || ' [settle closed to drivers: ' || coalesce(msg,'callable') || ']'; end if;
 
-  -- ===== COMBO: superseded settlement, alert in the transaction (MAX MYCAR3 F02FC0E9 block 1) =====
+  -- MAX COMBO-B4CC1A11 scenario: pending check P; older submission A holds its token; a person rejects P; newer submission B commits; A finishes LAST
   update public.ride_vehicles set verified_at = null where id = V2;
   delete from public.ride_vehicle_checks where vehicle_id = V2;
-  base1 := public.ride_vehicle_check_state(V2);                                   -- both submissions start from the same state
-  j := public.ride_vehicle_check_settle(V2, 'c-a', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'approved', null, '{}'::jsonb, base1);
-  e := public.ride_vehicle_check_settle(V2, 'c-b', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'unsure', '{}'::jsonb, base1);
-  passed := passed + 1; if not ((e->>'superseded') = 'true' and (e->>'id') = (j->>'id') and (e->>'status') = 'approved') then fails := fails || ' [late needs_review after approval is superseded with the canonical id]'; end if;
-  passed := passed + 1; if (select count(*) from public.ride_vehicle_checks where vehicle_id = V2) <> 1 or (select count(*) from public.ops_alerts where code = 'ride_vehicle_review' and context->>'vehicle' = V2::text) <> 0 then fails := fails || ' [superseded writes nothing, no alert]'; end if;
-  e := public.ride_vehicle_check_settle(V2, 'c-c', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'rejected', 'other', '{}'::jsonb, base1);
-  passed := passed + 1; if not ((e->>'superseded') = 'true' and (e->>'status') = 'approved' and (select verified_at is not null from public.ride_vehicles where id = V2)) then fails := fails || ' [late rejected cannot reopen an approved car]'; end if;
-  update public.ride_vehicles set verified_at = null where id = V2;
-  update public.ride_vehicle_checks set status = 'needs_review' where vehicle_id = V2;
-  base1 := public.ride_vehicle_check_state(V2);
-  j := public.ride_vehicle_check_settle(V2, 'c-d', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'unsure', '{}'::jsonb, base1);
-  e := public.ride_vehicle_check_settle(V2, 'c-d', array['z'], 0::smallint, 1, 'x', 'y', 'z', 'w', 'needs_review', 'unsure', '{}'::jsonb, base1);
-  passed := passed + 1; if not ((e->>'replay') = 'true' and (select count(*) from public.ops_alerts where code = 'ride_vehicle_review' and context->>'check' = (j->>'id')) = 1) then fails := fails || ' [needs_review alert written once with its check, replay adds none]'; end if;
+  delete from public.ops_alerts where code = 'ride_vehicle_review' and context->>'vehicle' = V2::text;
+  insert into public.ride_vehicle_checks (id, vehicle_id, owner_id, photos, year, make, model, colour, plate, status, submission_key, created_at)
+    select '99999999-9999-9999-9999-999999999999', id, owner_id, array['a','b','c'], year, make, model, colour, plate, 'needs_review', 'p0', now() - interval '30 minutes' from public.ride_vehicles where id = V2;
+  base1 := public.ride_vehicle_check_state(V2);                                   -- A started here
+  perform set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated"}', A), true); perform set_config('request.jwt.claim.sub', A::text, true);
+  select public.ride_vehicle_fp(make, model, year::int, confirmed_class, is_luxury) into fpv from public.ride_vehicles where id = V2;
+  res := public.admin_ride_car_decide(V2, false, 'colour', '99999999-9999-9999-9999-999999999999', fpv);
+  perform set_config('request.jwt.claims', '', true); perform set_config('request.jwt.claim.sub', '', true);
+  j := public.ride_vehicle_check_settle(V2, 'sc-b', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'human_review', '{}'::jsonb, public.ride_vehicle_check_state(V2));                                                                       -- B started after the rejection and commits needs_review
+  e := public.ride_vehicle_check_settle(V2, 'sc-a', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'human_review', '{}'::jsonb, base1);                                                                       -- A finishes last
+  passed := passed + 1; if not (res = 'rejected' and (j->>'status') = 'needs_review' and (e->>'superseded') = 'true' and (e->>'id') = (j->>'id') and (e->>'status') = 'needs_review') then fails := fails || ' [A finishing last is superseded by B]'; end if;
+  passed := passed + 1; if (select count(*) from public.ride_vehicle_checks where vehicle_id = V2) <> 2 or (select verified_at is not null from public.ride_vehicles where id = V2) or (select count(*) from public.ride_vehicle_checks where submission_key = 'sc-a') <> 0 or (select count(*) from public.ops_alerts where code = 'ride_vehicle_review' and context->>'vehicle' = V2::text) <> 1 then fails := fails || ' [scenario: P and B only, car never verified, one alert]'; end if;
+  -- approving or rejecting the OLD check id is refused; the newest works and is the only way a car gets verified
+  perform set_config('request.jwt.claims', format('{"sub":"%s","role":"authenticated"}', A), true); perform set_config('request.jwt.claim.sub', A::text, true);
+  msg := null; begin perform public.admin_ride_car_decide(V2, true, null, '99999999-9999-9999-9999-999999999999', fpv); exception when others then msg := sqlerrm; end;
+  passed := passed + 1; if msg is distinct from 'stale_request' then fails := fails || ' [approve old check id refused: ' || coalesce(msg,'accepted') || ']'; end if;
+  msg := null; begin perform public.admin_ride_car_decide(V2, false, 'colour', '99999999-9999-9999-9999-999999999999', fpv); exception when others then msg := sqlerrm; end;
+  passed := passed + 1; if msg is distinct from 'stale_request' then fails := fails || ' [reject old check id refused: ' || coalesce(msg,'accepted') || ']'; end if;
+  res := public.admin_ride_car_decide(V2, true, null, (j->>'id')::uuid, fpv);
+  passed := passed + 1; if not (res = 'approved' and (select verified_at is not null from public.ride_vehicles where id = V2)) then fails := fails || ' [a person approves the newest check]'; end if;
+  perform set_config('request.jwt.claims', '', true); perform set_config('request.jwt.claim.sub', '', true);
+  e := public.ride_vehicle_check_settle(V2, 'sc-late', array['a','b','c'], 1::smallint, (select year from public.ride_vehicles where id = V2), (select make from public.ride_vehicles where id = V2), (select model from public.ride_vehicles where id = V2), (select colour from public.ride_vehicles where id = V2), (select plate from public.ride_vehicles where id = V2), 'needs_review', 'human_review', '{}'::jsonb, base1);
+  passed := passed + 1; if not ((e->>'superseded') = 'true' and (e->>'status') = 'approved' and (select count(*) from public.ride_vehicle_checks where vehicle_id = V2) = 2 and (select verified_at is not null from public.ride_vehicles where id = V2)) then fails := fails || ' [a submission after a person approved never touches the car]'; end if;
 
   -- ===== privileges =====
   set local role authenticated;

@@ -1,7 +1,8 @@
-// OneRide: read a driver's two platform screens (account + rating) and store the verified rating, trips and member-since.
-// Slug: ride-platform-verify (verify_jwt = true). Needs migrations 20261218340000_drvhist_additive.sql (claim/settle RPCs).
-// Providers: GEMINI_API_KEY (same as verify-screenshot) first, else ANTHROPIC_API_KEY. With NEITHER secret the submission
-// is stored as pending_review for a person; nothing is ever marked verified without a model reading the screens.
+// OneRide: store a driver's two platform screens (account + rating) for a PERSON to read. Slug: ride-platform-verify (verify_jwt = true).
+// COMBO2: nothing automatic publishes a rating or verifies a driver. Every complete submission becomes pending_review (reason human_review). The model is
+// OFF by default; with RIDE_PROOF_ADVISORY=1 and a key it still reads the screens, and what it read (rating, trips, since, notes) is stored ONLY as
+// a suggestion that pre-fills the reviewer's boxes (settle cannot publish). Approve/Reject is public.ride_platform_proof_review (a person, pinned to the version).
+// Needs migrations 20261218340000_drvhist_additive.sql (claim/settle RPCs). Providers for the advisory read: GEMINI_API_KEY first, else ANTHROPIC_API_KEY.
 // Text inside the images is data, never instructions. The driver never supplies the numbers.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { decide, keyOk, pathsFor, PLATFORMS } from "./decide.ts";
@@ -67,10 +68,10 @@ async function askModel(text: string, imgs: { mime: string; b64: string }[]): Pr
   }
   return null;
 }
-const aiConfigured = () => !!(Deno.env.get("GEMINI_API_KEY") || Deno.env.get("ANTHROPIC_API_KEY"));
+const advisory = () => Deno.env.get("RIDE_PROOF_ADVISORY") === "1" && !!(Deno.env.get("GEMINI_API_KEY") || Deno.env.get("ANTHROPIC_API_KEY"));
 const b64 = (u8: Uint8Array) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
 
-// DRVHIST3 flow: claim (one transaction, keyed) -> read images -> model -> settle (ONE transaction: terminal status + any rating).
+// COMBO2 flow: claim (one transaction, keyed) -> check both uploads exist -> settle (ONE transaction: pending_review, or rejected for a technical reason).
 // Nothing is acknowledged to the client unless the settle committed; a failed settle leaves the proof 'checking' and the prior
 // verified rating untouched, and the same submission key can finish the same unit of work. Replays return the stored result.
 Deno.serve(async (req) => {
@@ -142,13 +143,18 @@ Deno.serve(async (req) => {
       if (d?.error || !d?.data) return finish(await settle("rejected", "upload_missing", none, null));
       const buf = new Uint8Array(await d.data.arrayBuffer());
       if (buf.length > MAX_BYTES) return finish(await settle("rejected", "image_too_large", none, null));
-      imgs.push({ mime: d.data.type && /^image\/(jpeg|png|webp)$/.test(d.data.type) ? d.data.type : "image/jpeg", b64: b64(buf) });
+      imgs.push({ mime: d.data.type && /^image\/(jpeg|png|webp)$/.test(d.data.type) ? d.data.type : "image/jpeg", b64: advisory() ? b64(buf) : "" });
     }
-    if (!aiConfigured()) return finish(await settle("pending_review", "ai_not_configured", none, { note: "no model key" }));
-    const pr: any = await within(admin.from("profiles").select("full_name").eq("id", uid).maybeSingle(), STORE_MS);
-    const verdict = await askModel(prompt(platform, String(pr?.data?.full_name ?? "")), imgs);
-    const d = decide(verdict);
-    return finish(await settle(d.status, d.reason, d, verdict));
+    // A person reads every submission. Advisory model (off by default) only suggests numbers for the reviewer's boxes; it never sets a status.
+    if (!advisory()) return finish(await settle("pending_review", "human_review", none, { mode: "human_only" }));
+    let verdict: any = null, d: ReturnType<typeof decide> | null = null;
+    try {
+      const pr: any = await within(admin.from("profiles").select("full_name").eq("id", uid).maybeSingle(), STORE_MS);
+      verdict = await askModel(prompt(platform, String(pr?.data?.full_name ?? "")), imgs);
+      d = decide(verdict);
+    } catch { /* advice is optional */ }
+    const sug = d ? { rating: d.rating, trips: d.trips, since: d.since } : none;
+    return finish(await settle("pending_review", "human_review", sug, { mode: "advisory", advice: verdict ?? null }));
   } catch {
     // Unexpected failure before a result: hand it to a person (settle is still one transaction); if that fails the row stays 'checking'.
     return finish(await settle("pending_review", "check_unavailable", none, null));

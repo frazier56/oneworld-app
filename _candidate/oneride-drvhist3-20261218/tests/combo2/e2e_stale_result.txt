@@ -1,0 +1,23 @@
+PASS C1 stale_request: unresolved panel + both buttons off at once
+PASS C1 exactly one review call was made
+PASS C1 typed rating and trips kept
+PASS C1 newest version read but picture still loading: still unresolved, buttons off
+PASS C1 forced click on both buttons reaches no review call (handler entry gated)
+PASS C1 restores only after both current pictures decode
+PASS C1 draft kept after restore
+PASS C1 nothing was decided
+PASS C1 approve after restore uses the NEW version and lands
+PASS C2 stale on REJECT also gates both buttons
+PASS C2 restores after reload + decode
+PASS C3 reload failed: still unresolved, buttons off, failure line shown
+PASS C3 Retry is in place and read-only (no review call)
+PASS C3 second failed read still unresolved
+PASS C3 Retry succeeds -> restored on the newest version
+PASS C3 no extra review calls from Retry
+PASS C3 draft kept
+PASS C4 decided elsewhere: card leaves the queue, nothing unresolved left
+PASS C5 es light 390: unresolved text in the right language, no overflow
+PASS C5 en dark 320: unresolved text in the right language, no overflow
+PASS C5 es dark 390: unresolved text in the right language, no overflow
+PASS C5 en light 320: unresolved text in the right language, no overflow
+22/22 passed

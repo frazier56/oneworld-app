@@ -1,4 +1,4 @@
--- OneRide "My car" forward repair of 20261218270000-mycar (already live). Build 20261218310000-mycar2.
+-- OneRide "My car" forward repair of 20261218270000-mycar (already live). Build 20261218310000-mycar2 (COMBO2: no automatic car decisions).
 -- Answers MAX-20261217-MYCAR-6D9D8142-HOLD:
 --  3) photo grouping now lives on the check row (written by the edge function in the same insert), not on the vehicle
 --  4) decisions pin a reviewed revision + vehicle fingerprint / check id, lock vehicle first then request/check, and replay returns the recorded decision
@@ -205,13 +205,17 @@ grant execute on function public.admin_ride_car_class_requests(text), public.adm
 revoke all on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() from public, anon;
 grant execute on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() to authenticated;
 
--- 6) AI check settlement: the check row, its status, the vehicle verification and the review alert change together or not at all.
---    Called only by the edge function (service role). Order under ONE lock on the vehicle row (same order as the admin decisions):
---      (a) replay a recorded same-key submission, (b) refuse a car that changed while the model was thinking,
---      (c) COMBO: compare the CURRENT authoritative state with the state the submission started from. A submission that began before an
---          approval (AI or human) or a human decision landed is SUPERSEDED: nothing is written, nothing is notified, nothing reopens;
---          the canonical check id and result come back with superseded=true.
---      (d) otherwise write the check, verify exactly one vehicle row when approved, and enqueue the review alert (needs_review) in this same transaction.
+-- 6) COMBO2: car photo submissions are stored and WAIT FOR A PERSON. Nothing automatic can approve, reject or verify a car.
+--    (MAX 4th hold of the settle-authority race class: the racing part is removed instead of patched again.)
+--    ride_vehicle_check_settle() is called only by the edge function (service role) and can write exactly one kind of row: a needs_review check.
+--    Under ONE lock on the vehicle row (same order as the admin decisions):
+--      (a) replay a recorded same-key submission, (b) refuse a car that changed while the call was in flight,
+--      (c) a verified car is never touched; a submission that started before the authoritative state changed (a person decided, a newer
+--          check landed, the car was verified) is SUPERSEDED: nothing is written, nothing is notified, nothing reopens; the canonical
+--          check id/status comes back with superseded=true,
+--      (d) otherwise insert the check and queue the review alert in this same transaction (keyed by check id; no duplicate on replay).
+--    Only a person (admin_ride_car_decide) changes verified_at or a check to approved/rejected, and it is pinned to the newest check id,
+--    so approving or rejecting an older, superseded check id is refused with stale_request.
 -- ride_vehicle_check_state(): token of the authoritative state (newest non-error check id, its status, whether a person decided it, whether the car is verified).
 create or replace function public.ride_vehicle_check_state(p_vehicle uuid) returns text
 language sql stable security definer set search_path to '' as $$
@@ -228,9 +232,9 @@ create or replace function public.ride_vehicle_check_settle(
   p_year integer, p_make text, p_model text, p_colour text, p_plate text,
   p_status text, p_reason text, p_verdict jsonb, p_base text default null) returns jsonb
 language plpgsql security definer set search_path to '' as $$
-declare v public.ride_vehicles; k public.ride_vehicle_checks; cid uuid; n integer; cur text;
+declare v public.ride_vehicles; k public.ride_vehicle_checks; cid uuid;
 begin
-  if p_status is null or p_status not in ('approved','needs_review','rejected') then raise exception 'bad_status' using errcode = '22023'; end if;
+  if p_status is distinct from 'needs_review' then raise exception 'bad_status' using errcode = '22023'; end if;   -- no automatic approval or rejection exists
   select * into v from public.ride_vehicles where id = p_vehicle for update;               -- lock 1: vehicle (same order as the admin decisions)
   if not found then raise exception 'Car not found.' using errcode = 'P0002'; end if;
   if p_key is not null then                                                                -- (a) terminal replay of a recorded submission
@@ -239,40 +243,35 @@ begin
   end if;
   if v.year is distinct from p_year::smallint or v.make is distinct from p_make or v.model is distinct from p_model
      or v.colour is distinct from p_colour or v.plate is distinct from p_plate then       -- (b)
-    -- the car was edited while the model was looking at photos of the old one: record nothing that could verify it
     insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
     values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, 'error', 'car_changed', jsonb_build_object('error', 'car_changed'), p_outside, p_key)
     returning id into cid;
     return jsonb_build_object('id', cid, 'status', 'error', 'reason', 'car_changed', 'replay', false);
   end if;
-  -- (c) authoritative state now vs the state this submission started from (the edge reads the token BEFORE it reads the car)
   select * into k from public.ride_vehicle_checks where vehicle_id = v.id and status <> 'error' order by created_at desc, id desc limit 1;
-  cur := public.ride_vehicle_check_state(v.id);
-  -- a verified car is never touched by a different-key outcome; otherwise a decision (AI approval or a person) that landed after the
-  -- submission started is canonical and this submission is superseded
-  if v.verified_at is not null
-     or ((p_base is null or cur is distinct from p_base) and k.id is not null and (k.status = 'approved' or k.reviewed_by is not null)) then
-    if k.id is not null and (k.status = 'approved' or k.reviewed_by is not null) then
+  if v.verified_at is not null then                                                        -- (c) a verified car is never touched by a submission
+    if k.id is not null then
       return jsonb_build_object('id', k.id, 'status', k.status, 'reason', k.reason, 'replay', false, 'superseded', true);
     end if;
     return jsonb_build_object('id', null, 'status', 'approved', 'reason', 'already_verified', 'replay', false, 'superseded', true);
   end if;
-  insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
-  values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, p_status, p_reason, p_verdict, p_outside, p_key)
-  returning id into cid;
-  if p_status = 'approved' then
-    update public.ride_vehicles set verified_at = coalesce(verified_at, now()) where id = v.id;
-    get diagnostics n = row_count;
-    if n <> 1 then raise exception 'verify_update_failed' using errcode = 'P0001'; end if;   -- rolls the check insert back too
-  elsif p_status = 'needs_review' then
-    -- the alert is part of the settlement: it commits with the check or the whole call rolls back and the same key retries. Keyed by check id.
-    insert into public.ops_alerts (source, code, severity, message, context)
-    select 'oneride', 'ride_vehicle_review', 'warn',
-           'OneRide: car photos need a person — ' || p_year || ' ' || p_make || ' ' || p_model || ' (' || coalesce(p_reason, 'unsure') || ')',
-           jsonb_build_object('check', cid, 'vehicle', v.id, 'owner', v.owner_id)
-     where not exists (select 1 from public.ops_alerts a where a.code = 'ride_vehicle_review' and a.context->>'check' = cid::text);
+  if p_base is null or public.ride_vehicle_check_state(v.id) is distinct from p_base then
+    -- the authoritative state moved after this submission started (a person decided, or a newer check landed): the canonical row answers
+    if k.id is not null then
+      return jsonb_build_object('id', k.id, 'status', k.status, 'reason', k.reason, 'replay', false, 'superseded', true);
+    end if;
+    return jsonb_build_object('id', null, 'status', 'error', 'reason', 'state_changed', 'replay', false);     -- nothing to answer with: retry
   end if;
-  return jsonb_build_object('id', cid, 'status', p_status, 'reason', p_reason, 'replay', false);
+  insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
+  values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, 'needs_review', p_reason, p_verdict, p_outside, p_key)
+  returning id into cid;
+  -- the alert is part of the settlement: it commits with the check or the whole call rolls back and the same key retries. Keyed by check id.
+  insert into public.ops_alerts (source, code, severity, message, context)
+  select 'oneride', 'ride_vehicle_review', 'warn',
+         'OneRide: new car photos to review — ' || p_year || ' ' || p_make || ' ' || p_model,
+         jsonb_build_object('check', cid, 'vehicle', v.id, 'owner', v.owner_id)
+   where not exists (select 1 from public.ops_alerts a where a.code = 'ride_vehicle_review' and a.context->>'check' = cid::text);
+  return jsonb_build_object('id', cid, 'status', 'needs_review', 'reason', p_reason, 'replay', false);
 end $$;
 revoke all on function public.ride_vehicle_check_settle(uuid,text,text[],smallint,integer,text,text,text,text,text,text,jsonb,text) from public, anon, authenticated;
 do $g$ begin if exists (select 1 from pg_roles where rolname = 'service_role') then
