@@ -1,0 +1,53 @@
+===== en False 390
+PASS nodriver: pickup hidden 
+PASS nodriver: step1 text 
+PASS nodriver: send hidden 
+PASS nodriver: choose link visible 
+PASS driver: pickup visible 
+PASS driver: step1 gone 
+PASS no toggle text 
+PASS pre-route: price placeholder 
+PASS suggested price shown 
+PASS suggested price has amount 77.000 COP
+PASS no stepper input 
+PASS notes toggle present 
+PASS notes collapsed 
+PASS no badge initially 
+PASS notes expanded 
+PASS collapsed again, badge=2 2
+PASS selection+text survive collapse 
+PASS reload: badge restored 2
+PASS reload: still collapsed 
+PASS reload: price still shown 77.000 COP
+PASS send: create called once 1
+PASS payload mode offer, offer==suggested {"p_price_mode": "offer", "p_offer": 77000, "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS note includes needs+text [needs: large_pet]
+Gate B please
+PASS no page errors []
+===== es True 360
+PASS nodriver: pickup hidden 
+PASS nodriver: step1 text 
+PASS nodriver: send hidden 
+PASS nodriver: choose link visible 
+PASS driver: pickup visible 
+PASS driver: step1 gone 
+PASS no toggle text 
+PASS pre-route: price placeholder 
+PASS suggested price shown 
+PASS suggested price has amount 77.000 COP
+PASS no stepper input 
+PASS notes toggle present 
+PASS notes collapsed 
+PASS no badge initially 
+PASS notes expanded 
+PASS collapsed again, badge=2 2
+PASS selection+text survive collapse 
+PASS reload: badge restored 2
+PASS reload: still collapsed 
+PASS reload: price still shown 77.000 COP
+PASS send: create called once 1
+PASS payload mode offer, offer==suggested {"p_price_mode": "offer", "p_offer": 77000, "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS note includes needs+text [needs: large_pet]
+Gate B please
+PASS no page errors []
+TOTAL 48 FAIL 0

@@ -1,0 +1,42 @@
+psql:/tmp/rf7/app/_candidate/ridform7/migration/20261218m3_oneride_counter_band_ROLLBACK.sql:2: NOTICE:  function public.ride_counter_band(uuid) does not exist, skipping
+ t | ride_driver_respond 
+---+---------------------
+(0 rows)
+ 00000000-0000-0000-0000-0000000000d1
+                   t                    |   try_    
+ BASELINE old fn: quote 1 on offer ride | OK quoted
+        t        |                  try_                  
+ band for driver | OK {"lo" : 50000.00, "hi" : 150000.00}
+                   t                   |  try_   
+ band quotes-mode ride (null expected) | OK null
+            t            |                            try_                            
+ quote 49999.99 (reject) | ERR price must be within 50 percent of the suggested price
+            t             |                            try_                            
+ quote 150000.01 (reject) | ERR price must be within 50 percent of the suggested price
+        t         |                            try_                            
+ quote 1 (reject) | ERR price must be within 50 percent of the suggested price
+        t         |   try_    
+ quote 50000 (ok) | OK quoted
+                     t                     |   try_    
+ requote 150000 (ok, state quoted allowed) | OK quoted
+      t       | quote_amount 
+ stored quote |    150000.00
+                      t                      |   try_    
+ quotes-mode ride, any price (unchanged, ok) | OK quoted
+               t               |   try_    
+ accept offer ride (unchanged) | OK booked
+ 00000000-0000-0000-0000-0000000000e9
+                     t                      |               try_                
+ band for a driver not on the ride (reject) | ERR this ride was not sent to you
+ 
+            t             |       try_        
+ band signed out (reject) | ERR sign in first
+         t         | anon_exec | auth_exec 
+ grants on band fn | f         | t
+              t              | count 
+ band fn gone after rollback |     0
+ 00000000-0000-0000-0000-0000000000d1
+                      t                      |   try_    
+ after rollback file: quote 1 accepted again | OK quoted
+               t               | ?column? 
+ after ROLLBACK: tables exist? | f
