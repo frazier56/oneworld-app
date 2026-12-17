@@ -1,0 +1,131 @@
+FAIL [old_en_l] (a) return date field visible after resume (Same day off)
+FAIL [old_en_l] (a) reverse directions asked for Dec 22 not Dec 20 :: [{'rev': False, 't': '2026-12-20T15:15:00.000Z'}, {'rev': True, 't': '2026-12-20T20:30:00.000Z'}, {'rev': False, 't': '2026-12-20T15:15:00.000Z'}]
+PASS [old_en_l] (a) same-date old draft keeps Same day on
+PASS [old_en_l] (b) later on
+FAIL [old_en_l] (b) later still on after reload
+PASS [old_en_l] (b) later off stays off after reload (no phantom draft)
+FAIL [old_en_l] (c/hangOut) inline message shown :: pdating the return price…
+
+Suggested round trip total: 154.000 COP
+
+Note for the driver
+Optional
+Large pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+FAIL [old_en_l] (c/hangOut) two Send taps -> zero creates :: 2
+FAIL [old_en_l] (c/zero) inline message shown :: 
+Your price
+−
+$
+COP
++
+
+≈ $22.15 USD
+
+Calculating the return price…
+
+Note for the driver
+Optional
+Large pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+FAIL [old_en_l] (c/zero) field red + alert
+FAIL [old_en_l] (c/zero) two Send taps -> zero creates :: 2
+FAIL [old_en_l] (c) unavailable shown first
+PASS [old_en_l] (c) other-day return (>24h) not blocked by unavailable estimate :: ge pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+FAIL [old_en_l] (d) 'Calculating the return price' gone after 5s
+FAIL [old_en_l] (d) unavailable block present, not aria-busy
+FAIL [old_en_l] (d) no element stuck aria-busy
+FAIL [old_en_l] (d) message text
+FAIL [old_en_l] (d) retry button visible
+FAIL [old_en_l] (d) Send blocked while return quote unavailable (zero creates) :: 2
+FAIL [old_en_l] (d) retry fails again -> settled again
+FAIL [old_en_l] (d) retry succeeds -> round trip total shown :: neRide
+PRIVATE RIDES, AGREED PRICE
+EN
+Ride
+Tap for insights
+This ride is not available to you.
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+Traceback (most recent call last):
+  File "/tmp/rf4h/f4.py", line 97, in <module>
+    for lang,dark,wd in cfg: run(lang,dark,wd,tag0)
+                             ~~~^^^^^^^^^^^^^^^^^^^
+  File "/tmp/rf4h/f4.py", line 91, in run
+    pg.evaluate("window.__dirMode='fail'");sw(pg,'ride-sameday-toggle').click();pg.wait_for_timeout(500);sw(pg,'ride-sameday-toggle').click();pg.wait_for_timeout(5000)
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 18032, in click
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.click(
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<11 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 165, in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 594, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("[data-ow=ride-sameday-toggle] button[role=switch]")
+
