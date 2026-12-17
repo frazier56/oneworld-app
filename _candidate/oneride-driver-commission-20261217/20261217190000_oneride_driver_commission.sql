@@ -8,6 +8,11 @@
 -- Hard-block review needed (schema column + payment split): Lee / Max.
 
 alter table public.ride_requests add column if not exists fee_rate numeric(5,4);
+do $c$ begin
+  if not exists (select 1 from pg_constraint where conname='ride_requests_fee_rate_chk') then
+    alter table public.ride_requests add constraint ride_requests_fee_rate_chk check (fee_rate is null or fee_rate in (0.1000, 0.2000));
+  end if;
+end $c$;
 comment on column public.ride_requests.fee_rate is 'OneRide platform fee rate frozen when the ride completed (0.2000 or 0.1000). Null = legacy 0.20.';
 
 -- Rate for a driver as of a moment: rides completed in the same Bogota calendar month BEFORE p_as_of, excluding p_exclude.
@@ -62,6 +67,7 @@ begin
     return new;
   end if;
   if new.status = 'completed' and old.status is distinct from 'completed' and new.booked_driver_id is not null then
+    perform pg_advisory_xact_lock(hashtext('oneride_fee:' || new.booked_driver_id::text));  -- serialize same-driver completions
     new.fee_rate := public.oneride_fee_rate_for(new.booked_driver_id, coalesce(new.completed_at, clock_timestamp()), new.id);
     if new.payment_status = 'paid' and coalesce(new.paid_amount, 0) > 0
        and coalesce(new.payout_status, 'pending') in ('pending', 'pending_connect') then
