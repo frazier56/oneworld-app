@@ -1,0 +1,4 @@
+Visual-only. Base production 9d266f1b (polish6). Build 20261217235900-passportpopup.
+Changed: Drivers-DXRMdcAD.js (new, from Drivers-h6iRycSE.js OWPassport), Request-ig1vWQE9.js (new, = Request--VWOglSH.js with Drivers chunk name swapped), index-WguBc3sX.js (chunk names + build id u2), app-version.json.
+Not changed: shell passport card, Drivers-tit-1_d2.js / Request-Ft_PKyQr.js legacy copy.
+Tests: pp.cjs 180/180 (320/360/390 x en/es x light/dark); old p6 suite 187/192, 5 expected (manifest id, full card no longer scrolls at 390).
