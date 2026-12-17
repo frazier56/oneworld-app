@@ -1,4 +1,7 @@
-// ride-vehicle-check v12 — RD-7 car approval for OneRide drivers. CANDIDATE, NOT DEPLOYED.
+// ride-vehicle-check v13 — RD-7 car approval for OneRide drivers. CANDIDATE, NOT DEPLOYED.
+// v13 over v12 (MAX F02FC0E9 block 1, COMBO): the state token (public.ride_vehicle_check_state) is read BEFORE the car, rides into the settle
+// call, and a submission that was in flight when an approval or a human decision landed comes back superseded with the canonical result
+// (nothing written, no alert). The review alert is queued inside the settle transaction (this function no longer writes ops_alerts).
 // v12 over v11 (MAX 88704E74 block 2): the recorded submission is reconciled FIRST (ahead of the already-verified shortcut),
 // provider/download transport errors are caught like HTTP errors, and the check row + its status + the vehicle verification are
 // written by ONE checked transaction (public.ride_vehicle_check_settle): it locks the car, replays a recorded key, refuses a car
@@ -49,6 +52,11 @@ Deno.serve(async (req) => {
   if (!uid) return json({ error: "sign_in_required" }, 401);
   if (!GEMINI) return json({ error: "ai_not_configured" }, 503);
 
+  // state token FIRST (before the car and before the AI call): anything that settles after this point makes the token stale at settle time
+  const { data: idRow } = await admin.from("ride_vehicles").select("id").eq("owner_id", uid).maybeSingle();
+  if (!idRow) return json({ error: "no_car" }, 404);
+  const { data: base, error: baseErr } = await admin.rpc("ride_vehicle_check_state", { p_vehicle: idRow.id });
+  if (baseErr || typeof base !== "string") { console.error("vehicle_check_state", baseErr?.message); return json({ status: "error", reason: "check_unavailable" }, 503); }
   const { data: car } = await admin.from("ride_vehicles").select("id, year, make, model, colour, plate, verified_at").eq("owner_id", uid).maybeSingle();
   if (!car) return json({ error: "no_car" }, 404);
   const sent: string[] = Array.isArray(body?.photos) ? body.photos.map((p: unknown) => String(p)) : [];
@@ -166,7 +174,7 @@ Answer ONLY with JSON: {"is_car": bool, "make_model_match": bool, "colour_match"
   const { data: set, error: setErr } = await admin.rpc("ride_vehicle_check_settle", {
     p_vehicle: car.id, p_key: key, p_photos: photos, p_outside: outside,
     p_year: car.year, p_make: car.make, p_model: car.model, p_colour: car.colour, p_plate: car.plate,
-    p_status: status, p_reason: reason, p_verdict: verdict,
+    p_status: status, p_reason: reason, p_verdict: verdict, p_base: base,
   });
   if (setErr || !set || typeof set !== "object") {
     // two overlapping calls with one key can also land here on a unique violation: look the winner up before giving up
@@ -177,15 +185,8 @@ Answer ONLY with JSON: {"is_car": bool, "make_model_match": bool, "colour_match"
     }
     console.error("vehicle_check_settle", setErr?.message); return json({ status: "error", reason: "check_unavailable" }, 503);
   }
-  const out = set as { id: string; status: string; reason: string | null; replay?: boolean };
+  const out = set as { id: string | null; status: string; reason: string | null; replay?: boolean; superseded?: boolean };
   if (out.status === "error") return json({ status: "error", reason: out.reason ?? "check_unavailable", check_id: out.id }, 409);   // car edited while the model replied
-  if (out.status === "needs_review" && !out.replay) {
-    const { error } = await admin.from("ops_alerts").insert({
-      source: "oneride", code: "ride_vehicle_review", severity: "warn",
-      message: `OneRide: car photos need a person — ${car.year} ${car.make} ${car.model} (${out.reason})`,
-      context: { check: out.id, vehicle: car.id, owner: uid },
-    });
-    if (error) console.error("vehicle_review_alert", error.message);
-  }
-  return json({ status: out.status, reason: out.reason, check_id: out.id, ...(out.replay ? { replay: true } : {}) });
+  // the review alert was queued inside the settle transaction (keyed by check id); a superseded attempt wrote nothing and returns the canonical result
+  return json({ status: out.status, reason: out.reason, check_id: out.id, ...(out.replay ? { replay: true } : {}), ...(out.superseded ? { superseded: true } : {}) });
 });

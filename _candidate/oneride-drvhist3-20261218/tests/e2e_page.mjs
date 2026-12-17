@@ -1,6 +1,6 @@
 // Builds the E2E pages from the SHIPPED chunks (Vehicle/AdminScreen in the repo root), so the browser runs exactly what ships.
 import { build } from "esbuild"; import fs from "node:fs"; import path from "node:path";
-const R = path.resolve(new URL("../../../", import.meta.url).pathname), out = "/tmp/drv3e";
+const R = path.resolve(new URL("../../../", import.meta.url).pathname), out = "/tmp/combo-e";
 const v = fs.readdirSync(R).filter((f) => /^Vehicle-.*\.js$/.test(f)).map((f) => [f, fs.readFileSync(R + "/" + f, "utf8")]).find(([, s]) => s.includes("function OWX2("));
 const ad = fs.readdirSync(R).filter((f) => /^AdminScreen-.*\.js$/.test(f)).map((f) => [f, fs.readFileSync(R + "/" + f, "utf8")]).find(([, s]) => s.includes("function OwProofs("));
 const dv = v[1].slice(v[1].indexOf("const OWE=m=>"), v[1].indexOf("const M=3,Z=8;")), av = ad[1].slice(ad[1].indexOf("const OWAC="), ad[1].indexOf("function Zt("));

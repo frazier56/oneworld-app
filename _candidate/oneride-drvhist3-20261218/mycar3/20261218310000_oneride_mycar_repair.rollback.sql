@@ -126,7 +126,9 @@ grant execute on function public.admin_ride_car_class_requests(text), public.adm
 revoke all on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() from public, anon;
 grant execute on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() to authenticated;
 grant execute on function public.ride_car_photo_split_set(int) to authenticated;
+drop function if exists public.ride_vehicle_check_settle(uuid,text,text[],smallint,integer,text,text,text,text,text,text,jsonb,text);
 drop function if exists public.ride_vehicle_check_settle(uuid,text,text[],smallint,integer,text,text,text,text,text,text,jsonb);
+drop function if exists public.ride_vehicle_check_state(uuid);
 drop index if exists public.ride_vehicle_checks_submission_uq;
 alter table public.ride_vehicle_checks drop column if exists submission_key, drop column if exists photo_outside_count;
 alter table public.ride_car_class_requests drop column if exists rev, drop column if exists vehicle_fp;

@@ -16,7 +16,7 @@ def until(f,t=10,step=.2):
         except Exception: pass
         time.sleep(step)
     return False
-def url(view="admin",lang="en",uid=ADM,mode="light"): return f"file:///tmp/drv3e/page.html?view={view}&lang={lang}&uid={uid}&mode={mode}"
+def url(view="admin",lang="en",uid=ADM,mode="light"): return f"file:///tmp/combo-e/page.html?view={view}&lang={lang}&uid={uid}&mode={mode}"
 def seed(key,who=PAX,rating=4.8,trips=321,plat="uber"):
     sql(f"insert into public.ride_platform_proofs(driver_id,platform,account_path,rating_path,submission_key,status,rating,trips) values ('{who}','{plat}','{who}/{plat}/{key}-a.jpg','{who}/{plat}/{key}-r.jpg','{key}','pending_review',{rating},{trips})")
 def reset(): ctl(reset=True)

@@ -1,4 +1,31 @@
-# DRVHIST3: Driving history repair (answers MAX-20261217-DRVHIST2-E7EA1018-HOLD)
+# COMBO: MYCAR3 + DRVHIST3 holds fixed in one candidate
+Build id `20261218350000-oneridecombo`. Candidate only: NOT released, nothing applied to the live database, nothing deployed.
+Answers `MAX-20261217-MYCAR3-F02FC0E9-HOLD` and `MAX-20261217-DRVHIST3-4978E222-HOLD`. Base: DRVHIST3 4978e222 (which already folds MYCAR3 f02fc0e9 and payout3 main 52634786).
+Payout 3 Admin links/reconciliation and LocalPayout are byte-identical to main (merge asserts it; `git diff 52634786` outside `_candidate/` is three client files: new `AdminScreen-4Ux5YOgZ.js`, `Vehicle-4tns_Q5k.js` (same bytes as DRVHIST3), `index-WguBc3sX.js`, plus `app-version.json`).
+
+## What changed
+1. **Settle race (MYCAR3 block 1 / DRVHIST3 a)**: `ride_vehicle_check_settle` now takes `p_base`, a token from the new `ride_vehicle_check_state(vehicle)` that the edge function reads BEFORE the car and the AI call. Under the vehicle lock, after same-key replay and the car-changed check, it compares the current authoritative state with that token. A car that is verified, or a newest check that is approved or decided by a person after the submission started, makes the submission SUPERSEDED: nothing is written, no alert, no notification, nothing reopens; the canonical check id/result comes back with `superseded: true`. A new upload started after a human decision is not superseded. Two unreviewed outcomes both record (newest completion). Edge function is now v13.
+2. **Review alert (follow-up)**: the `ops_alerts` row is written inside the settle transaction, keyed by check id (no duplicate on replay). If the alert write fails the whole settlement rolls back (503, no orphan check) and the same key retries cleanly. The edge function no longer writes alerts.
+3. **Recovery (DRVHIST3 b)**: `sql/rollback_drvhist3.sql` is now one executable transaction that restores the predecessor `ride_driver_card` and `ride_driver_extras_save` (definitions and ACLs read from the live catalog on 17 Dec, read-only) and the table grants, then removes the new objects. Functions are replaced before `member_since` is dropped.
+4. **Stale proof gating (DRVHIST3 c)**: `OwProofs.act()`: on `stale_request` (40001) the proof is marked unresolved at once (ref + state, so a same-tick second click cannot enter the handler), both buttons and the reason select are off, an in-place read-only Retry shows, and it is restored only by a later SUCCESSFUL read that shows a newer version (or no row) plus two decoded previews of that newest version. A failed read keeps it unresolved. Typed rating/trips/since are never touched.
+
+## Evidence (all run on this build; local PG16 stand-in, real edge bundle, shipped chunks in Chrome)
+- `tests/combo/settle_matrix_result.txt` 65/65: every outcome pair in both completion orders from the same start state, human decision in flight, new upload after a human decision, alert-write failure + same-key retry (one check, one alert), two real concurrent sessions in both orders.
+- `tests/combo/edge_result.txt` 25/25: edge v13 against real Postgres, including two distinct in-flight HTTP submissions with the OLDER provider response last (needs_review / rejected after approved: superseded, one row, no alert; approved last after needs_review lands), human reject in flight, alert failure then retry.
+- `tests/combo/recovery_result.txt` 15/15: predecessor-equivalent schema and roles -> forward -> recovery -> function/ACL/grant/column snapshot identical to predecessor -> ordinary driver date Save -> passenger card (no 42703) -> predecessor self-report and `verified_locked` -> re-forward -> lockdown behaviour again.
+- `tests/combo/mycar_proof_pg16_result.txt` MYCAR proof file 39/39 on a live-equivalent schema; `tests/combo/drvhist_proof_pg16_result.txt` DRVHIST proof 34/34 (17 checks, 2 result columns).
+- `tests/e2e_stale_result.txt` 22/22 (stale on approve and reject, forced clicks, held picture, failed reads + Retry, decided elsewhere, EN/es-CO light/dark 320/390 with `shots/combo_stale_*.png`); `tests/e2e_a_result.txt` 23/23; `tests/e2e_result.txt` 48/48; `tests/fn_result.txt` 15/15; `tests/mycar3_replay/result.txt` 127/127 and 18/18.
+
+## Apply order after Max PASS
+1. `mycar3/20261218310000_oneride_mycar_repair.sql` (forward repair of the already-live MYCAR migration; includes `ride_vehicle_check_state`) 2. deploy `mycar3/ride-vehicle-check_index.ts` as `ride-vehicle-check` v13 3. `sql/20261218340000_drvhist_additive.sql` 4. deploy `fn/` as `ride-platform-verify` (AI key pasted by Lee only) 5. release the chunks together with 6. `sql/20261218340001_drvhist_lockdown.sql`. Rollbacks: `mycar3/*.rollback.sql`, `sql/rollback_drvhist3.sql`.
+
+## Not done
+- The live rolled-back proof (`mycar3/proof_live_rolledback.sql`) has NOT run against the live database (the tool confirmation cancelled it earlier); it passes 39/39 on a live-equivalent local schema.
+- Timestamp-ordered supersession of two unreviewed outcomes is not built: if neither is an approval or a human decision both record and the newest completion is the newest check.
+- The edge-to-DB token read and the car read are separate calls; the token is read first so a race can only make a submission superseded, never write over a decision.
+
+---
+# (previous) # DRVHIST3: Driving history repair (answers MAX-20261217-DRVHIST2-E7EA1018-HOLD)
 Build id 20261218340000-drvhist3. Candidate only, NOT released, nothing applied, nothing deployed. Based on payout3 main 52634786 (keeps its Admin and LocalPayout changes) + MYCAR3 f02fc0e9 (fixes the inherited MyCar2 blocks) + DRVHIST2 e7ea1018.
 
 ## Block A (reviewer images): fixed in the shared OwPhotos used by the My Car list AND the proofs queue

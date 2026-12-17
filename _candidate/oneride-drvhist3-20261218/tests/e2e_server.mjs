@@ -2,7 +2,7 @@
 // The browser pages run the shipped client code against this. Control endpoint /ctl injects faults.
 import { build } from "esbuild"; import http from "node:http"; import fs from "node:fs"; import pg from "pg";
 const PORT = +(process.env.E2E_PORT ?? 55490);
-const pool = new pg.Pool({ host: "/tmp/drv3pg", port: 55454, user: "postgres", database: process.env.PGDB ?? "t", max: 8 });
+const pool = new pg.Pool({ host: process.env.E2E_PGHOST ?? "/tmp/combopg", port: +(process.env.E2E_PGPORT ?? 55460), user: "postgres", database: process.env.PGDB ?? "t", max: 8 });
 fs.writeFileSync("mock-supabase.mjs", "export function createClient(){ return globalThis.__DB.client(); }");
 await build({ entryPoints: [new URL("../fn/index.ts", import.meta.url).pathname], bundle: true, format: "esm", outfile: "fn.bundle.mjs", platform: "node",
   plugins: [{ name: "alias", setup(b) { b.onResolve({ filter: /^https:\/\/esm\.sh\// }, () => ({ path: process.cwd() + "/mock-supabase.mjs" })); } }], logLevel: "error" });
@@ -57,13 +57,14 @@ http.createServer(async (req, res) => {
       const ord = b.order && ok.test(b.order[0]) ? ` order by ${b.order[0]} ${b.order[1] ? "asc" : "desc"}` : ""; const lim = b.limit ? ` limit ${+b.limit}` : "";
       return send(await asUser(b.uid, async (cl) => { const r = await cl.query(`select ${b.cols} from public.${b.table}${where}${ord}${lim}`, eqs.map(([, v]) => v)); return { data: b.single ? (r.rows[0] ?? null) : r.rows, error: null }; })); }
     if (u.pathname === "/rpc") { ctl.calls.push("rpc:" + b.name); const args = b.args ?? {}; const ks = Object.keys(args); if (!ok.test(b.name)) return send({ error: { message: "bad" } }); if (/^admin_ride_car/.test(b.name)) return send({ data: [], error: null });
+      if (b.name === "ride_platform_proofs_admin" && ctl.failRpc > 0) { ctl.failRpc--; return send({ error: { message: "503" } }); }
       return send(await asUser(b.uid, async (cl) => { const r = await cl.query(`select * from public.${b.name}(${ks.map((k, i) => `${k}:=$${i + 1}`).join(",")})`, ks.map((k) => Array.isArray(args[k]) && k !== "p_upsert" ? "{" + args[k].join(",") + "}" : args[k] != null && typeof args[k] === "object" ? JSON.stringify(args[k]) : args[k])); return { data: r.rows.length === 1 && r.rows[0][b.name] !== undefined ? r.rows[0][b.name] : r.rows, error: null }; })); }
     if (u.pathname === "/upload") { ctl.uploads++; if (ctl.failUpload > 0) { ctl.failUpload--; return send({ error: { message: "network down" } }); } if (ctl.failUploadN && ctl.uploads === ctl.failUploadN) return send({ error: { message: "network down" } });
       if (!b.path.startsWith(b.uid + "/")) return send({ error: { message: "new row violates row-level security policy", statusCode: "403" } });
       if (files.has(b.path)) return send({ error: { message: "The resource already exists", statusCode: "409", error: "Duplicate" } });
       files.set(b.path, Buffer.from(b.b64, "base64")); await pool.query("insert into storage.objects(bucket_id,name) values ('ride-platform-proofs',$1)", [b.path]); return send({ data: { path: b.path } }); }
     if (u.pathname === "/sign") { const adm = (await pool.query("select 1 from public.platform_admins where user_id=$1", [b.uid])).rowCount > 0; ctl.calls.push("sign:" + b.bucket); if (!adm) return send({ error: { message: "denied" } });
-      return send({ data: b.paths.map((p) => ({ path: p, signedUrl: `http://127.0.0.1:${PORT}/img/${encodeURIComponent(p)}` })), error: null }); }
+      return send({ data: b.paths.map((p) => ({ path: p, signedUrl: `http://127.0.0.1:${PORT}/img/${encodeURIComponent(p)}?t=${Date.now()}-${Math.random().toString(36).slice(2)}` })), error: null }); }
     if (u.pathname === "/fn") { ctl.fnCalls++; const r = await globalThis.__handler(new Request("http://x", { method: "POST", headers: { authorization: "Bearer tok:" + b.uid }, body: JSON.stringify(b.body) })); const j = await r.json();
       if (ctl.dropFn > 0) { ctl.dropFn--; res.destroy(); return; } return send({ status: r.status, body: j }); }
     if (u.pathname === "/card") return send(await asUser(b.uid, async (cl) => ({ data: (await cl.query("select * from public.ride_driver_card($1)", [b.driver])).rows[0] })));

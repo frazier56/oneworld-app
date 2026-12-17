@@ -9,16 +9,16 @@ def ctl(**k):
 def sql(q): return ctl(sql=q)["rows"]
 def card(uid):
     r=urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:55490/card",json.dumps({"uid":PAX,"driver":uid}).encode()));return json.loads(r.read())["data"]
-for i,c in enumerate([(200,60,40),(30,90,160)]): Image.new("RGB",(640+i*7,480+i*5),c).save(f"/tmp/drv3e/im{i}.jpg")
+for i,c in enumerate([(200,60,40),(30,90,160)]): Image.new("RGB",(640+i*7,480+i*5),c).save(f"/tmp/combo-e/im{i}.jpg")
 R=[];
 def chk(n,ok,info=""):
     R.append((n,bool(ok),info));print(("PASS " if ok else "FAIL ")+n+(" :: "+str(info) if (not ok and info) else ""),flush=True)
-def url(view="driver",lang="en",uid=D,mode="light"): return f"file:///tmp/drv3e/page.html?view={view}&lang={lang}&uid={uid}&mode={mode}"
+def url(view="driver",lang="en",uid=D,mode="light"): return f"file:///tmp/combo-e/page.html?view={view}&lang={lang}&uid={uid}&mode={mode}"
 def facts(pg,k="uber"):
     l=pg.locator(f'[data-ow="platform-{k}-facts"]');return l.inner_text() if l.count() else None
 def state(pg,k="uber"): return pg.locator(f'[data-ow="platform-{k}"]').get_attribute("data-state")
 def attach(pg,k="uber",a=0,r=1):
-    pg.click(f'[data-ow="proof-open-{k}"]');pg.set_input_files(f'[data-ow="proof-file-a-{k}"]',f"/tmp/drv3e/im{a}.jpg");pg.set_input_files(f'[data-ow="proof-file-r-{k}"]',f"/tmp/drv3e/im{r}.jpg")
+    pg.click(f'[data-ow="proof-open-{k}"]');pg.set_input_files(f'[data-ow="proof-file-a-{k}"]',f"/tmp/combo-e/im{a}.jpg");pg.set_input_files(f'[data-ow="proof-file-r-{k}"]',f"/tmp/combo-e/im{r}.jpg")
 def until(f,t=14,step=.25):
     e=time.time()+t
     while time.time()<e:

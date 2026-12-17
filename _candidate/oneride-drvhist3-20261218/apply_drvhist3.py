@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# DRVHIST3 apply script. Run from the repo root (a clone of oneworld-app at the payout3 main 52634786 plus git history for f02fc0e9 / 724844f6):
+# COMBO (DRVHIST3 + MYCAR3 holds fixed) apply script. Run from the repo root (a clone of oneworld-app at the payout3 main 52634786 plus git history for f02fc0e9 / 724844f6):
 #   python3 _candidate/oneride-drvhist3-20261218/apply_drvhist3.py
 # Inputs (all read from git, nothing else): MYCAR3 outputs (f02fc0e9) Vehicle-9P7OHafd.js + AdminScreen-SNg0JSfc.js; payout3 main (52634786) AdminScreen-TvO7fS3b.js,
 # index; the shared base AdminScreen-D4qlBk86.js + index at 724844f6. Admin = token-level three-way merge (base D4qlBk86, ours MYCAR3, theirs payout3), then the
@@ -7,7 +7,7 @@
 import hashlib,base64,os,json,re,subprocess,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import tokmerge as tm
-BUILD="20261218340000-drvhist3"
+BUILD="20261218350000-oneridecombo"
 D=os.path.dirname(os.path.abspath(__file__))+"/parts/"
 MY3="f02fc0e9";MAIN="52634786";BASE="724844f6"
 def rd(p): return open(p,encoding='utf-8').read()
@@ -57,5 +57,5 @@ ix=one(ix,'@@Vehicle@@',VN,2);ix=one(ix,'@@AdminScreen@@',AN,1);ix=one(ix,'@@BUI
 mi=gs(MAIN,"index-WguBc3sX.js");assert re.findall(r'LocalPayout-[\w-]{8}\.js',mi)==re.findall(r'LocalPayout-[\w-]{8}\.js',ix)
 assert 'path:"/oneride/vehicle"' in ix
 wr(VN,v);wr(AN,ad);wr("index-WguBc3sX.js",ix)
-wr('app-version.json',json.dumps({"buildId":BUILD,"builtAt":"2026-12-19T02:00:00.000Z"},separators=(',',':')))
+wr('app-version.json',json.dumps({"buildId":BUILD,"builtAt":"2026-12-19T03:00:00.000Z"},separators=(',',':')))
 print(VN,AN)
