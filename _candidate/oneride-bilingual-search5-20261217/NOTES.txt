@@ -1,0 +1,9 @@
+bilingual search v5 - build 20261217220000-bilingualsearch5
+Parent: 513e32dd (search v4 attackfix). Files: PlacesAny-V5_Qm7Rt2.js, Request-yV5-Lp3Kd9.js (new names), index + app-version.json (host u2 == manifest buildId).
+Tests: node search5.test.cjs <dir holding the 4 files>  -> 37 pass, 0 fail (node/vm, no browser).
+Re-apply onto another Request chunk (polish6): python3 apply_search_v5.py SRC OUT --old-request <name> --old-places <name> --index <name>; exits 1 and writes nothing if any anchor moves.
+MAX BLOCK 1: owOKV has no primary-country shortcut; finite lat/lng required; continent for a transcontinental primary (ru, tr, kz, eg) comes from the anchor coordinates (owAnchCont). Row filter + Z() (click AND Enter) use it.
+MAX BLOCK 2: submit validates Drop-off and every Stop against a verified guard (id, scope==user, 2-letter country, finite coords, same continent as pickup guard or same country as pickup scope) BEFORE the create call; label geocode fallbacks for stops/drop-off removed; addresses changed during the await => stop, zero create calls.
+MAX BLOCK 3: guards persisted label-bound and field-bound (gg:{pu,st[],dr}) in pending record, retry record and draft; validated on hydrate (label must equal field, scope==user, country, coords); pickup country restored from the saved place (s:"place"), not from a new geocode. Edit => label differs => guard not found.
+UNPROVEN: no browser run; real Google Places/Geocoder; real device; route PREVIEW and price quote hook still use labels (PriceStepper chunk is in the polish chain, not touched here) - only the create call is guaranteed to carry saved coordinates; label-keyed guard store (same label in two fields shares one guard).
+BEHAVIOUR CHANGE: a typed, never-picked Drop-off/Stop now shows "Pick the drop-off from the list." instead of sending a geocoded guess.
