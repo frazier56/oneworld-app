@@ -29,6 +29,8 @@ const pos=await new Promise(res=>{let d=!1;const f=v=>{d||(d=!0,res(v))};setTime
 if(stale()){setS("idle");return}
 if(pos.e){setS(pos.e.code===1?"denied":"fail");return}
 const c=pos.p.coords,g=await OWMP();
+if(await deny()){setS(stale()?"idle":"denied");return}
+if(stale()){setS("idle");return}
 const rs=await new Promise(res=>{const tm=setTimeout(()=>res(null),7e3);try{new g.maps.Geocoder().geocode({location:{lat:c.latitude,lng:c.longitude}},(r,t)=>{clearTimeout(tm);res(t==="OK"&&Array.isArray(r)?r:null)})}catch{clearTimeout(tm);res(null)}});
 if(await deny()){setS(stale()?"idle":"denied");return}
 if(stale()){setS("idle");return}
