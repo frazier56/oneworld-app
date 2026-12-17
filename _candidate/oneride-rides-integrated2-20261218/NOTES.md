@@ -1,0 +1,4 @@
+# integrated2 (20261218064500-ridesintegrated2) on integrated1 af20d1db
+Max integrated1 HOLD item 2: after a return-time/date (or outbound) change, the round-trip total no longer shows the old number while the new estimate is pending. PriceStepper hook marks a kept (layout-preserving) estimate owStale; Request withholds the total, per-option round-trip price and suggested total and shows "Updating the return price…/Actualizando el precio del regreso…" in the SAME two-line block (invisible amount line keeps height). Fresh estimate -> real total. Route-keep (no screen jump) unchanged. No passport/payout/RLS/schema/fee change; server payout still excluded (ships with commission3). New Request/PriceStepper/RideDetail chunk names, old chunks kept, index==app-version.
+Tests: stale.test.mjs 15, integrated 33, combined2 37, saved 29, search 43, pickup 22, driver 25, consent 7.
+NOT RUN: real authenticated app/Chromium full-form layout measure, real Google.
