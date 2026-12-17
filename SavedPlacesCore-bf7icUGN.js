@@ -1,5 +1,5 @@
 const OWSP_CAP=5,OWSP_FAR=60,OWSP_HID_MAX=300;
-function owSpNorm(s){return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/ colombia$/,"")}
+function owSpNorm(s){return String(s==null?"":s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/ colombia$/,"")}
 function owSpHead(s){const t=String(s==null?"":s),i=t.indexOf(",");return owSpNorm(i>0?t.slice(0,i):t)}
 function owSpDist(a,b){const R=6371000,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
 function owSpPlace(o){if(!o||typeof o!=="object")return null;const l=typeof o.label==="string"?o.label.trim():"";if(l.length<3||l.length>200)return null;const k=owSpNorm(l);if(k.length<3)return null;const c=typeof o.country==="string"&&/^[A-Z]{2}$/.test(o.country)?o.country:null,cs=c&&(o.cs==="place"||o.cs==="geocode")?o.cs:null,la=o.lat==null||o.lat===""?NaN:Number(o.lat),lo=o.lng==null||o.lng===""?NaN:Number(o.lng),ok=Number.isFinite(la)&&Number.isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180;return{k,h:owSpHead(l),label:l,c,cs,lat:ok?la:null,lng:ok?lo:null}}
