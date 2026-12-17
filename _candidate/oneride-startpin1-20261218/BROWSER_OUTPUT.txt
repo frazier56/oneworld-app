@@ -1,0 +1,128 @@
+browser_startpin1.run.py full run (real Chromium, synthetic sessions, SITE2=production tree 9def689d): 123 pass, 1 fail (exit 1 from that run).
+The one FAIL was a harness error (Playwright fill() truncates to maxlength before the digit filter, and the typing began while the input was still disabled for 800 ms). The assertion was changed to real key presses after the input enables, re-verified alone: typed 'abc12x34 9' -> '1234' PASS.
+FAIL driver: input keeps digits only, max 4 (typed abc12x34 9 -> 1234) | 1
+
+PASS rider 320 en-US light: PIN card shows 4821
+PASS rider 320 en-US light: card inside the screen, no sideways overflow
+PASS rider 320 en-US light: PIN is one line and readable size
+PASS rider 320 en-US light: copy in the right language
+PASS rider 320 en-US dark: PIN card shows 4821
+PASS rider 320 en-US dark: card inside the screen, no sideways overflow
+PASS rider 320 en-US dark: PIN is one line and readable size
+PASS rider 320 en-US dark: copy in the right language
+PASS rider 320 es-CO light: PIN card shows 4821
+PASS rider 320 es-CO light: card inside the screen, no sideways overflow
+PASS rider 320 es-CO light: PIN is one line and readable size
+PASS rider 320 es-CO light: copy in the right language
+PASS rider 320 es-CO dark: PIN card shows 4821
+PASS rider 320 es-CO dark: card inside the screen, no sideways overflow
+PASS rider 320 es-CO dark: PIN is one line and readable size
+PASS rider 320 es-CO dark: copy in the right language
+PASS rider 360 en-US light: PIN card shows 4821
+PASS rider 360 en-US light: card inside the screen, no sideways overflow
+PASS rider 360 en-US light: PIN is one line and readable size
+PASS rider 360 en-US light: copy in the right language
+PASS rider 360 en-US dark: PIN card shows 4821
+PASS rider 360 en-US dark: card inside the screen, no sideways overflow
+PASS rider 360 en-US dark: PIN is one line and readable size
+PASS rider 360 en-US dark: copy in the right language
+PASS rider 360 es-CO light: PIN card shows 4821
+PASS rider 360 es-CO light: card inside the screen, no sideways overflow
+PASS rider 360 es-CO light: PIN is one line and readable size
+PASS rider 360 es-CO light: copy in the right language
+PASS rider 360 es-CO dark: PIN card shows 4821
+PASS rider 360 es-CO dark: card inside the screen, no sideways overflow
+PASS rider 360 es-CO dark: PIN is one line and readable size
+PASS rider 360 es-CO dark: copy in the right language
+PASS rider 390 en-US light: PIN card shows 4821
+PASS rider 390 en-US light: card inside the screen, no sideways overflow
+PASS rider 390 en-US light: PIN is one line and readable size
+PASS rider 390 en-US light: copy in the right language
+PASS rider 390 en-US dark: PIN card shows 4821
+PASS rider 390 en-US dark: card inside the screen, no sideways overflow
+PASS rider 390 en-US dark: PIN is one line and readable size
+PASS rider 390 en-US dark: copy in the right language
+PASS rider 390 es-CO light: PIN card shows 4821
+PASS rider 390 es-CO light: card inside the screen, no sideways overflow
+PASS rider 390 es-CO light: PIN is one line and readable size
+PASS rider 390 es-CO light: copy in the right language
+PASS rider 390 es-CO dark: PIN card shows 4821
+PASS rider 390 es-CO dark: card inside the screen, no sideways overflow
+PASS rider 390 es-CO dark: PIN is one line and readable size
+PASS rider 390 es-CO dark: copy in the right language
+PASS rider, old server (function missing): no PIN card and no error text
+PASS rider, pin null: no PIN card, no unavailable text
+PASS rider, ride in progress: no PIN card
+PASS rider, failed read: says PIN unavailable, never shows digits
+PASS rider, failed read: Try again offered
+PASS rider, retry after a failed read recovers the PIN and shows no stale error
+PASS driver, old server: first tap calls ride_start once WITHOUT p_pin (starts exactly as before)
+PASS driver, old server: no PIN entry shown
+PASS driver 320 en-US light: PIN entry appears after "start pin required"
+PASS driver 320 en-US light: input and Start button are on ONE row
+PASS driver 320 en-US light: entry inside the screen, no overflow
+PASS driver 320 en-US light: Start disabled until 4 digits
+PASS driver 320 en-US light: prompt in the right language
+PASS driver 320 en-US dark: PIN entry appears after "start pin required"
+PASS driver 320 en-US dark: input and Start button are on ONE row
+PASS driver 320 en-US dark: entry inside the screen, no overflow
+PASS driver 320 en-US dark: Start disabled until 4 digits
+PASS driver 320 en-US dark: prompt in the right language
+PASS driver 320 es-CO light: PIN entry appears after "start pin required"
+PASS driver 320 es-CO light: input and Start button are on ONE row
+PASS driver 320 es-CO light: entry inside the screen, no overflow
+PASS driver 320 es-CO light: Start disabled until 4 digits
+PASS driver 320 es-CO light: prompt in the right language
+PASS driver 320 es-CO dark: PIN entry appears after "start pin required"
+PASS driver 320 es-CO dark: input and Start button are on ONE row
+PASS driver 320 es-CO dark: entry inside the screen, no overflow
+PASS driver 320 es-CO dark: Start disabled until 4 digits
+PASS driver 320 es-CO dark: prompt in the right language
+PASS driver 360 en-US light: PIN entry appears after "start pin required"
+PASS driver 360 en-US light: input and Start button are on ONE row
+PASS driver 360 en-US light: entry inside the screen, no overflow
+PASS driver 360 en-US light: Start disabled until 4 digits
+PASS driver 360 en-US light: prompt in the right language
+PASS driver 360 en-US dark: PIN entry appears after "start pin required"
+PASS driver 360 en-US dark: input and Start button are on ONE row
+PASS driver 360 en-US dark: entry inside the screen, no overflow
+PASS driver 360 en-US dark: Start disabled until 4 digits
+PASS driver 360 en-US dark: prompt in the right language
+PASS driver 360 es-CO light: PIN entry appears after "start pin required"
+PASS driver 360 es-CO light: input and Start button are on ONE row
+PASS driver 360 es-CO light: entry inside the screen, no overflow
+PASS driver 360 es-CO light: Start disabled until 4 digits
+PASS driver 360 es-CO light: prompt in the right language
+PASS driver 360 es-CO dark: PIN entry appears after "start pin required"
+PASS driver 360 es-CO dark: input and Start button are on ONE row
+PASS driver 360 es-CO dark: entry inside the screen, no overflow
+PASS driver 360 es-CO dark: Start disabled until 4 digits
+PASS driver 360 es-CO dark: prompt in the right language
+PASS driver 390 en-US light: PIN entry appears after "start pin required"
+PASS driver 390 en-US light: input and Start button are on ONE row
+PASS driver 390 en-US light: entry inside the screen, no overflow
+PASS driver 390 en-US light: Start disabled until 4 digits
+PASS driver 390 en-US light: prompt in the right language
+PASS driver 390 en-US dark: PIN entry appears after "start pin required"
+PASS driver 390 en-US dark: input and Start button are on ONE row
+PASS driver 390 en-US dark: entry inside the screen, no overflow
+PASS driver 390 en-US dark: Start disabled until 4 digits
+PASS driver 390 en-US dark: prompt in the right language
+PASS driver 390 es-CO light: PIN entry appears after "start pin required"
+PASS driver 390 es-CO light: input and Start button are on ONE row
+PASS driver 390 es-CO light: entry inside the screen, no overflow
+PASS driver 390 es-CO light: Start disabled until 4 digits
+PASS driver 390 es-CO light: prompt in the right language
+PASS driver 390 es-CO dark: PIN entry appears after "start pin required"
+PASS driver 390 es-CO dark: input and Start button are on ONE row
+PASS driver 390 es-CO dark: entry inside the screen, no overflow
+PASS driver 390 es-CO dark: Start disabled until 4 digits
+PASS driver 390 es-CO dark: prompt in the right language
+FAIL driver: input keeps digits only, max 4 (typed abc12x34 9 -> 1234) | 1
+PASS driver: wrong PIN shows "3 tries left" and clears the box
+PASS driver: the wrong and the right PIN were each sent as p_pin
+PASS driver: right PIN accepted, no error text left
+PASS driver, server answers pin_locked:15 right away: shows the lock message, no crash
+PASS driver, "start pin locked for 14 minutes": lock message with 14, input disabled
+PASS driver: right PIN then too far shows the far dialog
+PASS driver: "Start anyway" resends the SAME PIN with p_override true
