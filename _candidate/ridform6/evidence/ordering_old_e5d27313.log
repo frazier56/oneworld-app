@@ -1,0 +1,32 @@
+FAIL two consumers share ONE provider call; first leaving keeps the second live :: 2 == 1
+FAIL last subscriber leaving cancels: late result writes nothing :: 1 == 0
+FAIL abandoned generation cannot clear tracking of its replacement :: 0 == 1
+FAIL slow primary + unusable fallback: pending until primary or deadline; deadline settles to Retry :: 'ready' == 'unavailable'
+PASS after deadline, Retry (nonce) starts a NEW owner; settled error key untouched
+PASS accepted usable fallback publishes once and is retained when the primary later fails
+PASS primary success after an accepted fallback replaces it once, cache holds the primary
+PASS transient provider failure (503) with unusable fallback settles to unavailable at once
+PASS NOT_FOUND settles like ZERO_RESULTS
+PASS incomplete / zero / non-numeric legs never become ready
+FAIL deadline tie: provider answer before the deadline task wins, after it loses (and is ignored) :: 'ready' == 'unavailable'
+PASS distinct departure / waypoint / market never reuse a result
+FAIL clearing the drop-off while pending: late callback cannot restore a price :: 1 == 0
+PASS revisit after settled success reuses cache without a provider read
+LIFECYCLE 14 FAILED 6
+SCHEDULES 13824 FAILED 13830
+{"A-B-A/quotes/en/light":{"n":864,"bad":864},"A-B-A/quotes/en/dark":{"n":864,"bad":864},"A-B-A/quotes/es-CO/light":{"n":864,"bad":864},"A-B-A/quotes/es-CO/dark":{"n":864,"bad":864},"A-B-A/offer/en/light":{"n":864,"bad":864},"A-B-A/offer/en/dark":{"n":864,"bad":864},"A-B-A/offer/es-CO/light":{"n":864,"bad":864},"A-B-A/offer/es-CO/dark":{"n":864,"bad":864},"B-A-B/quotes/en/light":{"n":864,"bad":864},"B-A-B/quotes/en/dark":{"n":864,"bad":864},"B-A-B/quotes/es-CO/light":{"n":864,"bad":864},"B-A-B/quotes/es-CO/dark":{"n":864,"bad":864},"B-A-B/offer/en/light":{"n":864,"bad":864},"B-A-B/offer/en/dark":{"n":864,"bad":864},"B-A-B/offer/es-CO/light":{"n":864,"bad":864},"B-A-B/offer/es-CO/dark":{"n":864,"bad":864}}
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/none/ :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/cancel/0 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/cancel/1 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/cancel/2 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/cancel/3 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/expire/0 :: authoritative outcome missing from cache
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/expire/1 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/expire/2 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.ready/expire/3 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.zero-results/none/ :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.zero-results/cancel/0 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.zero-results/cancel/1 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.zero-results/cancel/2 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.zero-results/cancel/3 :: cache written with no authoritative outcome
+FAIL A-B-A/outbound/quotes/en/light/A1A2B/ready.ready.zero-results/expire/0 :: authoritative outcome missing from cache

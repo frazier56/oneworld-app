@@ -1,0 +1,17 @@
+PASS two consumers share ONE provider call; first leaving keeps the second live
+PASS last subscriber leaving cancels: late result writes nothing
+PASS abandoned generation cannot clear tracking of its replacement
+PASS slow primary + unusable fallback: pending until primary or deadline; deadline settles to Retry
+PASS after deadline, Retry (nonce) starts a NEW owner; settled error key untouched
+PASS accepted usable fallback publishes once and is retained when the primary later fails
+PASS primary success after an accepted fallback replaces it once, cache holds the primary
+PASS transient provider failure (503) with unusable fallback settles to unavailable at once
+PASS NOT_FOUND settles like ZERO_RESULTS
+PASS incomplete / zero / non-numeric legs never become ready
+PASS deadline tie: provider answer before the deadline task wins, after it loses (and is ignored)
+PASS distinct departure / waypoint / market never reuse a result
+PASS clearing the drop-off while pending: late callback cannot restore a price
+PASS revisit after settled success reuses cache without a provider read
+LIFECYCLE 14 FAILED 0
+SCHEDULES 13824 FAILED 0
+{"A-B-A/quotes/en/light":{"n":864,"bad":0},"A-B-A/quotes/en/dark":{"n":864,"bad":0},"A-B-A/quotes/es-CO/light":{"n":864,"bad":0},"A-B-A/quotes/es-CO/dark":{"n":864,"bad":0},"A-B-A/offer/en/light":{"n":864,"bad":0},"A-B-A/offer/en/dark":{"n":864,"bad":0},"A-B-A/offer/es-CO/light":{"n":864,"bad":0},"A-B-A/offer/es-CO/dark":{"n":864,"bad":0},"B-A-B/quotes/en/light":{"n":864,"bad":0},"B-A-B/quotes/en/dark":{"n":864,"bad":0},"B-A-B/quotes/es-CO/light":{"n":864,"bad":0},"B-A-B/quotes/es-CO/dark":{"n":864,"bad":0},"B-A-B/offer/en/light":{"n":864,"bad":0},"B-A-B/offer/en/dark":{"n":864,"bad":0},"B-A-B/offer/es-CO/light":{"n":864,"bad":0},"B-A-B/offer/es-CO/dark":{"n":864,"bad":0}}
