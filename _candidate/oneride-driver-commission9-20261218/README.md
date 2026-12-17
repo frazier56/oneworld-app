@@ -1,7 +1,7 @@
 # OneRide commission9 (candidate, NOT applied, NOT released): commission8 plus ONE money display model and exhaustive coverage (Max HOLD on commission8, relay 36550)
-Base: production main 9def689db5e8767bb9a04726422048df11765002 (UATCAP6, build 20261218140000-uatcap6; live Request-Rc1Ca2kfgE.js preserved: layout, ASAP, return metadata kept, only import names re-hashed).
-Build id: 20261218170000-commission9 (distinct from commission8 150000 and photoshrink 150000/160000). index-WguBc3sX.js u2 == app-version.json (check_build_id_dir.py).
-New chunks (old kept): data-iovfQx9F, RideDetail-vLynGB7Z, History-bhtABy90, Home-dfADk8Zx, Drivers-xcwLuCYP, Vehicle-bTxrXMpd, Request-h2x1GEtu.
+Base: production main c4839fc93d17897b35720f798746bbf20aa1aa26 (photoshrink3, build 20261218180000-photoshrink3; the photoshrink3 index edits are preserved because the index is taken from main). Live Request layout/ASAP/return-metadata kept: only import names re-hashed.
+Build id: 20261218170000-commission9 (distinct). index-WguBc3sX.js u2 == app-version.json (check_build_id_dir.py OK).
+New chunks (old kept): data-i6rylKAl, RideDetail-knzYm74i, History-nHqyik5f, Home-2dZcdO9Q, Drivers-X7MwtNd1, Vehicle-My0dSBmq, Request-pP8AVRYg.
 Re-run on any moved main: bash rebase_onto_main.sh <clone> <main sha> <out dir> <new build id> (edited/ chunks are stored with ORIGINAL import names; aborts exit 2 if main changed a base chunk).
 ## What Max found (relay 36550) and the fix
 (a) ID-only reply on a booked paid rider ride: 'Amounts unavailable' card showed, but the RECEIPT still rendered a blank Fare row. (b) cancelled Wompi refund_failed with both reads succeeding empty: the data chunk's completeness table had no refund_failed row, so null/missing paid_amount passed and a blank paid receipt + refund copy rendered. Fourth hold in the same family, so this build replaces case-by-case rules with ONE model and exhaustive proof.

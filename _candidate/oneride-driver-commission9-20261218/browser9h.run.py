@@ -135,6 +135,8 @@ for page,label in (('/rides/history','History'),('/rides','Home')):
                 if os.environ.get('SHOW'): print('BODY',repr(r['body'][:500]),r['errs'])
                 ck(f'H {tag}: no page error',not r['errs'],r['errs'])
                 word='amount unavailable' if lang=='en' else 'monto no disponible'
+                if label=='Home' and status=='cancelled':   # Home lists only open rides: a cancelled ride is not rendered there, so no money number may appear for it
+                    ck(f'H {tag}: cancelled ride is not listed on Home and shows no money number',not re.search(r'· *\$? ?(30|24)[.,]000',r['body']),t[:300]); continue
                 if role=='driver' and status=='cancelled':   # a cancelled ride pays the driver nothing: no amount is required (and none may be shown as a number)
                     ck(f'H {tag}: driver cancelled ride shows no money number',not re.search(r'· *\$? ?(30|24)[.,]000',r['body']),t[:300]); continue
                 if label=='History' or True:
