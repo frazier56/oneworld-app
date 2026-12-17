@@ -1,0 +1,17 @@
+ok  normal synthetic proof verifies; one durable proof; rating published with it
+ok  final settle write fails (503) x2: nothing published, proof stays checking, prior rating kept, client gets 503
+ok  after failed settle, same key finishes the same unit of work once stale (no 2nd proof)
+ok  one settle failure is retried inside the request and succeeds
+ok  response lost after commit: retry replays same durable result, model not called again
+ok  no AI key: pending_review, no rating published, prior rating kept
+ok  model outage: pending_review/check_unavailable, nothing published
+ok  low confidence: pending_review; prior verified rating unchanged
+ok  wrong screen: rejected; prior rating unchanged; rejected proof carries no numbers
+ok  missing file: rejected upload_missing, nothing published; a new key then works
+ok  duplicate click / parallel same key: one claim, one row, one model call
+ok  parallel different keys: only one open proof
+ok  older response arriving after a newer proof cannot overwrite it
+ok  path/key tampering refused
+ok  bounded orphan cleanup removes old unreferenced private objects only
+
+15 passed, 0 failed

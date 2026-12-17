@@ -1,0 +1,23 @@
+do $$ begin
+ if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
+ if not exists (select 1 from pg_roles where rolname='anon') then create role anon; end if;
+ if not exists (select 1 from pg_roles where rolname='service_role') then create role service_role; end if; end $$;
+create schema auth; create schema storage;
+grant usage on schema auth, storage, public to authenticated, anon, service_role;
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create table public.platform_admins(user_id uuid primary key);
+create function public.is_platform_admin() returns boolean language sql stable security definer as $$ select exists(select 1 from public.platform_admins where user_id=auth.uid()) $$;
+create table public.profiles(id uuid primary key, full_name text, is_public bool, is_sample bool default false, suspended_at timestamptz, admin_locked bool);
+create table public.ride_vehicles(id uuid primary key default gen_random_uuid(), owner_id uuid unique, driving_since date);
+create table public.ride_driver_platforms(driver_id uuid, platform text, rating numeric, trips integer, status text default 'self_reported', updated_at timestamptz default now(), primary key(driver_id,platform));
+create table public.identity_verifications(user_id uuid, status text, doc_type text);
+create table public.ride_requests(booked_driver_id uuid, status text);
+create table storage.buckets(id text primary key, name text, public bool, file_size_limit int, allowed_mime_types text[]);
+create table storage.objects(id uuid default gen_random_uuid(), bucket_id text, name text, created_at timestamptz default now()); alter table storage.objects enable row level security;
+create function storage.foldername(n text) returns text[] language sql immutable as $$ select string_to_array(n,'/') $$;
+grant select, insert, update, delete on all tables in schema public to service_role; grant select on all tables in schema public to authenticated;
+revoke all on public.ride_driver_platforms from authenticated; grant select, insert, update, delete on public.ride_driver_platforms to authenticated;
+insert into public.profiles values ('0c1b834c-a63d-4841-81e6-4d93562f576e','Admin A',true,false,null,false),('2bd6d61d-bfda-4dc3-ba24-96df80a931a5','Driver B',true,false,null,false),('3c1b834c-a63d-4841-81e6-4d93562f5770','Driver C',true,false,null,false);
+insert into public.platform_admins values ('0c1b834c-a63d-4841-81e6-4d93562f576e');
+insert into public.ride_vehicles(owner_id) values ('2bd6d61d-bfda-4dc3-ba24-96df80a931a5');
+alter role service_role bypassrls;
