@@ -1,0 +1,14 @@
+const {open}=require('./lib.js');
+const U='http://127.0.0.1:8098/rides/request?to=22f15c21-2d4d-4d54-bea4-dfe546b22e7e';
+const loaded=p=>p.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name.split('/').pop()).filter(n=>/^(Request|PriceStepper|RideDetail|MyEvents)-/.test(n)));
+(async()=>{const {br,p}=await open({w:390});const out=[];const ok=(n,c,d)=>out.push((c?'PASS ':'FAIL ')+n+(d?' '+d:''));
+await p.goto(U,{waitUntil:'networkidle'});await p.waitForTimeout(1500);
+const l1=await loaded(p);ok('warm load on previous release (old names, no polish UI)',l1.some(n=>n==='Request-N2q12MUw.js')&&!(await p.locator('[data-ow=ride-needs]').count()),l1.join(','));
+await p.request.get('http://127.0.0.1:8098/__switch_new');
+await p.goto(U,{waitUntil:'networkidle'});await p.waitForTimeout(2500);
+const l2=await loaded(p);
+const hasNew=await p.locator('[data-ow=ride-needs]').count()>0;
+ok('after update: new polish UI renders',hasNew);
+ok('after update: only new-named chunks load',l2.length>0&&l2.every(n=>/^(Request-jeLHmD4A|PriceStepper-3i8ksXpa|RideDetail-PBP4uAZe|MyEvents-YKjDDw2G)\.js$/.test(n)),l2.join(','));
+ok('after update: no old same-role chunk loaded',!l2.some(n=>/N2q12MUw|31xT3dqX|no12dRpS|irX8REZz/.test(n)));
+await br.close();console.log(out.join('\n'))})();

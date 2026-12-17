@@ -1,0 +1,12 @@
+const {open}=require('./lib.js');
+(async()=>{let got=null;global.__RPC=b=>{got=JSON.parse(b)};
+const {br,p}=await open({w:390});
+await p.goto('http://127.0.0.1:8099/rides/request?to=22f15c21-2d4d-4d54-bea4-dfe546b22e7e',{waitUntil:'networkidle'});await p.waitForTimeout(800);
+const a=p.locator('input[placeholder="Search for an address"]');await a.nth(0).fill('Parque Lleras, Medellin');await a.nth(1).fill('Aeropuerto Olaya Herrera, Medellin');await p.waitForTimeout(2500);
+await p.locator('[data-ow=ride-need-large_pet]').tap();await p.locator('[data-ow=ride-need-other]').tap();await p.locator('[data-ow=ride-need-other-text]').fill('Skis, ok=x');
+await p.locator('textarea').fill('Blue gate');
+const btn=p.locator('button',{hasText:/Send request/});console.log('disabled?',await btn.isDisabled());
+await btn.tap();await p.waitForTimeout(2000);
+console.log('payload note:',JSON.stringify(got&&got.p_note),'drivers',got&&got.p_driver_ids);
+console.log((await p.innerText('body')).slice(-300));
+await br.close()})();
