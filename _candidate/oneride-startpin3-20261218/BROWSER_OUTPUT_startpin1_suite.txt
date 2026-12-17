@@ -38,10 +38,10 @@ PASS rider 390 en-US dark: PIN card shows 4821
 PASS rider 390 en-US dark: card inside the screen, no sideways overflow
 PASS rider 390 en-US dark: PIN is one line and readable size
 PASS rider 390 en-US dark: copy in the right language
-FAIL rider 390 es-CO light: PIN card shows 4821 | []
-FAIL rider 390 es-CO light: card inside the screen, no sideways overflow | (None, False)
-FAIL rider 390 es-CO light: PIN is one line and readable size | None
-FAIL rider 390 es-CO light: copy in the right language | Revisando su One ID…
+PASS rider 390 es-CO light: PIN card shows 4821
+PASS rider 390 es-CO light: card inside the screen, no sideways overflow
+PASS rider 390 es-CO light: PIN is one line and readable size
+PASS rider 390 es-CO light: copy in the right language
 PASS rider 390 es-CO dark: PIN card shows 4821
 PASS rider 390 es-CO dark: card inside the screen, no sideways overflow
 PASS rider 390 es-CO dark: PIN is one line and readable size
@@ -122,5 +122,5 @@ PASS driver, server answers pin_locked:15 right away: shows the lock message, no
 PASS driver, "start pin locked for 14 minutes": lock message with 14, input disabled
 PASS driver: right PIN then too far shows the far dialog
 PASS driver: "Start anyway" resends the SAME PIN with p_override true
-120 pass 4 fail
-exit=1
+124 pass 0 fail
+exit=0

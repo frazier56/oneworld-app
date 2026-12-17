@@ -1,34 +1,43 @@
-# OneRide START PIN v2 (candidate, NOT applied, NOT released): lock and wait states from deadlines + a ticking clock
-Replaces startpin1 (7c4837ac) after Max's HOLD (relay MAX-20261217-STARTPIN1-7C4837A): "the Start screen stays locked past the displayed wait" (a one-minute lock still disabled PIN entry 65 virtual seconds later; only a reload recovered it).
-Built on production main 9def689d (UATCAP6). Build id 20261218190000-startpin2 (u2 == app-version.json == 20261218190000-startpin2). Server files are BYTE-IDENTICAL to startpin1 (migration, rollback, proof, stubs: sha256 compared); only the client changed.
+# OneRide start PIN: STARTPIN3 (client rebuild; fixes Max's HOLD on STARTPIN2 85ddf65b)
 
-## Rule (the class fix)
-Every time-dependent state the PIN service announces is an ABSOLUTE DEADLINE on two clocks (performance.now and Date.now), re-derived on every render by a ticking clock; no stored boolean. The screen is unlocked when EITHER clock says the wait is over (a suspended tab or a moved device clock can never leave it stuck). The SERVER stays authoritative: once the local deadline passes the next Start tap is SENT, and if the server is still locked it answers with a new wait, which becomes a new deadline.
-Ticks: 1 s interval while a deadline exists, plus visibilitychange (visible), focus, online and pageshow. Rider card: a quiet re-read on the same events and on ride status change.
+Build id `20261218200000-startpin3`. Base: production main `c4839fc93d17897b35720f798746bbf20aa1aa26` (photoshrink3 preserved).
+Server and migration files are byte-identical to startpin1/2. Files, NOT applied. No database change in this build.
 
-## State table (client states fed by the PIN service)
-| State | Source | Client rule | Re-evaluated on |
-|---|---|---|---|
-| Locked (until) | `pin_locked:N` return, or `start pin locked for N minutes` error | deadline = now + N minutes on both clocks; entry + Start disabled while remaining > 0; text "N minutes" (>1 min left) or "less than a minute" | 1 s tick, focus, visible, online, pageshow, reload (first tap asks the server again) |
-| Lock extended | a later `pin_locked:N` | new deadline replaces the old one | every server answer |
-| Lock cleared | `pin_wrong:K` (server reset the window), right PIN, "start pin required" | deadline dropped | every server answer |
-| Tries left | `pin_wrong:K` | message of that answer; never disables entry; cleared by the next answer | next attempt |
-| PIN required | `start pin required` | PIN entry shown, deadline dropped | next attempt |
-| Too far | `too far from pickup (m)` | existing Start anyway dialog, resends the SAME PIN with p_override | next attempt |
-| Ride booked / not booked | `not booked` error | message + parent refresh; component unmounts when the ride is no longer booked | parent state |
-| Rider PIN available / unavailable / none | `ride_my_start_pin` | ok = digits; fail = "PIN unavailable" + Try again (never digits); none (null pin or function missing) = no card; a failed QUIET refresh keeps a good PIN on screen | mount, ride status change, focus, visible, online, pageshow |
+## What was wrong
+Start was a set of independent booleans (distance confirmation, lock, PIN entry). A lock could arrive while the confirmation was open and both lived on. "Start anyway" stayed enabled during the lock, and after expiry the stale confirmation hid PIN entry.
+
+## The fix, as a class
+The Start screen is ONE pure reducer (`owSpStep`) with one state object `{far, need, lk, msg}`. The phase is derived and exposed as `data-ow-phase`.
+Rule in the reducer: a live lock and an open confirmation can never coexist. Every answer that changes PIN, lock or ride state closes the confirmation in the same step. The confirmation can only be opened by a distance answer while no lock is live.
+Render also guards: `far = locked ? null : s.far`, "Start anyway" is `disabled` while busy or locked. Expiry is the 1 s tick plus visibility/focus/online/pageshow, on absolute deadlines on BOTH clocks (performance.now and Date.now): live only while both say so.
+
+## State table (phase -> what is on screen)
+| phase | on screen |
+|---|---|
+| idle | Start ride button |
+| submitting | button/entry disabled, busy text |
+| confirming-distance | confirmation (Start anyway, Not yet); no PIN entry |
+| pin-entry | PIN input + Go, enabled; message if any |
+| locked | PIN entry visible and DISABLED, wait text; no confirmation; no Start anyway |
+| started | screen navigates on |
+
+## Event -> transition
+ok: reset. wrong: close confirmation, entry, lock cleared, "N tries left". locked: close confirmation, entry disabled, deadline set. required: close confirmation, entry. far: opens confirmation only if no live lock. farNo ("Not yet"): back to entry. state (arrived first / not paid / not booked): close confirmation, message. net (connection error): confirmation STAYS open, Start anyway enabled, message. tick after expiry: lock, confirmation and message cleared, entry enabled. reset (ride id change): initial.
+
+## Overlays reachable from Start x transitions (all tested)
+Overlays: distance confirmation, Start anyway button, PIN entry, wait/lock text, error text. Transitions: lock (answer and error form), expiry, wrong PIN, PIN required, locked-again, arrived first, not paid, not booked, network error, Not yet, time passing, backgrounded + visibilitychange/focus/online/pageshow, reload, Start anyway with override. In EN and es-CO, 320/360/390 widths, light and dark.
 
 ## Tests (real exit codes)
-- `browser_startpin2_clock.run.py` (real Chromium, Playwright virtual clock, synthetic sessions): 40 pass, 0 fail, exit 0. T1 Max's exact case (1-minute lock recovers on the same open screen at +65 s, the next tap goes to the server with the PIN), EN/es-CO at 320 and 390; T2 every transition (locked 15 -> countdown 13 min -> still locked at +14.5 -> unlocked at +15:01 -> wrong PIN -> locked again (extended) -> opens after the extension -> right PIN); T3 20-minute jump with each return event (visibilitychange, focus, online, pageshow); T4 reload mid-lock (the server decides again); T5 device clock +30 min and -3 h plus server-still-locked after local expiry; T6 tries-left never wedges the box; T7 rider card: failed first read repaired by the online event, a failed quiet refresh keeps a good PIN, later "no PIN" removes the card.
-- `browser_startpin1.run.py` (all startpin1 journeys, 3 widths x EN/es-CO x light/dark): first run 120 pass / 4 fail, exit 1: the 4 failures were ONE scenario (rider 390 es-CO light) where the page was still on the sign-in check ("Revisando su One ID…") because two Chromium suites were running at once on a 2-core box. `rerun_one.py` ran that scenario alone: 4 of 4 pass. Total 124 of 124 assertions pass; the one scenario needed a rerun.
-- Server proof `run_proof.sh` on a scratch Postgres 16: the live ride_start md5 30278e05... matched, the migration applied, 43 PROOF checks all true (rolled back), rollback restored the exact live function (md5 matched) and left 0 PIN objects.
-- `node --check` on index-WguBc3sX.js and RideDetail-yNBw3gEo.js; `check-build-id.sh` OK.
+- `reducer_exhaustive.test.mjs <chunk>`: 25765 pass 0 fail over 10049 (state,event,clock) combinations, 330 reachable nodes, both clocks incl. disagreeing clocks. exit 0. (REDUCER_OUTPUT.txt)
+- `browser_startpin3_state.run.py`: 155 pass 0 fail, exit 0. Max's exact case in every language/width (+dark), every closing answer, network error keeps dialog, Not yet, D (lock, expiry, far, lock again), E (4 return events), F (reload). (BROWSER_OUTPUT_startpin3_state.txt)
+- `browser_startpin2_clock.run.py` (startpin2 clock suite on this build): 40 pass 0 fail, exit 0.
+- `browser_startpin1.run.py` (journeys): 124 pass 0 fail, exit 0.
+- Server proof `run_proof.sh` (scratch Postgres 16): 43 keys, none false; live md5 30278e05... before and after rollback; pin objects left after rollback 0 0. exit 0. (PROOF_OUTPUT.txt)
+- `node --check` on index-WguBc3sX.js and RideDetail-fGMiRDmD.js: OK. `check-build-id.sh`: u2 = manifest = 20261218200000-startpin3, ridedetail RideDetail-fGMiRDmD.js, OK.
 
-## Files vs main 9def689d
-`index-WguBc3sX.js` (RideDetail repoint + u2 only), `app-version.json`, new `RideDetail-yNBw3gEo.js` (old chunk kept), this `_candidate/oneride-startpin2-20261218/` folder. Migration/rollback/proof are FILES, NOT applied.
-
-## Merging
-`rebase_onto_main.sh <tree-of-current-main> <new-build-id>` re-derives the same client on any current main (asserts every edit matches once, makes a new content-hashed chunk, repoints the index, sets u2 + manifest, node --check, checker). COMMISSION candidates also edit RideDetail: release one at a time; the other is re-derived on the new tree.
+## Files vs main c4839fc9
+Modified: `index-WguBc3sX.js` (u2 + chunk repoint), `app-version.json`. Added: `RideDetail-fGMiRDmD.js` (old RideDetail-ODBcZFYc.js kept). Everything else unchanged.
+Rebuild on any new main: `rebase_onto_main.sh` (asserts old chunk name appears exactly twice).
 
 ## Not covered
-Real PostgREST/RLS, concurrent database sessions, a physical device, geolocation, the push that tells the rider to open the ride. The server tells the driver only whole minutes (ceil), so the local deadline is "N minutes from the answer" (never earlier than the server's); a lock that really ends up to 59 s sooner is recovered by the first tap after the local deadline, or earlier if the device clock passes it.
+The separate startpin2 "updater 92/92" script was not re-run in this fork; only the build-id check ran. No device/real-server run. Driver pay / commission chunk edits (COMMISSION9) share RideDetail: whichever releases second must be re-derived.
