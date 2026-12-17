@@ -1,4 +1,4 @@
--- NOT APPLIED. Candidate migration for the OneRide driver passport (Lee UAT 16 Dec 2026).
+-- Applied 2026-12-17 via Supabase dashboard (see claude/ONERIDE_DB_APPLIED_PASSPORT_2026-12-17.md). Candidate migration for the OneRide driver passport (Lee UAT 16 Dec 2026).
 -- Root cause of "Esneyder's profile shows no car": ride_vehicles and ride_vehicle_checks are owner-only
 -- under RLS, so no other member can read a driver's car. This adds a public-safe card RPC.
 alter table public.ride_vehicles add column if not exists driving_since date;
@@ -34,4 +34,4 @@ as $$
     and coalesce(p.is_public,true) = true and p.is_sample = false;
 $$;
 revoke all on function public.ride_driver_card(uuid) from public;
-grant execute on function public.ride_driver_card(uuid) to anon, authenticated;
+grant execute on function public.ride_driver_card(uuid) to authenticated;
