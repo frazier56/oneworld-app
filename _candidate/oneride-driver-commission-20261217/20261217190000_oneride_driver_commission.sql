@@ -2,7 +2,8 @@
 --   20 percent platform fee for a driver; after the driver has completed five rides in the calendar month
 --   (America/Bogota) the fee is 10 percent, so the driver keeps 90.
 -- Rule used here: the SIXTH completed ride of the month onward is 10 percent (rides completed BEFORE this one >= 5).
--- Rides counted: every completed ride of the driver, any rail, any currency.
+-- Rides counted (v2): only completed rides that were actually PAID through the platform (rail card or wompi, payment_status paid, paid_amount > 0, not refunded). Cash/direct, unpaid, refunded and cancelled rides do not count.
+-- Privacy (Lee, 16 Dec 11:39 p.m.): the driver never receives a percent, fee rate, platform fee or passenger total from these functions.
 -- The tier is decided when the ride completes and then frozen on the ride row (fee_rate). Old rows keep fee_rate null = 20 percent.
 -- NOT applied to the database. Touches the OneRide payment split only: no 8.99 percent constant, no Stripe webhook, no auth, no RLS.
 -- Hard-block review needed (schema column + payment split): Lee / Max.
@@ -23,31 +24,37 @@ returns numeric language sql stable security definer set search_path = '' as $$
    where r.booked_driver_id = p_driver
      and r.status = 'completed'
      and r.completed_at is not null
+     and r.payment_status = 'paid'
+     and r.payment_rail in ('card','wompi')
+     and r.refunded_at is null
+     and coalesce(r.paid_amount, 0) > 0
      and r.completed_at >= (date_trunc('month', p_as_of at time zone 'America/Bogota') at time zone 'America/Bogota')
      and r.completed_at < p_as_of
      and (p_exclude is null or r.id <> p_exclude)
 $$;
 
--- Rate for one ride: the frozen value if there is one, else the rate as of its completion (or now if not completed yet).
+-- Rate for one ride: the frozen value if there is one; a completed ride with no frozen rate is legacy = 0.20; else the rate as of now (not completed yet).
 create or replace function public.oneride_ride_fee_rate(p_ride uuid)
 returns numeric language sql stable security definer set search_path = '' as $$
   select coalesce(r.fee_rate,
-                  case when r.booked_driver_id is null then 0.20
+                  case when r.status = 'completed' then 0.20
+                       when r.booked_driver_id is null then 0.20
                        else public.oneride_fee_rate_for(r.booked_driver_id, coalesce(r.completed_at, now()), r.id) end,
                   0.20)
     from public.ride_requests r where r.id = p_ride
 $$;
 
--- What the signed-in driver sees (their own rate and progress). Nobody else's.
+-- What the signed-in driver sees: progress only. NO rate, NO percent, NO fee, NO totals.
+-- discounted = the next paid ride pays the higher payout; rides_to_discount = paid rides still needed this month (0 when discounted).
 create or replace function public.oneride_my_fee_rate()
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare uid uuid := auth.uid(); n int; m0 timestamptz := (date_trunc('month', now() at time zone 'America/Bogota') at time zone 'America/Bogota');
 begin
   if uid is null then return null; end if;
-  select count(*) into n from public.ride_requests
-   where booked_driver_id = uid and status = 'completed' and completed_at >= m0 and completed_at <= now();
-  return jsonb_build_object('rate', case when n >= 5 then 0.10 else 0.20 end, 'rides_this_month', n,
-                            'rides_to_discount', greatest(0, 5 - n), 'base_rate', 0.20, 'discount_rate', 0.10);
+  select count(*) into n from public.ride_requests r
+   where r.booked_driver_id = uid and r.status = 'completed' and r.completed_at >= m0 and r.completed_at <= now()
+     and r.payment_status = 'paid' and r.payment_rail in ('card','wompi') and r.refunded_at is null and coalesce(r.paid_amount, 0) > 0;
+  return jsonb_build_object('discounted', n >= 5, 'rides_to_discount', greatest(0, 5 - n));
 end $$;
 
 revoke all on function public.oneride_fee_rate_for(uuid, timestamptz, uuid) from public, anon, authenticated;

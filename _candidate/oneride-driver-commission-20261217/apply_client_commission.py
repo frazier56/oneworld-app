@@ -13,10 +13,9 @@ c = open(os.path.join(d, old), encoding='utf-8').read()
 def sub(t, a, b):
     assert t.count(a) == 1, (a, t.count(a))
     return t.replace(a, b)
-hook = ('const [FR,SFR]=m.useState(null);m.useEffect(()=>{let x=!0;OWS.rpc("oneride_my_fee_rate").then(({data:q})=>{x&&q&&typeof q.rate=="number"&&SFR(q)}).catch(()=>{});return()=>{x=!1}},[]);'
-        'const KP=1-(FR?FR.rate:.2),TT=FR?(FR.rate<.15?c(r,"You keep 90 percent this month.","Este mes usted conserva el 90 %."):'
-        'c(r,"You keep 80 percent. After 5 rides this month, 90 percent ({0} to go).","Usted conserva el 80 %. Después de 5 viajes este mes, el 90 % (faltan {0}).",[String(FR.rides_to_discount)])):null;')
-c = sub(c, '[P,T]=m.useState("");', '[P,T]=m.useState("");' + hook) if False else c
+hook = ('const [FR,SFR]=m.useState(null);m.useEffect(()=>{let x=!0;OWS.rpc("oneride_my_fee_rate").then(({data:q})=>{x&&q&&typeof q.discounted=="boolean"&&SFR(q)}).catch(()=>{});return()=>{x=!1}},[]);'
+        'const KP=FR&&FR.discounted?.9:.8,TT=FR?(FR.discounted?c(r,"Higher payout unlocked this month.","Pago mayor desbloqueado este mes."):'
+        'c(r,"{0} rides to a higher payout this month.","Faltan {0} viajes para un pago mayor este mes.",[String(FR.rides_to_discount)])):null;')
 # the declaration list ends with `[P,T]=m.useState("");` followed by m.useEffect(...); put hooks right after that statement
 a = '[P,T]=m.useState("");m.useEffect(()=>{const q=B??C;q!=null&&!P&&T(String(q))},[C,B]);'
 c = sub(c, a, a + hook)
