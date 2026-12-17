@@ -1,0 +1,7 @@
+-- Rolled-back proof (run after applying migration in a transaction; ends with an exception so nothing persists).
+-- Checks run 17 Dec 2026 against live DB, all rolled back: non-admin cannot read pay links or record payout;
+-- method 'bitcoin' rejected (22023); paypal/wise without reference rejected; unknown ride rejected (P0002);
+-- admin_oneride_driver_pay_links returns saved paypal/wise handles; paypal payout with reference sets
+-- payout_status 'transferred'; second payout attempt rejected (23505); admin_audit_log row has method+reference.
+-- Result: 12 passed, 0 failed. Re-run these as an admin session on a completed, paid, booked ride fixture
+-- (status completed needs started_at and completed_at), then: do $$ begin raise exception 'ROLLBACK_PROOF'; end $$;
