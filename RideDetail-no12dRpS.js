@@ -329,7 +329,7 @@ Promise.resolve(OWS.rpc("ride_trip_share_info",{p_request:e.id})).then(({data:d,
 return()=>{op.current++}},[e.id,live]);
 if(!live)return null;
 const url=tok?OWSITE+"/trip/"+tok:"",
-text=c(r,"Follow my trip live: {0}","Siga mi viaje en vivo: {0}",[url]),
+text=c(r,"My trip status: {0}","Estado de mi viaje: {0}",[url]),
 flash=s=>{setNote(s);clearTimeout(nt.current);nt.current=setTimeout(()=>setNote(null),4e3)};
 function errText(x){const code=String(x&&x.code||""),s=String(x&&x.message||"");
 if(code==="42501"||/not your ride|sign in/i.test(s))return t(r,"Only the rider or the driver of this trip can share it.","Solo el pasajero o el conductor de este viaje puede compartirlo.");
@@ -354,8 +354,8 @@ const busy=ph==="busy";
 return a.jsxs("div",{className:"space-y-2","data-ow":"trip-share",children:[
 !tok&&ph!=="consent"&&a.jsx("button",{type:"button",disabled:!loaded||busy,onClick:()=>{setErr(null);setPh("consent")},"data-ow":"trip-share-open",className:"ow-tap ow-edge min-h-[44px] w-full rounded-xl border text-[14px] font-bold disabled:opacity-50",children:t(r,"Share trip","Compartir viaje")}),
 !tok&&ph==="consent"&&a.jsxs("div",{role:"dialog","aria-label":t(r,"Share trip","Compartir viaje"),"data-ow":"trip-share-consent",className:"rounded-2xl p-3 space-y-2",style:{border:"2px solid rgba(20,184,166,.5)"},children:[
-a.jsx("p",{className:"text-[14px] font-bold",children:t(r,"Anyone with the link can watch this trip.","Cualquiera con el enlace puede ver este viaje.")}),
-a.jsx("p",{className:"text-[12.5px] leading-snug opacity-70",children:t(r,"They see the driver's first name, the car and plate, where the car is, how far along the trip is and the minutes left. The drop-off stays hidden unless the rider turns on Show destination. They don't see phone numbers, email or payment. The link stops working when the ride ends, or when you turn it off.","Ven el primer nombre del conductor, el carro y la placa, dónde va el carro, cuánto lleva del viaje y los minutos que faltan. El destino queda oculto salvo que el pasajero active Mostrar destino. No ven teléfonos, correo ni pagos. El enlace deja de funcionar cuando termina el viaje, o cuando lo apague.")}),
+a.jsx("p",{className:"text-[14px] font-bold",children:t(r,"Anyone with the link can see this trip's status.","Cualquiera con el enlace puede ver el estado de este viaje.")}),
+a.jsx("p",{className:"text-[12.5px] leading-snug opacity-70",children:t(r,"They see the driver's first name, the car and plate, and whether the driver is on the way or the trip has started. The drop-off stays hidden unless the rider turns on Show destination. They don't see a live location, phone numbers, email or payment. The link stops working when the ride ends, or when you turn it off.","Ven el primer nombre del conductor, el carro y la placa, y si el conductor va en camino o el viaje ya empezó. El destino queda oculto salvo que el pasajero active Mostrar destino. No ven la ubicación en vivo, teléfonos, correo ni pagos. El enlace deja de funcionar cuando termina el viaje, o cuando lo apague.")}),
 a.jsxs("div",{className:"grid grid-cols-2 gap-2",children:[
 a.jsx("button",{type:"button",disabled:busy,onClick:()=>setPh("idle"),"data-ow":"trip-share-no",className:"ow-tap ow-edge min-h-[44px] rounded-xl border text-[14px] font-bold",children:t(r,"Not now","Ahora no")}),
 a.jsx("button",{type:"button",disabled:busy,onClick:()=>void create(),"data-ow":"trip-share-yes",className:"btn-primary min-h-[44px] disabled:opacity-50",children:busy?t(r,"Making the link…","Creando el enlace…"):t(r,"Create link","Crear enlace")})]})]}),
