@@ -1,0 +1,103 @@
+// Virtual-clock test suite for the UAT shift clock v2. Usage: node clock2.test.mjs <built clock chunk path>
+import fs from 'fs';
+const file=process.argv[2];const SRC=fs.readFileSync(file,'utf8');
+const results=[];const ok=(n,c)=>{results.push([n,!!c]);console.log(c?'PASS':'FAIL',n)};
+const flush=async()=>{for(let i=0;i<4;i++)await new Promise(r=>setImmediate(r))};
+const D=(y,mo,d,h=0,mi=0,s=0)=>Date.UTC(y,mo-1,d,h,mi,s);
+let uniq=0;
+async function world(startMs,sessions,opt={}){
+  let now=startMs;const calls=[];const store={...(opt.pre||{})};const timers=[];const hs=[];
+  const o={sessions,histErr:false,endMode:'ok',endFails:0,beatQ:null,...opt};
+  let sid=0;
+  const stub={auth:{getUser:async()=>({data:{user:{id:'u1'}},error:null})},
+   from:()=>({select:()=>{const q={};const chain={eq:(k,v)=>{q[k]=v;return chain},gte:(k,v)=>{q.gte=Date.parse(v);return chain},
+     lt:(k,v)=>{const lt=Date.parse(v);return Promise.resolve(o.histErr?{data:null,error:{message:'boom'}}:{data:o.sessions.filter(s=>{const t=Date.parse(s.started_at);return t>=q.gte&&t<lt}),error:null})},
+     maybeSingle:async()=>({data:o.sessions.find(s=>s.id===q.id)||null,error:null})};return chain}}),
+   rpc:async(n,a)=>{calls.push(n);
+     if(n==='uat_start_shift'){const id='s'+(++sid);o.sessions.push({id,active_seconds:0,started_at:new Date(now).toISOString()});return{data:id}}
+     if(n==='uat_beat2'){const s=o.sessions.find(x=>x.id===a.p_session);if(o.beatQ){return new Promise(res=>o.beatQ.push({res,s}))}s.active_seconds+=30;return{data:s.active_seconds}}
+     if(n==='uat_end_shift'){if(o.endFails>0){o.endFails--;if(o.endMode==='throw')throw new Error('net');return{data:null,error:{message:'x'}}}const s=o.sessions.find(x=>x.id===a.p_session);return{data:s?s.active_seconds:0}}
+     return{data:0}}};
+  globalThis.__stub=stub;
+  globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v},removeItem:k=>{delete store[k]}};
+  globalThis.window={addEventListener(t,f){hs.push(f)},removeEventListener(t,f){const i=hs.indexOf(f);if(i>=0)hs.splice(i,1)},dispatchEvent(){},
+    setInterval:(f,ms)=>{timers.push({f,ms,next:now+ms,on:true});return timers.length},clearInterval:i=>{if(timers[i-1])timers[i-1].on=false}};
+  globalThis.Event=class{};globalThis.location={pathname:'/uat'};
+  const realNow=Date.now;Date.now=()=>now;
+  const U=++uniq;const code=SRC.replace(/from"\.\/index-[^"]+\.js"/,'from"data:text/javascript,export const s=globalThis.__stub//'+U+'"')+'\n//'+U;
+  const m=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+  const w={m,o,calls,store,
+    act:()=>hs.slice().forEach(f=>f()),
+    async adv(ms,active=true){const end=now+ms;while(now<end){now+=1000;if(active)w.act();for(const t of timers.slice())if(t&&t.on&&t.next<=now){t.next+=t.ms;t.f()}await flush()}},
+    setNow:t=>{now=t},release:()=>{Date.now=realNow}};
+  return w;
+}
+const day=(y,mo,d,h)=>new Date(D(y,mo,d,h)).toISOString();
+const NOW=D(2026,12,17,15,0,0), TODAY=day(2026,12,17,14);
+// 1 entry shows the real daily total
+{const w=await world(NOW,[{id:'a',active_seconds:3000,started_at:TODAY},{id:'b',active_seconds:2400,started_at:TODAY}]);
+ w.m.s(()=>{});w.m.r();await flush();const c=w.m.c();
+ ok('entry: stopped view shows real daily total 5400',c.todayBase===5400&&c.sid===null&&c.phase==='stopped'&&!c.capHit);
+ const w2=await world(NOW,[{id:'a',active_seconds:3000,started_at:TODAY},{id:'b',active_seconds:2400,started_at:TODAY}]);
+ w2.m.s(()=>{});w2.m.r();await flush();ok('reload: same total after a fresh page load',w2.m.c().todayBase===5400);w.release();w2.release()}
+// 2 cap: Start refused
+{const w=await world(NOW,[{id:'a',active_seconds:7200,started_at:TODAY}]);w.m.s(()=>{});w.m.r();await flush();
+ ok('capped: phase capped and capHit',w.m.c().phase==='capped'&&w.m.c().capHit===true);
+ const r=await w.m.a();ok('capped: Start refused with CAP, no start call',r==='CAP'&&!w.calls.includes('uat_start_shift'));w.release()}
+// 3 history error fails closed, recovers
+{const w=await world(NOW,[{id:'a',active_seconds:100,started_at:TODAY}],{histErr:true});w.m.s(()=>{});w.m.r();await flush();
+ ok('history error: histErr shown',w.m.c().histErr===true);
+ const r=await w.m.a();ok('history error: Start refused HIST, no start call',r==='HIST'&&!w.calls.includes('uat_start_shift'));
+ w.o.histErr=false;await w.adv(16000,false);ok('history error: watcher recovers',w.m.c().histErr===false&&w.m.c().todayBase===100);
+ const r2=await w.m.a();ok('history error: Start works after recovery',r2===null&&w.m.c().sid);w.release()}
+// 4 Bogota midnight refreshes cap and Start without reload
+{const t0=D(2026,12,17,4,50,0);const w=await world(t0,[{id:'a',active_seconds:7200,started_at:day(2026,12,16,15)}]);w.m.s(()=>{});w.m.r();await flush();
+ ok('midnight: capped before midnight',w.m.c().capHit===true&&w.m.c().phase==='capped');
+ await w.adv(11*60e3,false);const c=w.m.c();
+ ok('midnight: cap cleared and Start enabled after 00:00 Bogota without reload',c.capHit===false&&c.phase==='stopped'&&c.todayBase===0);
+ ok('midnight: Start works on the new day',(await w.m.a())===null);w.release()}
+// 5 automatic End retries and keeps recoverable state (returned error, then transport failure)
+for(const mode of['error','throw']){
+ const w=await world(NOW,[{id:'a',active_seconds:7000,started_at:TODAY}],{endMode:mode,endFails:2});w.m.s(()=>{});w.m.r();await flush();
+ await w.m.a();let n=0;while(!w.m.c().endPending&&n++<400)await w.adv(1000,true);
+ const c=w.m.c(),sid=c.sid;
+ ok('auto End ('+mode+'): shift id kept while backend has not acknowledged',sid!==null&&c.endPending===true&&c.phase==='ending'&&w.store['ow-uat-shift']===sid);
+ await w.adv(6000,false);ok('auto End ('+mode+'): still pending after a second failure, id still kept',w.m.c().sid===sid&&w.m.c().endPending===true);
+ await w.adv(8000,false);const e=w.m.c();
+ ok('auto End ('+mode+'): retried until acknowledged, then capped and cleared',e.sid===null&&e.endPending===false&&e.phase==='capped'&&w.store['ow-uat-shift']==null&&w.calls.filter(x=>x==='uat_end_shift').length>=3);w.release()}
+// 6 out-of-order heartbeat replies never move the clock backwards
+{const w=await world(NOW,[],{beatQ:[]});w.m.s(()=>{});w.m.r();await flush();await w.m.a();await w.adv(30e3);await w.adv(30e3);
+ ok('beats: two replies pending',w.o.beatQ.length===2);
+ const [b1,b2]=w.o.beatQ;b2.s.active_seconds=60;b2.res({data:60});await flush();const a=w.m.c().activeSeconds;
+ b1.res({data:30});await flush();
+ ok('out of order: older reply cannot move the clock back',w.m.c().activeSeconds>=a&&w.m.c().activeSeconds>=60);
+ ok('duplicate lower value ignored',(()=>{return w.m.c().activeSeconds>=60})());w.release()}
+// 7 late reply cannot update a stopped shift or the next shift
+{const w=await world(NOW,[],{beatQ:[]});w.m.s(()=>{});w.m.r();await flush();await w.m.a();await w.adv(30e3);
+ const pend=w.o.beatQ[0];w.o.beatQ=null;const secsPromise=w.m.e();await flush();
+ ok('stop: shift ended and cleared',w.m.c().sid===null);
+ pend.s.active_seconds=3000;pend.res({data:3000});await flush();
+ ok('late reply cannot update a stopped shift',w.m.c().sid===null&&w.m.c().activeSeconds===0);
+ await secsPromise;await w.m.a();pend.res({data:3000});await flush();
+ ok('late reply from shift A cannot carry its time into shift B',w.m.c().activeSeconds<40);w.release()}
+// 8 shift that crosses Bogota midnight keeps one day rule
+{const t0=D(2026,12,17,4,58,0);const w=await world(t0,[{id:'p',active_seconds:3600,started_at:day(2026,12,16,15)},{id:'q',active_seconds:1000,started_at:day(2026,12,17,6)}]);
+ w.m.s(()=>{});w.m.r();await flush();await w.m.a();const base0=w.m.c().todayBase;
+ await w.adv(180e3);ok('midnight crossing: day total base unchanged mid-shift (counts to the day it started)',w.m.c().todayBase===base0&&base0===3600);
+ await w.adv(3500e3);
+ const e=w.m.c();ok('midnight crossing: shift ended at the 2-hour cap by the start-day rule (tick and beat agree)',e.sid===null&&w.calls.includes('uat_end_shift'));w.release()}
+// 9 idle never counts
+{const w=await world(NOW,[]);w.m.s(()=>{});w.m.r();await flush();await w.m.a();await w.adv(200e3,false);
+ ok('idle: stops counting after 60 seconds, running false',w.m.c().activeSeconds<=62&&w.m.c().running===false);w.release()}
+// 10 manual End ok and manual End failure
+{const w=await world(NOW,[]);w.m.s(()=>{});w.m.r();await flush();await w.m.a();await w.adv(35e3);const secs=await w.m.e();
+ ok('manual End: acknowledged returns seconds and clears',secs>=30&&w.m.c().sid===null&&w.m.c().todayBase>=30);
+ const w2=await world(NOW,[],{endFails:2,endMode:'error'});w2.m.s(()=>{});w2.m.r();await flush();await w2.m.a();await w2.adv(5e3);await w2.m.e();
+ ok('manual End failure: state kept and pending, not silently cleared',w2.m.c().sid!==null&&w2.m.c().endPending===true);
+ await w2.adv(20e3,false);ok('manual End failure: retried until saved',w2.m.c().sid===null);w.release();w2.release()}
+// 11 resume with an already-ended session finishes cleanly; resume of a live one continues
+{const w=await world(NOW,[{id:'z',active_seconds:100,started_at:TODAY,ended_at:TODAY}],{pre:{'ow-uat-shift':'z'}});
+ const m=w.m;m.s(()=>{});m.r();await flush();ok('resume ended session: cleared',m.c().sid===null&&w.store['ow-uat-shift']==null);
+ const w2=await world(NOW,[{id:'y',active_seconds:900,started_at:TODAY}],{pre:{'ow-uat-shift':'y'}});w2.m.s(()=>{});w2.m.r();await flush();
+ ok('resume live session: continues with server seconds',w2.m.c().sid==='y'&&w2.m.c().activeSeconds===900);w.release();w2.release()}
+const f=results.filter(r=>!r[1]).length;console.log('failures',f,'of',results.length);process.exit(f?1:0);
