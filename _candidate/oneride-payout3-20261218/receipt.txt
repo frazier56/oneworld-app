@@ -1,0 +1,44 @@
+ 00000000-0000-0000-0000-0000000000aa
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 1 PASS predecessor normalized md5 equals live 066e9892...
+ 2 PASS predecessor records nequi on ride 01
+ 3 PASS forward: pay_links exists
+ 4 PASS forward: id_type exists
+ 5 PASS forward: paypal on ride 02
+ 6 PASS forward: wise needs reference
+ 7 PASS rollback: pay_links removed
+ 8 PASS rollback: id_type removed
+ 9 PASS rollback: function normalized md5 equals live predecessor
+ 10 PASS rollback: paypal unavailable
+ 11 PASS rollback: wise unavailable
+ 12 PASS rollback: bank still needs reference
+ 13 PASS rollback: bank path works (ride 03)
+ 14 PASS rollback: nequi path works (ride 04)
+ 15 PASS rollback: cash path works without reference (ride 05)
+ 16 PASS rollback: other path works (ride 06)
+ 17 PASS rollback: pre-forward ledger row (ride 01 nequi) intact
+ 18 PASS rollback: forward-era ledger row (ride 02 paypal) preserved
+ 19 PASS rollback: ride 02 still marked transferred
+ 20 PASS rollback: audit rows before/after forward unchanged by rollback itself
+ 21 PASS rollback: grants authenticated and service_role, none for anon/public
+ 22 PASS re-forward: paypal works again (ride 07)
+ 23 PASS double rollback: md5 still live predecessor
+ TOTAL pass=23 fail=0
