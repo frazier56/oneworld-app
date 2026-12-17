@@ -1,0 +1,4 @@
+Fix for Max HOLD on aa8968d8 (stale unrestricted Drop-off reply shown after pickup resolves to Colombia), rebased on production main 77ceb476. Build 20261217043000-placeslocal2.
+- PlacesAny: every search is tagged with a context key (countries + bias text) read from a ref that follows the current props. A reply, retry or result list from an older key is dropped; when the key changes the shown list is cleared, pending searches invalidated, and the current query (if the field is focused and has 3+ characters) is re-issued with the new constrained context.
+- Request chunk unchanged from aa8968d8 (country/bias from resolved pickup for Drop-off and stops). Index: only the two Request chunk references and the build id changed on top of 77ceb476.
+- Tests: test/places_local.test.js takes the chunk path as argv[2]: 35/35 on this build; the two new stale tests plus three related assertions FAIL (5 failures) on the aa8968d8 chunk. test/places_old.test.js 7/7.
