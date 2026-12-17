@@ -158,6 +158,9 @@ m=mount(React.createElement(OwCarList,{isAdmin:!0,nonce:0}));await tick(10);
 ok(m.d.textContent.includes('Large SUV')&&m.d.textContent.includes('not in the table')&&m.d.textContent.includes('Photos sent, needs your review')&&m.d.textContent.includes('Not approved'),'admin cars: type, review flag, status');
 await click(btn(m.d,'Show photos'));await tick(10);
 const imgs=m.d.querySelectorAll('img');ok(imgs.length===6&&m.d.textContent.includes('Outside · 3')&&m.d.textContent.includes('Inside · 3'),'admin cars: 3 outside + 3 inside photos');
+ok(btnEq(m.d,'Approve').disabled&&m.d.textContent.includes('Approve is off until every photo has loaded'),'MC3 admin cars: Approve OFF while images are still loading (signed but not loaded)');
+await act(async()=>{m.d.querySelectorAll('img').forEach(i=>i.dispatchEvent(new w.Event('load')))});await tick(5);
+ok(!btnEq(m.d,'Approve').disabled,'MC3 admin cars: Approve ON once every image really loaded');
 // approve double
 let ap=0,ar;H.handlers.admin_ride_car_decide=(x)=>{ap++;return new Promise(r=>{ar=r})};
 await click(btnEq(m.d,'Approve'));await click(btn(m.d,'Saving'));ok(ap===1,'admin cars: double approve = one call');
@@ -175,7 +178,7 @@ m.un();
 // signed urls fail
 reset();H.handlers.admin_ride_cars=()=>Promise.resolve({data:[car1],error:null});H.handlers.sign=()=>Promise.resolve({data:null,error:{message:'403'}});
 m=mount(React.createElement(OwCarList,{isAdmin:!0,nonce:0}));await tick(10);await click(btn(m.d,'Show photos'));await tick(10);
-ok(m.d.textContent.includes('Loaded 0 of 6')&&m.d.querySelectorAll('img').length===0,'admin cars: photo 403 shows message, no broken grid');m.un();
+ok(m.d.textContent.includes('Usable 0 of 6')&&m.d.querySelectorAll('img').length===0,'admin cars: photo 403 shows message, no broken grid');m.un();
 // approved row can't be approved again
 reset();H.handlers.admin_ride_cars=()=>Promise.resolve({data:[{...car1,verified_at:'2026-12-18T10:00:00Z'}],error:null});
 m=mount(React.createElement(OwCarList,{isAdmin:!0,nonce:0}));await tick(10);await click(btn(m.d,'Show photos'));await tick(10);
@@ -303,25 +306,51 @@ reset();{H.handlers.sign=(p)=>Promise.resolve({data:p.map((x,i)=>i===1||i===4?{p
 let pins=null;H.handlers.admin_ride_car_decide=(x)=>{pins=x;return Promise.resolve({data:'approved',error:null})};
 let mm=await openCar(car1v);
 ok(mm.d.querySelectorAll('img').length===4&&mm.d.querySelectorAll('[data-ow=photo-failed]').length===2,'MC2 photos: partial signing -> 4 shown, 2 failed tiles');
-ok(mm.d.textContent.includes('Loaded 4 of 6')&&!!mm.d.querySelector('[data-ow=photo-retry]'),'MC2 photos: "Loaded 4 of 6" + in-card Retry');
+ok(mm.d.textContent.includes('2 failed')&&!!mm.d.querySelector('[data-ow=photo-retry]'),'MC2 photos: failed count + in-card Retry');
 ok(btnEq(mm.d,'Approve').disabled,'MC2 photos: Approve disabled while photos incomplete');
 await setVal(mm.d.querySelector('textarea')||document.createElement('input'),'x').catch(()=>{});
 await sel(mm.d.querySelector('select[aria-label="Reject reason"]'),'colour');
 H.handlers.sign=(p)=>Promise.resolve({data:p.map(x=>({path:x,signedUrl:'https://x/'+x})),error:null});
+await act(async()=>{mm.d.querySelectorAll('img').forEach(i=>i.dispatchEvent(new w.Event('load')))});await tick(5);
 await click(mm.d.querySelector('[data-ow=photo-retry]'));await tick(10);
-ok(mm.d.querySelectorAll('img').length===6&&!mm.d.querySelector('[data-ow=photo-incomplete]'),'MC2 photos: in-card retry loads all 6');
+ok(mm.d.querySelectorAll('img').length===6&&!mm.d.querySelector('[data-ow=photo-incomplete]'),'MC2 photos: in-card retry re-signs the 2 failed tiles (6 shown)');
+ok(btnEq(mm.d,'Approve').disabled,'MC3 photos: retried tiles are not trusted until they load');
+await act(async()=>{mm.d.querySelectorAll('img').forEach(i=>i.dispatchEvent(new w.Event('load')))});await tick(5);
 ok(mm.d.querySelector('select[aria-label="Reject reason"]').value==='colour','MC2 photos: draft decision input kept through retry');
 ok(!btnEq(mm.d,'Approve').disabled,'MC2 photos: Approve enabled once every photo loaded');
 await click(btnEq(mm.d,'Approve'));await tick(10);
 ok(pins&&pins.p_check==='k1'&&pins.p_fp==='fp-v'&&pins.p_approve===!0,'MC2 admin cars: approve pins check id + fingerprint');
 H.handlers.admin_ride_cars=()=>Promise.resolve({data:[{...car1v,verified_at:'2026-12-18'}],error:null});await click(btn(mm.d,'Hide photos'));await tick(5);ok(mm.d.textContent.includes('Approved'),'MC2 admin cars: approved car shows Approved');mm.un();}
+// MC3 block 4: the signed URL works but one IMAGE GET fails (held/failed after signing), retry just that tile
+reset();{let signs=[];H.handlers.sign=(p)=>{signs.push(p.slice());return Promise.resolve({data:p.map(x=>({path:x,signedUrl:'https://x/'+x})),error:null})};
+H.handlers.admin_ride_car_decide=()=>Promise.resolve({data:'approved',error:null});
+let mm=await openCar(car1v);await sel(mm.d.querySelector('select[aria-label="Reject reason"]'),'colour');
+const im=[...mm.d.querySelectorAll('img')];ok(im.length===6,'MC3 img: 6 signed tiles shown');
+await act(async()=>{im.forEach((i,k)=>i.dispatchEvent(new w.Event(k===2?'error':'load')))});await tick(5);
+ok(mm.d.textContent.includes('Usable 5 of 6')&&mm.d.textContent.includes('1 failed')&&mm.d.querySelectorAll('[data-ow=photo-failed]').length===1,'MC3 img: one image GET failed -> "Usable 5 of 6. 1 failed." + failed tile');
+ok(btnEq(mm.d,'Approve').disabled,'MC3 img: Approve off while one image failed');
+await click(mm.d.querySelector('[data-ow=photo-retry]'));await tick(10);
+ok(signs.length===2&&signs[1].length===1&&signs[1][0]==='i1'||signs[1]&&signs[1].length===1,'MC3 img: Retry re-signs ONLY the failed photo ('+JSON.stringify(signs.slice(1))+')');
+ok(btnEq(mm.d,'Approve').disabled,'MC3 img: retried tile not trusted until it loads');
+ok(mm.d.querySelector('select[aria-label="Reject reason"]').value==='colour','MC3 img: reason kept through in-card Retry');
+await act(async()=>{mm.d.querySelectorAll('img').forEach(i=>{if(!i.complete||true)i.dispatchEvent(new w.Event('load'))})});await tick(5);
+ok(!btnEq(mm.d,'Approve').disabled&&!mm.d.querySelector('[data-ow=photo-incomplete]'),'MC3 img: all 6 usable -> Approve on');
+mm.un();}
+// held image (never loads): Approve stays off, status line says loading
+reset();{H.handlers.sign=(p)=>Promise.resolve({data:p.map(x=>({path:x,signedUrl:'https://x/'+x})),error:null});let mm=await openCar(car1v);
+ok(btnEq(mm.d,'Approve').disabled&&mm.d.querySelector('[data-ow=photo-loading-note]'),'MC3 img: held images -> Loading note, Approve off');mm.un();}
+// es-CO counts + retry label
+reset();H.lang='es';{H.handlers.sign=(p)=>Promise.resolve({data:p.map(x=>({path:x,signedUrl:'https://x/'+x})),error:null});H.handlers.admin_ride_cars=()=>Promise.resolve({data:[car1v],error:null});let mm=mount(React.createElement(OwCarList,{isAdmin:!0,nonce:0}));await tick(10);await click(btn(mm.d,'Ver fotos'));await tick(10);
+await act(async()=>{[...mm.d.querySelectorAll('img')].forEach((i,k)=>i.dispatchEvent(new w.Event(k===0?'error':'load')))});await tick(5);
+ok(mm.d.textContent.includes('Usables 5 de 6')&&mm.d.textContent.includes('1 falló')&&!!btn(mm.d,'Reintentar'),'MC3 img es-CO: counts and Reintentar');mm.un();}
+H.lang='en';
 reset();{H.handlers.sign=()=>Promise.reject(new Error('503'));
 let mm=await openCar(car1v);
-ok(mm.d.textContent.includes('Loaded 0 of 6')&&btnEq(mm.d,'Approve').disabled,'MC2 photos: total signing 503 -> "Loaded 0 of 6", Approve off');mm.un();}
+ok(mm.d.textContent.includes('Usable 0 of 6')&&btnEq(mm.d,'Approve').disabled,'MC2 photos: total signing 503 -> "Usable 0 of 6", Approve off');mm.un();}
 reset();{H.handlers.sign=(p)=>Promise.resolve({data:null,error:{message:'503'}});let mm=await openCar(car1v);
 ok(mm.d.querySelectorAll('[data-ow=photo-failed]').length===6&&!!mm.d.querySelector('[data-ow=photo-retry]'),'MC2 photos: signing error object -> 6 failed tiles + Retry');mm.un();}
 reset();{let mm=await openCar({...car1v,check:null,photo_outside_count:null});
-ok(mm.d.textContent.includes('No photos sent yet')&&!btnEq(mm.d,'Approve').disabled,'MC2 photos: no photos at all -> says so, approve allowed (decision still pinned)');mm.un();}
+ok(mm.d.textContent.includes('No photos sent yet')&&btnEq(mm.d,'Approve').disabled,'MC3 photos: no check / no photos -> says so, Approve off (nothing to pin)');mm.un();}
 reset();{let mm=await openCar({...car1v,photo_outside_count:null,check:{...car1v.check,photo_outside_count:null}});
 ok(mm.d.querySelector('[data-ow=photo-split-unknown]')&&mm.d.textContent.includes('Photos · 6')&&!mm.d.textContent.includes('Outside ·'),'MC2 photos: unknown grouping (old record) -> explicit note, no Math.ceil guess');mm.un();}
 for(const [o,i] of [[3,4],[4,3]]){reset();const ps=[...Array(o).keys()].map(k=>'o'+k).concat([...Array(i).keys()].map(k=>'i'+k));
@@ -339,10 +368,20 @@ ok(mm.d.querySelector('[data-ow=admin-unavailable]')&&!mm.d.querySelector('[data
 reset();{H.handlers.admin_ride_cars=()=>Promise.resolve({data:[],error:null});let mm=mount(React.createElement(OwCarList,{isAdmin:!0,nonce:0}));await tick(10);
 ok(mm.d.querySelector('[data-ow=admin-empty]')&&mm.d.textContent.includes('No cars here'),'MC2 admin cars: genuinely empty list says empty');mm.un();}
 reset();{let pins=null;H.handlers.admin_ride_car_decide=()=>Promise.resolve({data:null,error:{message:'stale_request',code:'P0001'}});
-let mm=await openCar(car1v);await click(btnEq(mm.d,'Approve'));await tick(10);
-ok(mm.d.textContent.includes('changed while you were looking')&&!mm.d.querySelector('[data-ow=admin-unreconciled]'),'MC2 admin cars: stale_request (new upload arrived) -> clear message + refetch');mm.un();}
+let mm=await openCar(car1v);await act(async()=>{mm.d.querySelectorAll('img').forEach(i=>i.dispatchEvent(new w.Event('load')))});await tick(5);await click(btnEq(mm.d,'Approve'));await tick(10);
+ok(mm.d.textContent.includes('changed while you were looking')&&!mm.d.querySelector('[data-ow=admin-unreconciled]')&&!mm.d.querySelector('[data-ow=admin-stale-row]'),'MC2 admin cars: stale_request + refetch OK -> clear message, row live again');mm.un();}
+// MC3 block 4: stale_request then the refetch GET 503s: the row stays unresolved
+reset();{let ap=0;H.handlers.admin_ride_car_decide=()=>{ap++;return Promise.resolve({data:null,error:{message:'stale_request',code:'P0001'}})};
+let mm=await openCar(car1v);await act(async()=>{mm.d.querySelectorAll('img').forEach(i=>i.dispatchEvent(new w.Event('load')))});await tick(5);H.handlers.admin_ride_cars=()=>Promise.resolve({data:null,error:{message:'503'}});await click(btnEq(mm.d,'Approve'));await tick(20);
+const sr=mm.d.querySelector('[data-ow=admin-stale-row]');
+ok(!!sr&&sr.textContent.includes('Out of date')&&sr.textContent.includes('Retry'),'MC3 admin cars: stale_request + GET 503 -> row marked unresolved with Retry');
+ok(btnEq(mm.d,'Approve').disabled&&btn(mm.d,'Reject').disabled&&[...mm.d.querySelectorAll('button')].find(b=>b.textContent.includes('Save car type')).disabled,'MC3 admin cars: every decision off while unresolved');
+const before=ap;H.handlers.admin_ride_cars=()=>Promise.resolve({data:[{...car1v,fp:'fp-new',check:{...car1v.check,id:'k2'}}],error:null});await click(mm.d.querySelector('[data-ow=admin-row-retry]'));await tick(20);
+ok(!mm.d.querySelector('[data-ow=admin-stale-row]'),'MC3 admin cars: newer snapshot loaded -> row live');
+ok(btnEq(mm.d,'Approve').disabled,'MC3 admin cars: the NEW check needs its own evidence loaded first');
+mm.un();}
 reset();{H.handlers.admin_ride_car_decide=()=>Promise.resolve({data:null,error:{message:'Failed to fetch'}});
-let mm=await openCar(car1v);H.handlers.admin_ride_cars=()=>Promise.resolve({data:null,error:{message:'503'}});await click(btnEq(mm.d,'Approve'));await tick(20);
+let mm=await openCar(car1v);await act(async()=>{mm.d.querySelectorAll('img').forEach(i=>i.dispatchEvent(new w.Event('load')))});await tick(5);H.handlers.admin_ride_cars=()=>Promise.resolve({data:null,error:{message:'503'}});await click(btnEq(mm.d,'Approve'));await tick(20);
 ok(mm.d.querySelector('[data-ow=admin-unreconciled]')&&btnEq(mm.d,'Approve').disabled,'MC2 admin cars: ambiguous network failure -> not-confirmed, blind re-approve blocked');mm.un();}
 
 console.log(`\nRESULT pass=${pass} fail=${fail}`);process.exit(fail?1:0);

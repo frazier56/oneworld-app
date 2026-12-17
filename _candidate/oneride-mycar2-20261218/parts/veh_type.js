@@ -1,6 +1,9 @@
 let owSub={sig:"",key:""};
 function owKey(sg){if(owSub.sig!==sg){let k="";try{k=(typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():"").replace(/-/g,"")}catch{}if(k.length<8)k=Date.now().toString(36)+Math.random().toString(36).slice(2,12);owSub={sig:sg,key:k.slice(0,48)}}return owSub.key}
-async function owCheck(ph,out){const key=owKey(ph.join("|")+"#"+out),{data:d,error:er}=await OWSB.functions.invoke("ride-vehicle-check",{body:{photos:ph,outside:out,key}});if(er){let b=null;try{b=er.context?await er.context.json():null}catch{}if(b&&b.status){owSub={sig:"",key:""};return{status:b.status,reason:b.reason??null}}throw Object.assign(new Error(b&&b.error||"check_unavailable"),{check:!0})}owSub={sig:"",key:""};return d}
+const OWPK="ow-ride-car-pending-v1:";
+function owPendGet(id){try{const x=JSON.parse(localStorage.getItem(OWPK+id)||"null");return x&&typeof x.key==="string"&&Array.isArray(x.ph)&&Number.isInteger(x.out)?x:null}catch{return null}}
+function owPendSet(id,x){try{x?localStorage.setItem(OWPK+id,JSON.stringify(x)):localStorage.removeItem(OWPK+id)}catch{}}
+async function owCheck(ph,out,fk){const key=fk||owKey(ph.join("|")+"#"+out),{data:d,error:er}=await OWSB.functions.invoke("ride-vehicle-check",{body:{photos:ph,outside:out,key}});if(er){let b=null;try{b=er.context?await er.context.json():null}catch{}if(b&&b.status){if(b.status!=="error")owSub={sig:"",key:""};return{status:b.status,reason:b.reason??null}}throw Object.assign(new Error(b&&b.error||"check_unavailable"),{check:!0,definite:!!(b&&b.error)})}owSub={sig:"",key:""};return d}
 function OwType({e,r,MK,c}){
   const[pv,setPv]=l.useState(null),sq=l.useRef(0),y=Number(r.year),ok=r.make.trim().length>0&&r.model.trim().length>0&&Number.isInteger(y)&&y>=1980&&y<=new Date().getFullYear()+1,key=ok?owNrm(r.make)+"|"+owNrm(r.model)+"|"+y+"|"+MK:"";
   const dirty=!c||owNrm(c.make)!==owNrm(r.make)||owNrm(c.model)!==owNrm(r.model)||Number(c.year)!==y;

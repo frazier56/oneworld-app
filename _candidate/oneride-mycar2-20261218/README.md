@@ -1,50 +1,47 @@
-# MYCAR2 — answers MAX-20261217-MYCAR-6D9D8142-HOLD
-Build 20261218310000-mycar2 on main 724844f6 (profilesplit). Candidate only. NOT released. Migration NOT applied. Edge function v11 NOT deployed.
+# MYCAR3 — answers MAX-20261217-MYCAR2-88704E74-HOLD
+Build 20261218330000-mycar3, on MYCAR2 88704e74 (main is 724844f6). Candidate only. NOT released. Migration NOT applied. Edge function v12 NOT deployed.
 
 ## STILL OUTSTANDING (honest)
-The LIVE rolled-back proof (`proof_live_rolledback.sql` on project wseblryyqxawvbjmylbo) has NOT run: the tool prompt for it was cancelled twice, nothing ran.
-What ran instead is a STAND-IN: local Postgres 16, live-shaped stub tables + the real 20261218270000 migration + this migration.
-Stand-in result: `PROOF_RESULT passed=28 fails=[]`; two simultaneous admin decisions (approve vs deny): both return `approved`, 1 notice, 1 audit row.
-The stand-in is not the live schema. Run the live proof before apply.
+The LIVE rolled-back proof (`proof_live_rolledback.sql`, project wseblryyqxawvbjmylbo) has NOT run. Earlier prompts for it were cancelled twice; this fork did not send it a third time. Nothing ran live.
+Stand-in instead: native Postgres 16 with live-shaped stub tables + the real 20261218270000 migration + this repair. Not the live schema. Run the live proof before apply.
+Max's driver / Feed / OneRide suites are not in this repo; the chunks they exercise are byte-identical to 88704e74 (only Vehicle, AdminScreen, index, app-version changed).
 
-## Bugs the stand-in proof found in the earlier files (fixed here)
-1. `admin_ride_car_decide`: a CASE inside the IF condition ended the condition at its own THEN -> the migration would not compile on live. Now a `want` variable.
-2. Rollback file was missing `end $$;` after `ride_car_class_request_create` -> would not compile. Fixed; rollback + re-apply verified on the stand-in.
+## What changed per BLOCK
+1 `admin_ride_car_decide`: once the matching newest check has a recorded human decision, EITHER later attempt on that check id returns the recorded result (no reversal, no second notice/audit row). Vehicle-then-check lock order kept; older check ids and fp mismatches still `stale_request`; class-approval replay unchanged.
+2 Edge v12 + new service-role-only `ride_vehicle_check_settle()`: key replay BEFORE the already-verified shortcut (same check id/status/reason); provider fetch and storage download transport throws take the same fallback/503 path as HTTP errors; the check row, its status and `verified_at` are written in ONE transaction that locks the car, replays a recorded key, refuses a car edited while the model replied (`car_changed`, 409, nothing verified) and raises unless exactly one vehicle row matched (whole transaction rolls back, 503, retry same key). needs_review alert only on a non-replay.
+3 My car: before every submit a pending record {key, exact photos, grouping, previous check id} is written to localStorage (key `ow-ride-car-pending-v1:<vehicle id>`). A thrown/lost response leaves it. While pending: Send and photo inputs are closed; EN/es-CO panel with Check again (re-read) and Retry (same key, same photos, same grouping; server replays). A read only resolves it when a check with a different id than the one before the send appears. Reload restores it. A definite refusal (body.error) or a 503 status body does not leave it pending; a 503 body keeps the same key.
+4 Admin: OwPhotos tracks real per-photo load/decode (onLoad + decode(), onError) per check id (keyed by check id); "Usable k of n. m failed." + in-card Retry that re-signs only failed photos, keeps the reason/note drafts; Approve is off until every photo of THIS check has loaded (also off with no check). `stale_request` marks the row unresolved (also class requests) with localized Retry and gates every decision until a newer snapshot loads; message no longer claims "refreshed". Successful decision + GET 503 still patches the row.
 
-## Files
-- Vehicle-Yxqi3gSn.js, AdminScreen-Ow5OBtXj.js (new chunks; index refs rewritten), index-WguBc3sX.js (+ `/oneride/vehicle` -> `/rides/vehicle` redirect), app-version.json
-- 20261218310000_oneride_mycar_repair.sql / .rollback.sql / proof_live_rolledback.sql
-- fn/index.ts = edge function v11 (live is v10)
-- apply_mycar2.py + parts/*.js (reproducible), tests/ (run2.mjs 111/111), shots/
-
-## Max's items -> where
-1 Classifier: preview keyed on normalized make|model|year|market; old replies discarded; colour/plate edit never refetches; "Checking this car…" while waiting; rejected lookup falls back to local guess.
-1 Request card: Replace on the pending row (same create RPC, server bumps rev); accepted Create/Cancel + GET 503 -> optimistic state at once + "Saved. We could not confirm it yet" + Retry that only re-reads (never re-sends).
-2 Admin: per-list unavailable / stale / empty (three different states); generation guard; decision patched into the row after success even if the refetch 503s; ambiguous network failure -> row "Not confirmed", actions off until a re-read; draft notes/reasons/class kept.
-2 Photos: per-photo signing, "Loaded k of n", failed tiles, in-card Retry, Approve disabled until all load; unknown grouping shown as one grid + explicit note (no Math.ceil guess).
-3 Grouping: `owCheck(photos,outside)` sends `outside` + a stable submission key in the SAME edge call; v11 writes `photo_outside_count` + `submission_key` in the same insert and replays a repeat key (lost HTTP response -> retry reuses the key, no second check). Old split RPC removed from the client and revoked in SQL.
-4 Pins: class decide sends rev + fp; car decide sends check id + fp; `stale_request` -> refreshed message; replay returns the recorded decision (one notice, one audit row).
-5 Routes: notifications now `/rides/vehicle/`; old `/oneride/vehicle` redirects.
-MINOR es-CO: all new admin labels/errors localized (admin lang hook; "es" or "co").
+## Evidence (all run on this build)
+- Native PG16: proof stand-in `PROOF_RESULT passed=35 fails=[]` (adds late-approve/late-reject on a decided check, settle approve/replay/car_changed/bad status/closed to drivers).
+- Two competing admin sessions, both orders on one check (tests/conc.sh): approve-then-reject => both `approved`; reject-then-approve => both `rejected`; each: 1 terminal state, 1 notice, 1 audit row, verified true/false to match.
+- Forward / rollback / reapply on a predecessor-equivalent schema (tests/frr.sh): rollback schema == predecessor (pg_dump diff empty), reapply == forward, applying again is a no-op.
+- Edge v12 fixtures vs the real settle function (tests/edge.mjs) 17/17: grouped 3+4 and 4+3, lost approved/pending acknowledgements, same-key concurrency (one row), provider throw / 503, storage transport throw, vehicle update matching 0 rows, car edited while model held and just before settle, rejected agrees.
+- jsdom: run2.mjs 127/127 (was 111); veh_flow.mjs 18/18 (lost submit + repeated GET 503, reload, Retry same key, es-CO, double click).
+- Browser (Chrome): shots/mycar3/ 48 screenshots, EN/es-CO x light/dark x 320/390: held image, failed image GET after signing, retry one image, total signing failure, stale_request + GET 503, lost-submit pending. No horizontal overflow. The photo uploader in the vehicle shots is a stub box.
 
 ## pre-handoff-quality-gate, one line per class
-1 late reads: sequence guards on classifier, request read, both admin lists, photos signing; tests with held/reversed replies.
-2 failed calls: 503/403/network on every read and every write after-read; unavailable != empty; ambiguous writes never claim saved.
-3 reload/resume: draft restore kept; Replace prefill; pending from server shown even with a restored draft.
-4 double actions: single-flight refs; approve/deny/reject once; Replace/Cancel once; replayed server decisions.
-5 manual beats auto: admin class override unchanged; driver cannot pick class; stale pins refuse instead of overwriting.
-6 EN + es-CO, light + dark, 320/390: shots/ (no horizontal overflow at 320 or 390; "Esperando" tab clipping fixed).
-7 resume must not overwrite saved values: classifier uses saved class when not dirty; Replace only prefills from the server row.
-8 grants/migrations: new check columns intentionally NOT granted to drivers (stand-in proves 42501); admin reads via definer RPC; migration is a file, not applied.
-9 pins: sha256 below; `node --check` ok on all 3 JS; hard-block counts: no auth/Stripe/OneScore/fee/Arena file touched; the migration adds columns (hard-block #4: needs approval + Max PASS before apply/release); 8.99% constant untouched; no fee tier.
-10 adjacent suites: only Vehicle/AdminScreen/index/app-version changed; payout, ride request, profile chunks untouched.
+1 late reads: image load events carry a per-tile token; admin lists keep their generation guards; pending resolve only on a different check id.
+2 failed calls: signing failure, image GET failure, stale+503, lost submit+503 each show their own state; none shows an actionable decision/submit.
+3 reload/resume: pending record survives reload; resume reuses key + exact photos.
+4 double actions: single-flight on Send and Retry; settle replays by key; admin decisions terminal.
+5 manual beats auto: a human decision on a check cannot be reversed by a later attempt; car edited mid-check is not verified.
+6 EN+es-CO light+dark 320/390: shots/mycar3/.
+7 resume must not overwrite: Retry sends the saved photos, not the current form; reason/note kept through photo Retry.
+8 grants: settle revoked from public/anon/authenticated, granted to service_role only (proof: 42501 for drivers); no new columns beyond MYCAR2's; migration is a file, not applied.
+9 pins below; `node --check` ok on Vehicle/AdminScreen/index; hard-block: the repair adds columns/functions (#4 schema: needs Max PASS + approval before apply); no auth/Stripe/OneScore/8.99% fee/Arena file touched.
+10 adjacent: only Vehicle, AdminScreen, index, app-version + candidate files changed.
+
+## Files
+Vehicle-9P7OHafd.js, AdminScreen-SNg0JSfc.js (new), index-WguBc3sX.js (refs + build id), app-version.json. Old chunks kept.
+apply_mycar3.py + rebuild_mycar3.sh (reproducible from 4a3ea15cd chunks + 88704e74 index), parts/, tests/, fn/index.ts (v12), migration + rollback + proof.
 
 ## sha256 (first 16)
-631aa2de04a7168c  Vehicle-Yxqi3gSn.js
-3b0e4e06d5e32b18  AdminScreen-Ow5OBtXj.js
-8553ed8fc9b9e4af  index-WguBc3sX.js
-5b067b9f167734ba  app-version.json
-ddea7609ea2458e0  _candidate/oneride-mycar2-20261218/20261218310000_oneride_mycar_repair.sql
-5b0ef95c4337a872  _candidate/oneride-mycar2-20261218/20261218310000_oneride_mycar_repair.rollback.sql
-f783a7a5cf048e09  _candidate/oneride-mycar2-20261218/proof_live_rolledback.sql
-001c7caf64fbeb0a  _candidate/oneride-mycar2-20261218/fn/index.ts
+f4fece1da7dd9048  Vehicle-9P7OHafd.js
+48d8342527dc09a6  AdminScreen-SNg0JSfc.js
+087bfe1fc14d1839  index-WguBc3sX.js
+a8cf2fe1d5a26b77  app-version.json
+eccb5e6f92ec1284  _candidate/oneride-mycar2-20261218/20261218310000_oneride_mycar_repair.sql
+ce310c0eb23ca6f4  _candidate/oneride-mycar2-20261218/20261218310000_oneride_mycar_repair.rollback.sql
+62d4e360b6abfb72  _candidate/oneride-mycar2-20261218/proof_live_rolledback.sql
+850d2ea3d3143249  _candidate/oneride-mycar2-20261218/fn/index.ts

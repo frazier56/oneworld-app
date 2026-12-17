@@ -1,7 +1,7 @@
 import re,sys
-R='/tmp/mycar2/'
-v=open(R+'Vehicle-Yxqi3gSn.js').read()
-a=open(R+'AdminScreen-Ow5OBtXj.js').read()
+R='/tmp/mycar3/'
+v=open(R+'Vehicle-9P7OHafd.js').read()
+a=open(R+'AdminScreen-SNg0JSfc.js').read()
 vs=v[v.index('const OWCLS='):v.index('const C={year:""')]
 as_=a[a.index('const OWAC='):a.index('function Zt(')]
 open('veh_part.js','w').write(vs)

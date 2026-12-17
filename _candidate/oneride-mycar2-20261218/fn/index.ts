@@ -1,6 +1,8 @@
-// ride-vehicle-check v11 — RD-7 car approval for OneRide drivers. CANDIDATE, NOT DEPLOYED.
-// v11 over v10: the photo grouping (outside count) and a client submission key are written on the check row in the
-// SAME insert; a repeat of the same submission key returns the recorded result and creates no second check.
+// ride-vehicle-check v12 — RD-7 car approval for OneRide drivers. CANDIDATE, NOT DEPLOYED.
+// v12 over v11 (MAX 88704E74 block 2): the recorded submission is reconciled FIRST (ahead of the already-verified shortcut),
+// provider/download transport errors are caught like HTTP errors, and the check row + its status + the vehicle verification are
+// written by ONE checked transaction (public.ride_vehicle_check_settle): it locks the car, replays a recorded key, refuses a car
+// edited while the model was looking (reason car_changed, nothing verified) and verifies that exactly one vehicle row matched.
 // Actions: { action: "config" } -> { ready }; { photos: string[], outside?: int, key?: string } -> { status, reason, check_id }.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.4";
 
@@ -49,8 +51,6 @@ Deno.serve(async (req) => {
 
   const { data: car } = await admin.from("ride_vehicles").select("id, year, make, model, colour, plate, verified_at").eq("owner_id", uid).maybeSingle();
   if (!car) return json({ error: "no_car" }, 404);
-  if (car.verified_at) return json({ status: "approved", reason: "already_verified" });
-
   const sent: string[] = Array.isArray(body?.photos) ? body.photos.map((p: unknown) => String(p)) : [];
   const paths = [...new Set(sent.map(pathOf))];
   if (paths.some(p => !p)) return json({ error: "photo_owner" }, 403);
@@ -72,12 +72,15 @@ Deno.serve(async (req) => {
     key = rawKey;
   }
 
-  // replay: the same submission key already produced a recorded check -> return it, no new check, no AI call, no daily-limit hit
+  // reconcile first: the same submission key already produced a recorded check -> return exactly it (same id/status/reason), even when the
+  // car has been verified since. No new check, no AI call, no daily-limit hit.
   if (key) {
-    const { data: prev } = await admin.from("ride_vehicle_checks").select("id, status, reason")
+    const { data: prev, error: prevErr } = await admin.from("ride_vehicle_checks").select("id, status, reason")
       .eq("vehicle_id", car.id).eq("submission_key", key).neq("status", "error").maybeSingle();
+    if (prevErr) { console.error("vehicle_check_lookup", prevErr.message); return json({ status: "error", reason: "check_unavailable" }, 503); }
     if (prev) return json({ status: prev.status, reason: prev.reason, check_id: prev.id, replay: true });
   }
+  if (car.verified_at) return json({ status: "approved", reason: "already_verified" });
 
   const since = new Date(Date.now() - 86_400_000).toISOString();
   const { count } = await admin.from("ride_vehicle_checks").select("id", { count: "exact", head: true })
@@ -86,10 +89,13 @@ Deno.serve(async (req) => {
 
   const images: { mime: string; data: string }[] = [];
   for (const p of photos) {
-    const { data: blob, error: dlErr } = await admin.storage.from(BUCKET).download(p);
+    let blob: Blob | null = null; let dlErr: unknown = null; let bytes: Uint8Array;
+    try {
+      const d = await admin.storage.from(BUCKET).download(p); blob = d.data; dlErr = d.error;
+      if (blob) bytes = new Uint8Array(await blob.arrayBuffer()); else bytes = new Uint8Array(0);
+    } catch (e) { console.error("vehicle_photo_transport", String(e).slice(0, 200)); return json({ status: "error", reason: "check_unavailable" }, 503); }
     const mime = (blob?.type ?? "").split(";")[0];
     if (dlErr || !blob || !/^image\/(jpeg|png|webp)$/.test(mime)) return json({ error: "photo_unreadable" }, 400);
-    const bytes = new Uint8Array(await blob.arrayBuffer());
     if (bytes.length > MAX_BYTES) return json({ error: "photo_too_large" }, 413);
     images.push({ mime, data: b64(bytes) });
   }
@@ -109,7 +115,9 @@ Answer ONLY with JSON: {"is_car": bool, "make_model_match": bool, "colour_match"
 
   let verdict: any = null;
   for (const model of MODELS) {
-    const r = await fetch(ENDPOINT, {
+    let r: Response;
+    try {
+    r = await fetch(ENDPOINT, {
       method: "POST",
       headers: { Authorization: `Bearer ${GEMINI}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -120,7 +128,8 @@ Answer ONLY with JSON: {"is_car": bool, "make_model_match": bool, "colour_match"
         ] }],
       }),
     });
-    if (!r.ok) { console.error("vehicle_model_error", model, r.status, (await r.text()).slice(0, 200)); continue; }
+    } catch (e) { console.error("vehicle_model_transport", model, String(e).slice(0, 200)); continue; }   // thrown transport error: same fallback as a bad HTTP status
+    if (!r.ok) { console.error("vehicle_model_error", model, r.status, (await r.text().catch(() => "")).slice(0, 200)); continue; }
     const j = await r.json().catch(() => null);
     const txt = String(j?.choices?.[0]?.message?.content ?? "").replace(/^```(?:json)?|```$/g, "").trim();
     try { verdict = JSON.parse(txt); break; } catch { console.error("vehicle_parse_error", txt.slice(0, 200)); }
@@ -152,27 +161,31 @@ Answer ONLY with JSON: {"is_car": bool, "make_model_match": bool, "colour_match"
     : verdict.exterior_and_interior !== true ? "need_inside_and_outside"
     : "unsure";
 
-  const { data: row, error: insErr } = await admin.from("ride_vehicle_checks").insert({ ...frozen, status, reason, verdict }).select("id").single();
-  if (insErr) {
-    // two overlapping calls with one key: the unique index lets only one row in; return the winner's recorded result
-    if (key && (insErr as any).code === "23505") {
+  // ONE checked transaction: reconcile the key, lock the car, verify the submitted car is still this car, write the check and (only when
+  // approved) verify exactly one vehicle row. Anything short of that rolls back as a whole and the driver can retry with the same key.
+  const { data: set, error: setErr } = await admin.rpc("ride_vehicle_check_settle", {
+    p_vehicle: car.id, p_key: key, p_photos: photos, p_outside: outside,
+    p_year: car.year, p_make: car.make, p_model: car.model, p_colour: car.colour, p_plate: car.plate,
+    p_status: status, p_reason: reason, p_verdict: verdict,
+  });
+  if (setErr || !set || typeof set !== "object") {
+    // two overlapping calls with one key can also land here on a unique violation: look the winner up before giving up
+    if (key) {
       const { data: won } = await admin.from("ride_vehicle_checks").select("id, status, reason")
         .eq("vehicle_id", car.id).eq("submission_key", key).neq("status", "error").maybeSingle();
       if (won) return json({ status: won.status, reason: won.reason, check_id: won.id, replay: true });
     }
-    console.error("vehicle_check_insert", insErr.message); return json({ status: "error", reason: "check_unavailable" }, 500);
+    console.error("vehicle_check_settle", setErr?.message); return json({ status: "error", reason: "check_unavailable" }, 503);
   }
-  if (status === "approved") {
-    const { error } = await admin.from("ride_vehicles").update({ verified_at: new Date().toISOString() })
-      .eq("id", car.id).eq("year", car.year).eq("make", car.make).eq("model", car.model).eq("plate", car.plate).is("verified_at", null);
-    if (error) { console.error("vehicle_verify_update", error.message); return json({ status: "needs_review", reason: "unsure", check_id: row.id }); }
-  } else if (status === "needs_review") {
+  const out = set as { id: string; status: string; reason: string | null; replay?: boolean };
+  if (out.status === "error") return json({ status: "error", reason: out.reason ?? "check_unavailable", check_id: out.id }, 409);   // car edited while the model replied
+  if (out.status === "needs_review" && !out.replay) {
     const { error } = await admin.from("ops_alerts").insert({
       source: "oneride", code: "ride_vehicle_review", severity: "warn",
-      message: `OneRide: car photos need a person — ${car.year} ${car.make} ${car.model} (${reason})`,
-      context: { check: row.id, vehicle: car.id, owner: uid },
+      message: `OneRide: car photos need a person — ${car.year} ${car.make} ${car.model} (${out.reason})`,
+      context: { check: out.id, vehicle: car.id, owner: uid },
     });
     if (error) console.error("vehicle_review_alert", error.message);
   }
-  return json({ status, reason, check_id: row.id });
+  return json({ status: out.status, reason: out.reason, check_id: out.id, ...(out.replay ? { replay: true } : {}) });
 });

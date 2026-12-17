@@ -1,0 +1,32 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import {H,OWSB} from './harness.mjs';
+import {OwCars} from './adm_mod.mjs';
+const __Wproxy=(p)=>globalThis.__W(p);
+import {ee} from './veh2_mod.mjs';
+const q=new URLSearchParams(location.search);const lang=q.get('lang')||'en',view=q.get('view')||'admin',mode=q.get('mode')||'light',scen=q.get('scen')||'';
+H.lang=lang==='es'?'co':'en';
+document.documentElement.classList.toggle('dark',mode==='dark');
+document.body.style.background=mode==='dark'?'#0B0F1A':'#FAFAF8';document.body.style.color=mode==='dark'?'#eee':'#111';
+const svg=(x)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" fill="#7aa"/><text x="10" y="55" font-size="18">${x}</text></svg>`);
+let signs=0;
+H.handlers.sign=(p)=>{signs++;if(scen==='signfail')return Promise.reject(new Error('503'));
+  return Promise.resolve({data:p.map((x,i)=>{ if(scen==='held')return {path:x,signedUrl:'http://127.0.0.1:8765/'+x+'.jpg'}; if(scen==='imgfail'&&signs===1&&i===2)return {path:x,signedUrl:'file:///nonexistent/'+x+'.jpg'}; return {path:x,signedUrl:svg(x)}}),error:null})};
+const row=(id)=>({vehicle_id:'v1',driver_name:'Lee Frazier',year:2025,make:'Lexus',model:'TX',colour:'Gray',plate:'ABC123',class:'large_suv',luxury:false,class_source:'auto',class_review:false,verified_at:null,photo_outside_count:3,fp:'f',check:{id,photo_outside_count:3,status:'needs_review',reason:null,photos:['o1','o2','o3','i1','i2','i3']}});
+let lists=0;
+H.handlers.admin_ride_car_class_requests=()=>Promise.resolve({data:[],error:null});
+H.handlers.admin_ride_cars=()=>{lists++;if(scen==='stale'&&lists>1)return Promise.resolve({data:null,error:{message:'503'}});return Promise.resolve({data:[row('k1')],error:null})};
+H.handlers.admin_ride_car_decide=()=>Promise.resolve({data:null,error:{message:'stale_request',code:'P0001'}});
+H.handlers['from:ride_vehicle_checks']=()=>window.__fail?Promise.resolve({data:null,error:{message:'503'}}):Promise.resolve({data:{id:'c0',status:'rejected',reason:'colour',created_at:'x'},error:null});
+H.handlers['fn:ride-vehicle-check']=()=>Promise.resolve({data:null,error:{message:'Failed to send a request'}});
+const W=({photos,onChange,emptyHint})=>React.createElement('div',{className:'rounded-xl border p-2 text-[12px]'},React.createElement('button',{type:'button',className:'btn-ghost','data-add':1,onClick:()=>onChange([...photos,'u/'+photos.length])},'+ photo ('+photos.length+')'));
+globalThis.__W=W;
+const App=()=>view==='admin'?React.createElement('div',{className:'p-3'},React.createElement(OwCars,{isAdmin:true,nonce:0})):React.createElement('div',{className:'p-3'},React.createElement(ee,{car:{id:'veh1'},lang:lang==='es'?'es':'en',onApproved:()=>{}}));
+createRoot(document.getElementById('root')).render(React.createElement(App));
+const clickText=(re)=>{const b=[...document.querySelectorAll('button')].find(x=>re.test(x.textContent)&&!x.disabled);b&&b.click()};
+window.__step=async(n)=>{
+ if(n==='open')clickText(/Show photos|Ver fotos/);
+ if(n==='approve')clickText(/^Approve$|^Aprobar$/);
+ if(n==='retry')clickText(/^Retry$|^Reintentar$/);
+ if(n==='fillsend'){window.__fail=false;for(let i=0;i<6;i++){const bs=[...document.querySelectorAll('[data-add]')];bs[i<3?0:1].click();await new Promise(r=>setTimeout(r,30))}await new Promise(r=>setTimeout(r,100));window.__fail=true;clickText(/Send for approval|Enviar para aprobación/)}
+};

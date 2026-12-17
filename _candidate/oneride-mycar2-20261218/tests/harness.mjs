@@ -1,7 +1,7 @@
 import React from 'react';
 export const l=React;
 const mk=(type,props,key)=>{const {children,...rest}=props||{};const ch=Array.isArray(children)?children:(children===undefined?[]:[children]);return React.createElement(type,{...rest,key:key},...ch.map((c,i)=>Array.isArray(c)?React.createElement(React.Fragment,{key:i},...c):c))};
-export const a={jsx:mk,jsxs:mk}, e_=a;
+export const a={jsx:mk,jsxs:mk,Fragment:React.Fragment}, e_=a;
 export const t=(lang,en,es)=>lang==='es'?es:en;
 export const NAMES={regular:['Regular','Estándar'],comfort:['Comfort','Confort'],small_suv:['Small SUV','SUV pequeña'],large_suv:['Large SUV','SUV grande'],van:['Van','Van']};
 export const CL=Object.keys(NAMES);

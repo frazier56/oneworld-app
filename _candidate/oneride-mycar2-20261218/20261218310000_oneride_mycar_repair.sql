@@ -3,6 +3,7 @@
 --  3) photo grouping now lives on the check row (written by the edge function in the same insert), not on the vehicle
 --  4) decisions pin a reviewed revision + vehicle fingerprint / check id, lock vehicle first then request/check, and replay returns the recorded decision
 --  5) notification route is /rides/vehicle/
+--  6) (MAX 88704E74) car decisions are terminal per check; ride_vehicle_check_settle() finalises an AI check, the check row and the vehicle verification in ONE transaction
 -- Additive except: the two admin decide functions get new signatures (the old ones are dropped; no released client calls them).
 
 -- 1) durable grouping + one-row-per-submission on the check
@@ -152,16 +153,17 @@ end $$;
 drop function if exists public.admin_ride_car_decide(uuid, boolean, text);
 create or replace function public.admin_ride_car_decide(p_vehicle uuid, p_approve boolean, p_reason text default null, p_check uuid default null, p_fp text default null) returns text
 language plpgsql security definer set search_path to '' as $$
-declare v public.ride_vehicles; k public.ride_vehicle_checks; fp text; c record; lux boolean; want text;
+declare v public.ride_vehicles; k public.ride_vehicle_checks; fp text; c record; lux boolean;
         actor uuid := auth.uid(); rs text := nullif(btrim(coalesce(p_reason,'')),'');
 begin
   if not coalesce(public.is_platform_admin(), false) then raise exception 'Admins only.' using errcode = '42501'; end if;
   select * into v from public.ride_vehicles where id = p_vehicle for update;              -- lock 1: vehicle
   if not found then raise exception 'Car not found.' using errcode = 'P0002'; end if;
   select * into k from public.ride_vehicle_checks where vehicle_id = v.id order by created_at desc limit 1 for update;   -- lock 2: newest check
-  -- replay: a check a person already decided keeps its recorded decision; nothing is written twice
-  want := case when p_approve then 'approved' else 'rejected' end;                         -- (a CASE inside an IF condition would end the condition at its own THEN)
-  if k.id is not null and k.reviewed_by is not null and p_check is not distinct from k.id and k.status = want then
+  -- terminal replay (MAX 88704E74 block 1): once the matching newest check carries a recorded human decision, EVERY later attempt
+  -- on that same check id, approve or reject, gets that recorded result. Nothing is written twice and an opposite decision cannot reverse it.
+  -- A new decision needs a new review (a new upload = a new check id); an older check id still falls through to stale_request below.
+  if k.id is not null and k.reviewed_by is not null and p_check is not distinct from k.id then
     return k.status;
   end if;
   fp := public.ride_vehicle_fp(v.make, v.model, v.year::int, v.confirmed_class, v.is_luxury);
@@ -203,5 +205,45 @@ grant execute on function public.admin_ride_car_class_requests(text), public.adm
 revoke all on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() from public, anon;
 grant execute on function public.ride_car_class_request_create(text,boolean,text), public.ride_car_class_request_cancel() to authenticated;
 
--- 5) notifications already written with the old route (none expected) point at the canonical one
+-- 6) AI check settlement: the check row, its status and the vehicle verification change together or not at all.
+--    Called only by the edge function (service role). Locks the car, replays a recorded submission key, refuses to verify a car
+--    that changed while the model was thinking, and proves exactly one vehicle row was updated before reporting approval.
+create or replace function public.ride_vehicle_check_settle(
+  p_vehicle uuid, p_key text, p_photos text[], p_outside smallint,
+  p_year integer, p_make text, p_model text, p_colour text, p_plate text,
+  p_status text, p_reason text, p_verdict jsonb) returns jsonb
+language plpgsql security definer set search_path to '' as $$
+declare v public.ride_vehicles; k public.ride_vehicle_checks; cid uuid; n integer;
+begin
+  if p_status is null or p_status not in ('approved','needs_review','rejected') then raise exception 'bad_status' using errcode = '22023'; end if;
+  select * into v from public.ride_vehicles where id = p_vehicle for update;               -- lock 1: vehicle (same order as the admin decisions)
+  if not found then raise exception 'Car not found.' using errcode = 'P0002'; end if;
+  if p_key is not null then                                                                -- terminal replay of a recorded submission
+    select * into k from public.ride_vehicle_checks where vehicle_id = v.id and submission_key = p_key and status <> 'error' limit 1;
+    if found then return jsonb_build_object('id', k.id, 'status', k.status, 'reason', k.reason, 'replay', true); end if;
+  end if;
+  if v.year is distinct from p_year::smallint or v.make is distinct from p_make or v.model is distinct from p_model
+     or v.colour is distinct from p_colour or v.plate is distinct from p_plate then
+    -- the car was edited while the model was looking at photos of the old one: record nothing that could verify it
+    insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
+    values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, 'error', 'car_changed', jsonb_build_object('error', 'car_changed'), p_outside, p_key)
+    returning id into cid;
+    return jsonb_build_object('id', cid, 'status', 'error', 'reason', 'car_changed', 'replay', false);
+  end if;
+  insert into public.ride_vehicle_checks (vehicle_id, owner_id, photos, year, make, model, colour, plate, status, reason, verdict, photo_outside_count, submission_key)
+  values (v.id, v.owner_id, p_photos, p_year, p_make, p_model, p_colour, p_plate, p_status, p_reason, p_verdict, p_outside, p_key)
+  returning id into cid;
+  if p_status = 'approved' then
+    update public.ride_vehicles set verified_at = coalesce(verified_at, now()) where id = v.id;
+    get diagnostics n = row_count;
+    if n <> 1 then raise exception 'verify_update_failed' using errcode = 'P0001'; end if;   -- rolls the check insert back too
+  end if;
+  return jsonb_build_object('id', cid, 'status', p_status, 'reason', p_reason, 'replay', false);
+end $$;
+revoke all on function public.ride_vehicle_check_settle(uuid,text,text[],smallint,integer,text,text,text,text,text,text,jsonb) from public, anon, authenticated;
+do $g$ begin if exists (select 1 from pg_roles where rolname = 'service_role') then
+  grant execute on function public.ride_vehicle_check_settle(uuid,text,text[],smallint,integer,text,text,text,text,text,text,jsonb) to service_role;
+end if; end $g$;
+
+-- 7) notifications already written with the old route (none expected) point at the canonical one
 update public.notifications set action_url = '/rides/vehicle/' where action_url = '/oneride/vehicle';
