@@ -23,10 +23,10 @@ s=one(s,'[owLt,owSLt]=r.useState(!1),','[owLt,owSLt]=r.useState(!1),[owRn,owSRn]
 # return route gets the retry nonce
 s=one(s,'new Date(OWRDv+"T"+owRK).toISOString():null,VI?VI.c:null),OWOP2=','new Date(OWRDv+"T"+owRK).toISOString():null,VI?VI.c:null,owRn),OWOP2=')
 # derived states
-DER='''OWSET=!!(S&&!S.owStale&&Number.isFinite(S.minutes)),OWRW=RT&&!LG&&!OWRE&&!OWSET&&i.trim().length>=3&&u.trim().length>=3&&new Date(OWRDv+"T"+owRK).getTime()<=b.getTime()+864e5,OWRWu=OWRW&&S===null,OWRWm=S===null?a(e,"We could not work out the ride time. Change the addresses, or pick a return more than a day after the first pickup.","No pudimos calcular el tiempo del viaje. Cambie las direcciones o elija un regreso más de un día después de la primera recogida."):a(e,"Checking the ride time. One moment.","Calculando el tiempo del viaje. Un momento."),OWRU=!!(RT&&!LG&&i.trim().length>=3&&u.trim().length>=3&&OWRS===null),OWRUm=a(e,"We could not price the return trip. Try again, or change the return time or addresses.","No pudimos calcular el precio del regreso. Intente de nuevo, o cambie la hora o las direcciones del regreso."),'''
+DER='''OWSET=!!(S&&!S.owStale&&Number.isFinite(S.minutes)),OWRW=RT&&!LG&&!OWRE&&!OWSET&&i.trim().length>=3&&u.trim().length>=3&&new Date(OWRDv+"T"+owRK).getTime()<=b.getTime()+864e5,OWRWu=OWRW&&S===null,OWRWm=S===null?a(e,"We could not work out the ride time. Change the addresses, or pick a return more than a day after the first pickup.","No pudimos calcular el tiempo del viaje. Cambie las direcciones o elija un regreso más de un día después de la primera recogida."):a(e,"Checking the ride time. One moment.","Calculando el tiempo del viaje. Un momento."),OWRQU=!!(RT&&!LG&&i.trim().length>=3&&u.trim().length>=3&&OWRS===null),OWRQUm=a(e,"We could not price the return trip. Try again, or change the return time or addresses.","No pudimos calcular el precio del regreso. Intente de nuevo, o cambie la hora o las direcciones del regreso."),'''
 s=one(s,'OWRQL=OWCB.map(o=>OWQV(o))',DER+'OWRQL=OWCB.map(o=>OWQV(o))')
 # validation: unsettled outbound estimate or unavailable return quote blocks Send
-s=one(s,'OWRE&&c.push(OWREm),','OWRE&&c.push(OWREm),OWRW&&c.push(OWRWm),OWRU&&c.push(OWRUm),')
+s=one(s,'OWRE&&c.push(OWREm),','OWRE&&c.push(OWREm),OWRW&&c.push(OWRWm),OWRQU&&c.push(OWRQUm),')
 # (a) resume of older round-trip drafts keeps the effective return date
 s=one(s,'typeof R0.sm=="boolean"&&owSSm(R0.sm));','typeof R0.sm=="boolean"?owSSm(R0.sm):R0.rt&&R0.dt&&owSSm(!!(o.rd&&o.rd===R0.dt)));')
 # (b) later-only / not-same-day drafts persist
@@ -38,11 +38,11 @@ NEWE='OWRE&&t.jsx("p",{role:"alert","data-ow":"ride-return-error",style:{color:"
 s=one(s,OLDE,NEWE)
 # (d) settled unavailable return quote with recovery
 OLDW='"data-ow":"ride-rt-total-wait","aria-live":"polite","aria-busy":"true",className:"text-center",children:[t.jsx("p",{className:"text-[13px] font-semibold opacity-65",children:a(e,OWWAIT()[0],OWWAIT()[1])}),'
-NEWW='"data-ow":OWRU?"ride-rt-total-unavailable":"ride-rt-total-wait","aria-live":"polite","aria-busy":OWRU?"false":"true",className:"text-center",children:[OWRU?t.jsxs("div",{role:"alert",className:"space-y-2",children:[t.jsx("p",{className:"text-[13px] font-semibold",style:{color:"#ef4444",margin:0},children:OWRUm}),t.jsx("button",{type:"button","data-ow":"ride-rt-retry",onClick:()=>owSRn(n=>n+1),className:"btn-secondary",style:{minHeight:40,padding:"0 16px",borderRadius:12,fontWeight:700},children:a(e,"Try again","Intentar de nuevo")})]}):t.jsx("p",{className:"text-[13px] font-semibold opacity-65",children:a(e,OWWAIT()[0],OWWAIT()[1])}),'
+NEWW='"data-ow":OWRQU?"ride-rt-total-unavailable":"ride-rt-total-wait","aria-live":"polite","aria-busy":OWRQU?"false":"true",className:"text-center",children:[OWRQU?t.jsxs("div",{role:"alert",className:"space-y-2",children:[t.jsx("p",{className:"text-[13px] font-semibold",style:{color:"#ef4444",margin:0},children:OWRQUm}),t.jsx("button",{type:"button","data-ow":"ride-rt-retry",onClick:()=>owSRn(n=>n+1),className:"btn-secondary",style:{minHeight:40,padding:"0 16px",borderRadius:12,fontWeight:700},children:a(e,"Try again","Intentar de nuevo")})]}):t.jsx("p",{className:"text-[13px] font-semibold opacity-65",children:a(e,OWWAIT()[0],OWWAIT()[1])}),'
 s=one(s,OLDW,NEWW)
-s=one(s,'children:RT&&!LG?(OWp2!=null?','children:RT&&!LG?(OWRU?a(e,"Return price unavailable","Precio del regreso no disponible"):OWp2!=null?')
+s=one(s,'children:RT&&!LG?(OWp2!=null?','children:RT&&!LG?(OWRQU?a(e,"Return price unavailable","Precio del regreso no disponible"):OWp2!=null?')
 # invisible placeholder must not take space when unavailable
-s=one(s,'t.jsx("div",{"aria-hidden":"true",className:"invisible",children:t.jsx(Se,{amount:x,currency:l,className:"text-center"})})]}),p!=null','OWRU?null:t.jsx("div",{"aria-hidden":"true",className:"invisible",children:t.jsx(Se,{amount:x,currency:l,className:"text-center"})})]}),p!=null')
+s=one(s,'t.jsx("div",{"aria-hidden":"true",className:"invisible",children:t.jsx(Se,{amount:x,currency:l,className:"text-center"})})]}),p!=null','OWRQU?null:t.jsx("div",{"aria-hidden":"true",className:"invisible",children:t.jsx(Se,{amount:x,currency:l,className:"text-center"})})]}),p!=null')
 
 REQ2="Request-"+h8(s)+".js"
 ix=one(ix,REQ,REQ2,2)
