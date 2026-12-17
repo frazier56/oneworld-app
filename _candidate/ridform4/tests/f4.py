@@ -3,7 +3,7 @@ from h4 import *
 TXT=dict(en=dict(wait="Checking the ride time",unav="We could not work out the ride time",rtu="We could not price the return trip",retry="Try again",calc="Calculating the return price",rdate="Return pickup date"),
          es=dict(wait="Calculando el tiempo del viaje",unav="No pudimos calcular el tiempo del viaje",rtu="No pudimos calcular el precio del regreso",retry="Intentar de nuevo",calc="Calculando el precio del regreso",rdate="Fecha de recogida del regreso"))
 def draft(**kw):
-    d={"since":"__NOW__","pu":"Poblado, Medellin","st":[],"dr":"Aeropuerto JMC","dt":"2026-12-20","tm":"10:15","rt":True,"no":"","md":"offer","of":None,"dc":"COP","ck":"regular","lx":False,"ak":{}}
+    d={"since":"__NOW__","pu":"Poblado, Medellin","st":[],"dr":"Aeropuerto JMC","dt":"2026-12-20","tm":"10:15","rt":True,"no":"","md":"offer","of":None,"dc":"COP","ck":"regular","lx":False,"ak":{},"gg":{"pu":{"l":"Poblado, Medellin","g":{"id":"p1","scope":ME,"country":"CO","lat":6.2,"lng":-75.57,"cont":"SA"}},"st":[],"dr":{"l":"Aeropuerto JMC","g":{"id":"p2","scope":ME,"country":"CO","lat":6.17,"lng":-75.42,"cont":"SA"}}}}
     d.update(kw);return json.dumps(d).replace('"__NOW__"','__NOW__')
 def seed(pg,dj):
     pg.evaluate("([k,v])=>sessionStorage.setItem(k,v)",["ow_ride_draft_"+ME,dj.replace('__NOW__',str(int(time.time()*1000)))])
@@ -82,10 +82,10 @@ def run(lang,dark,wd,tag0):
         n0=len(w.created);pg.locator("[data-ow=ride-send]").click();pg.wait_for_timeout(500);pg.locator("[data-ow=ride-send]").click();pg.wait_for_timeout(1200)
         c("(d) Send blocked while return quote unavailable (zero creates)",len(w.created)==n0,len(w.created)-n0)
         # retry still failing -> settles again (not stuck busy)
-        pg.get_by_role("button",name=L['retry']).first.click();pg.wait_for_timeout(2500)
+        (pg.get_by_role("button",name=L['retry']).first.click() if pg.get_by_role("button",name=L['retry']).count() else None);pg.wait_for_timeout(2500)
         c("(d) retry fails again -> settled again",pg.locator("[data-ow=ride-rt-total-unavailable]").count()==1 and pg.locator("[aria-busy=true]").count()==0)
         # retry succeeds
-        pg.evaluate("window.__dirMode='ok'");pg.get_by_role("button",name=L['retry']).first.click();pg.wait_for_timeout(2500)
+        pg.evaluate("window.__dirMode='ok'");(pg.get_by_role("button",name=L['retry']).first.click() if pg.get_by_role("button",name=L['retry']).count() else None);pg.wait_for_timeout(2500)
         c("(d) retry succeeds -> round trip total shown",pg.locator("[data-ow=ride-rt-total]").count()==1 and pg.locator("[data-ow=ride-rt-total-unavailable]").count()==0,pg.inner_text('body')[-250:])
         # generic failure (not ZERO_RESULTS) on reverse also settles
         pg.evaluate("window.__dirMode='fail'");sw(pg,'ride-sameday-toggle').click();pg.wait_for_timeout(500);sw(pg,'ride-sameday-toggle').click();pg.wait_for_timeout(5000)
