@@ -1,0 +1,3 @@
+Request polish 4 on main bd996bdc: polish3 deltas + Max HOLD fixes + driver passport pop-up on Request.
+New chunks: Request-Ft_PKyQr.js, MyEvents-mayu_mzA.js, Drivers-tit-1_d2.js (exports OWPassport; retry on failed card read). Reused: PriceStepper-3i8ksXpa.js, RideDetail-PBP4uAZe.js. index-WguBc3sX.js keeps name; Request preloader now lists PlacesAny-OWloc1Ab.js (idx 249). Old-name files untouched. Build 20261217120000-requestpolish4.
+Tests: serve repo root on 127.0.0.1:8099 with srv.py (x-qa-candidate: polish4-local); node passport4.js (155), myevents4.cjs (128 cand / old parent fails), request-map4.cjs matrix|labeling|numeric|layout|polish (410), timing4.cjs (28).
