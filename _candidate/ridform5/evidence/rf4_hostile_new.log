@@ -1,0 +1,225 @@
+PASS [new_en_l] (a) return date field visible after resume (Same day off)
+PASS [new_en_l] (a) reverse directions asked for Dec 22 not Dec 20 :: [{'rev': False, 't': '2026-12-20T15:15:00.000Z'}, {'rev': True, 't': '2026-12-22T20:30:00.000Z'}, {'rev': False, 't': '2026-12-20T15:15:00.000Z'}]
+PASS [new_en_l] (a) same-date old draft keeps Same day on
+PASS [new_en_l] (b) later on
+PASS [new_en_l] (b) later still on after reload
+PASS [new_en_l] (b) later off stays off after reload (no phantom draft)
+PASS [new_en_l] (c/hangOut) inline message shown
+PASS [new_en_l] (c/hangOut) two Send taps -> zero creates
+PASS [new_en_l] (c/zero) inline message shown
+PASS [new_en_l] (c/zero) field red + alert
+PASS [new_en_l] (c/zero) two Send taps -> zero creates
+PASS [new_en_l] (c) unavailable shown first
+PASS [new_en_l] (c) other-day return (>24h) not blocked by unavailable estimate :: ge pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+PASS [new_en_l] (d) 'Calculating the return price' gone after 5s
+PASS [new_en_l] (d) unavailable block present, not aria-busy :: 1
+PASS [new_en_l] (d) no element stuck aria-busy
+PASS [new_en_l] (d) message text
+PASS [new_en_l] (d) retry button visible
+PASS [new_en_l] (d) Send blocked while return quote unavailable (zero creates)
+PASS [new_en_l] (d) retry fails again -> settled again
+PASS [new_en_l] (d) retry succeeds -> round trip total shown :: tal: 154.000 COP
+
+Note for the driver
+Optional
+Large pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+PASS [new_en_l] (d) generic failure -> not stuck busy past 5s+
+PASS [new_en_l] no page errors
+PASS [new_en_d] (a) return date field visible after resume (Same day off)
+PASS [new_en_d] (a) reverse directions asked for Dec 22 not Dec 20 :: [{'rev': False, 't': '2026-12-20T15:15:00.000Z'}, {'rev': True, 't': '2026-12-22T20:30:00.000Z'}, {'rev': False, 't': '2026-12-20T15:15:00.000Z'}]
+PASS [new_en_d] (a) same-date old draft keeps Same day on
+PASS [new_en_d] (b) later on
+PASS [new_en_d] (b) later still on after reload
+PASS [new_en_d] (b) later off stays off after reload (no phantom draft)
+PASS [new_en_d] (c/hangOut) inline message shown
+PASS [new_en_d] (c/hangOut) two Send taps -> zero creates
+PASS [new_en_d] (c/zero) inline message shown
+PASS [new_en_d] (c/zero) field red + alert
+PASS [new_en_d] (c/zero) two Send taps -> zero creates
+PASS [new_en_d] (c) unavailable shown first
+PASS [new_en_d] (c) other-day return (>24h) not blocked by unavailable estimate :: ge pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+PASS [new_en_d] (d) 'Calculating the return price' gone after 5s
+PASS [new_en_d] (d) unavailable block present, not aria-busy :: 1
+PASS [new_en_d] (d) no element stuck aria-busy
+PASS [new_en_d] (d) message text
+PASS [new_en_d] (d) retry button visible
+PASS [new_en_d] (d) Send blocked while return quote unavailable (zero creates)
+PASS [new_en_d] (d) retry fails again -> settled again
+PASS [new_en_d] (d) retry succeeds -> round trip total shown :: tal: 154.000 COP
+
+Note for the driver
+Optional
+Large pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+PASS [new_en_d] (d) generic failure -> not stuck busy past 5s+
+PASS [new_en_d] no page errors
+PASS [new_es_l] (a) return date field visible after resume (Same day off)
+PASS [new_es_l] (a) reverse directions asked for Dec 22 not Dec 20 :: [{'rev': False, 't': '2026-12-20T15:15:00.000Z'}, {'rev': True, 't': '2026-12-22T20:30:00.000Z'}, {'rev': False, 't': '2026-12-20T15:15:00.000Z'}]
+PASS [new_es_l] (a) same-date old draft keeps Same day on
+PASS [new_es_l] (b) later on
+PASS [new_es_l] (b) later still on after reload
+PASS [new_es_l] (b) later off stays off after reload (no phantom draft)
+PASS [new_es_l] (c/hangOut) inline message shown
+PASS [new_es_l] (c/hangOut) two Send taps -> zero creates
+PASS [new_es_l] (c/zero) inline message shown
+PASS [new_es_l] (c/zero) field red + alert
+PASS [new_es_l] (c/zero) two Send taps -> zero creates
+PASS [new_es_l] (c) unavailable shown first
+PASS [new_es_l] (c) other-day return (>24h) not blocked by unavailable estimate :: 4 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (d) 'Calculating the return price' gone after 5s
+PASS [new_es_l] (d) unavailable block present, not aria-busy :: 1
+PASS [new_es_l] (d) no element stuck aria-busy
+PASS [new_es_l] (d) message text
+PASS [new_es_l] (d) retry button visible
+PASS [new_es_l] (d) Send blocked while return quote unavailable (zero creates)
+PASS [new_es_l] (d) retry fails again -> settled again
+PASS [new_es_l] (d) retry succeeds -> round trip total shown ::  conductor
+Opcional
+Mascota grande
+Más de 30 lb (14 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (d) generic failure -> not stuck busy past 5s+
+PASS [new_es_l] no page errors
+PASS [new_es_d] (a) return date field visible after resume (Same day off)
+PASS [new_es_d] (a) reverse directions asked for Dec 22 not Dec 20 :: [{'rev': False, 't': '2026-12-20T15:15:00.000Z'}, {'rev': True, 't': '2026-12-22T20:30:00.000Z'}, {'rev': False, 't': '2026-12-20T15:15:00.000Z'}]
+PASS [new_es_d] (a) same-date old draft keeps Same day on
+PASS [new_es_d] (b) later on
+PASS [new_es_d] (b) later still on after reload
+PASS [new_es_d] (b) later off stays off after reload (no phantom draft)
+PASS [new_es_d] (c/hangOut) inline message shown
+PASS [new_es_d] (c/hangOut) two Send taps -> zero creates
+PASS [new_es_d] (c/zero) inline message shown
+PASS [new_es_d] (c/zero) field red + alert
+PASS [new_es_d] (c/zero) two Send taps -> zero creates
+PASS [new_es_d] (c) unavailable shown first
+PASS [new_es_d] (c) other-day return (>24h) not blocked by unavailable estimate :: 4 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_d] (d) 'Calculating the return price' gone after 5s
+PASS [new_es_d] (d) unavailable block present, not aria-busy :: 1
+PASS [new_es_d] (d) no element stuck aria-busy
+PASS [new_es_d] (d) message text
+PASS [new_es_d] (d) retry button visible
+PASS [new_es_d] (d) Send blocked while return quote unavailable (zero creates)
+PASS [new_es_d] (d) retry fails again -> settled again
+PASS [new_es_d] (d) retry succeeds -> round trip total shown ::  conductor
+Opcional
+Mascota grande
+Más de 30 lb (14 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_d] (d) generic failure -> not stuck busy past 5s+
+PASS [new_es_d] no page errors
+TOTAL 92 FAILED 0
+
+exit=0

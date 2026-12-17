@@ -1,0 +1,196 @@
+PASS [new_es_l] (F1/noDurOut) unusable duration -> ride-time message
+PASS [new_es_l] (F1/noDurOut) red outline on return time
+PASS [new_es_l] (F1/noDurOut) state attr outbound unusable :: failed/ready
+PASS [new_es_l] (F1/noDurOut) visible Retry for the ride time
+PASS [new_es_l] (F1/noDurOut) two Send taps -> zero creates
+PASS [new_es_l] (F1/noDurOut) Retry issues new requests :: (2, 5)
+PASS [new_es_l] (F1/noDurOut) after good retry the real validation shows (return must be after ride) :: g)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+La recogida del regreso debe ser después de la primera recogida más el viaje (unos 25 min).
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F1/noDurOut) no page errors
+PASS [new_es_l] (F1/zeroDurOut) unusable duration -> ride-time message
+PASS [new_es_l] (F1/zeroDurOut) red outline on return time
+PASS [new_es_l] (F1/zeroDurOut) state attr outbound unusable :: failed/ready
+PASS [new_es_l] (F1/zeroDurOut) visible Retry for the ride time
+PASS [new_es_l] (F1/zeroDurOut) two Send taps -> zero creates
+PASS [new_es_l] (F1/zeroDurOut) Retry issues new requests :: (2, 5)
+PASS [new_es_l] (F1/zeroDurOut) after good retry the real validation shows (return must be after ride) :: g)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+La recogida del regreso debe ser después de la primera recogida más el viaje (unos 25 min).
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F1/zeroDurOut) no page errors
+PASS [new_es_l] (F1/ok) complete result blocks the 10-minute return
+PASS [new_es_l] (F1/ok) valid return +2h -> Send creates the first leg
+PASS [new_es_l] (F1/ok) first Send created exactly one ride :: 1
+PASS [new_es_l] (F2/offer) unavailable text visible :: o.
+
+Precio del regreso no disponible
+
+Nota para el conductor
+Opcional
+Mascota grande
+Más de 30 lb (14 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F2/offer) visible Retry button :: 1
+PASS [new_es_l] (F2/offer) state attr return failed :: ready/failed
+PASS [new_es_l] (F2/offer) upper price row not stuck on Calculating
+PASS [new_es_l] (F2/offer) no element stuck aria-busy
+PASS [new_es_l] (F2/offer) two Send taps -> zero creates
+PASS [new_es_l] (F2/offer) Retry issues a NEW estimate request :: (3, 7)
+PASS [new_es_l] (F2/offer) retry fails again -> settled again with Retry visible
+PASS [new_es_l] (F2/offer) retrying state attr + Send aria-busy :: ('ready/retrying', 'true')
+PASS [new_es_l] (F2/offer) Send during pending retry -> zero ride-create (two trusted taps)
+PASS [new_es_l] (F2/offer) status says checking the return price
+PASS [new_es_l] (F2/offer) slow timer settles pending quote (ready) and busy clears :: ready/ready
+PASS [new_es_l] (F2/offer) after settle Send creates the first leg
+PASS [new_es_l] (F2/offer) no page errors
+PASS [new_es_l] (F2/offer) retry succeeds -> no unavailable text, Send creates :: 14 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar regreso
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F2/quotes) unavailable text visible :: s envían su precio. Usted elige uno.
+
+Nota para el conductor
+Opcional
+Mascota grande
+Más de 30 lb (14 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F2/quotes) visible Retry button :: 1
+PASS [new_es_l] (F2/quotes) state attr return failed :: ready/failed
+PASS [new_es_l] (F2/quotes) upper price row not stuck on Calculating
+PASS [new_es_l] (F2/quotes) no element stuck aria-busy
+PASS [new_es_l] (F2/quotes) two Send taps -> zero creates
+PASS [new_es_l] (F2/quotes) Retry issues a NEW estimate request :: (3, 7)
+PASS [new_es_l] (F2/quotes) retry fails again -> settled again with Retry visible
+PASS [new_es_l] (F2/quotes) retrying state attr + Send aria-busy :: ('ready/retrying', 'true')
+PASS [new_es_l] (F2/quotes) Send during pending retry -> zero ride-create (two trusted taps)
+PASS [new_es_l] (F2/quotes) status says checking the return price
+PASS [new_es_l] (F2/quotes) slow timer settles pending quote (ready) and busy clears :: ready/ready
+PASS [new_es_l] (F2/quotes) after settle Send creates the first leg
+PASS [new_es_l] (F2/quotes) no page errors
+PASS [new_es_l] (F2/quotes) retry succeeds -> no unavailable text, Send creates :: 14 kg)
+Mascota pequeña
+Menos de 30 lb (14 kg)
+Equipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Enviar regreso
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F5/offer) incomplete return duration is unavailable (not priced)
+PASS [new_es_l] (F5/quotes) incomplete return duration is unavailable (not priced)
+PASS [new_es_l] (F6/offer/new-first) one reverse request per Retry :: 1
+PASS [new_es_l] (F6/offer/new-first) no second request on extra clicks
+PASS [new_es_l] (F6/offer/new-first) edit starts a NEW reverse request :: 2
+PASS [new_es_l] (F6/offer/new-first) settled, not busy, no Retry
+PASS [new_es_l] (F6/offer/new-first) no page errors
+PASS [new_es_l] (F6/offer/old-first) one reverse request per Retry :: 1
+PASS [new_es_l] (F6/offer/old-first) no second request on extra clicks
+PASS [new_es_l] (F6/offer/old-first) edit starts a NEW reverse request :: 2
+PASS [new_es_l] (F6/offer/old-first) old-key response alone leaves current quote pending + Send blocked :: quipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Calculando el precio del regreso. Un momento.
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F6/offer/old-first) settled, not busy, no Retry
+PASS [new_es_l] (F6/offer/old-first) no page errors
+PASS [new_es_l] (F6/offer) both response orders give the same current total :: {'new-first': 'Total ida y vuelta: 191.000 COP', 'old-first': 'Total ida y vuelta: 191.000 COP'}
+PASS [new_es_l] (F6/quotes/new-first) one reverse request per Retry :: 1
+PASS [new_es_l] (F6/quotes/new-first) no second request on extra clicks
+PASS [new_es_l] (F6/quotes/new-first) edit starts a NEW reverse request :: 2
+PASS [new_es_l] (F6/quotes/new-first) settled, not busy, no Retry
+PASS [new_es_l] (F6/quotes/new-first) no page errors
+PASS [new_es_l] (F6/quotes/old-first) one reverse request per Retry :: 1
+PASS [new_es_l] (F6/quotes/old-first) no second request on extra clicks
+PASS [new_es_l] (F6/quotes/old-first) edit starts a NEW reverse request :: 2
+PASS [new_es_l] (F6/quotes/old-first) old-key response alone leaves current quote pending + Send blocked :: quipaje
+Silla para niño
+Bicicleta
+Otro
+💳
+visa ••4242
+›
+Calculando el precio del regreso. Un momento.
+Enviar y volver
+Active las notificaciones para no perderse mensajes ni reservas.
+×
+Ahora no
+Activar
+PASS [new_es_l] (F6/quotes/old-first) settled, not busy, no Retry
+PASS [new_es_l] (F6/quotes/old-first) no page errors
+PASS [new_es_l] (F6/quotes) both response orders give the same current total :: {'new-first': 'Otro\n💳\nvisa ••4242\n›\nEnviar y volver\nActive las notificaciones para no perderse mensajes ni reservas.\n×\nAhora no\nActivar', 'old-first': 'Otro\n💳\nvisa ••4242\n›\nEnviar y volver\nActive las notificaciones para no perderse mensajes ni reservas.\n×\nAhora no\nActivar'}
+TOTAL 75 FAILED 0
+
+exit=0

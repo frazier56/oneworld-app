@@ -1,0 +1,174 @@
+PASS [en_l_390] no pickup fields when now
+PASS [en_l_390] two toggles one row :: ({'x': 33, 'y': 975.265625, 'width': 134.171875, 'height': 32}, {'x': 212.484375, 'y': 975.265625, 'width': 144.515625, 'height': 32})
+PASS [en_l_390] price box no car type
+PASS [en_l_390] price has COP :: Price
+
+77.000 COP
+
+≈ $22.15 USD
+
+Exchange rate 1 USD = 3,476 COP
+PASS [en_l_390] usd+fx one line :: {'x': 65, 'y': 912.015625, 'width': 260, 'height': 17.25}
+PASS [en_l_390] driver bubble has car type
+PASS [en_l_390] later shows pickup fields
+PASS [en_l_390] time row fits width :: {'x': 33, 'y': 567.265625, 'width': 324, 'height': 50}
+PASS [en_l_390] return section + same-day toggle
+PASS [en_l_390] same-day: no return date
+PASS [en_l_390] same-day below row
+PASS [en_l_390] theme
+en_l_390 html class: ow-no-sideways notranslate
+PASS [en_l_390] default return time valid (no error)
+PASS [en_l_390] other day shows return date
+PASS [en_l_390] early return -> inline error
+PASS [en_l_390] red highlight
+PASS [en_l_390] send not disabled
+PASS [en_l_390] submit blocked, no ride created
+PASS [en_l_390] submit shows message list
+en_l_390 after reload later/ret: true
+PASS [en_l_390] pet toggles one row :: ({'x': 33, 'y': 867.828125, 'width': 99.90625, 'height': 32}, {'x': 220.78125, 'y': 867.828125, 'width': 136.21875, 'height': 32})
+PASS [en_l_390] sheds toggled aria
+PASS [en_l_390] hypo back off
+PASS [en_l_390] no page errors
+PASS [en_d_320] no pickup fields when now
+PASS [en_d_320] two toggles one row :: ({'x': 33, 'y': 994.640625, 'width': 117.640625, 'height': 32}, {'x': 160.640625, 'y': 994.640625, 'width': 126.359375, 'height': 32})
+PASS [en_d_320] price box no car type
+PASS [en_d_320] price has COP :: Price
+
+77.000 COP
+
+≈ $22.15 USD
+
+Exchange rate 1 USD = 3,476 COP
+PASS [en_d_320] usd+fx one line :: {'x': 65, 'y': 932.640625, 'width': 190, 'height': 16}
+PASS [en_d_320] driver bubble has car type
+PASS [en_d_320] later shows pickup fields
+PASS [en_d_320] time row fits width :: {'x': 33, 'y': 566.640625, 'width': 254, 'height': 50}
+PASS [en_d_320] return section + same-day toggle
+PASS [en_d_320] same-day: no return date
+PASS [en_d_320] same-day below row
+PASS [en_d_320] theme
+en_d_320 html class: ow-no-sideways notranslate dark
+PASS [en_d_320] default return time valid (no error)
+PASS [en_d_320] other day shows return date
+PASS [en_d_320] early return -> inline error
+PASS [en_d_320] red highlight
+PASS [en_d_320] send not disabled
+PASS [en_d_320] submit blocked, no ride created
+PASS [en_d_320] submit shows message list
+en_d_320 after reload later/ret: true
+PASS [en_d_320] pet toggles one row :: ({'x': 33, 'y': 884.578125, 'width': 90.9375, 'height': 32}, {'x': 164.546875, 'y': 884.578125, 'width': 122.453125, 'height': 32})
+PASS [en_d_320] sheds toggled aria
+PASS [en_d_320] hypo back off
+PASS [en_d_320] no page errors
+PASS [es_l_360] no pickup fields when now
+PASS [es_l_360] two toggles one row :: ({'x': 33, 'y': 958.515625, 'width': 129.25, 'height': 32}, {'x': 172.25, 'y': 958.515625, 'width': 154.75, 'height': 32})
+PASS [es_l_360] price box no car type
+PASS [es_l_360] price has COP :: Precio
+
+77.000 COP
+PASS [es_l_360] driver bubble has car type
+PASS [es_l_360] later shows pickup fields
+PASS [es_l_360] time row fits width :: {'x': 33, 'y': 566.515625, 'width': 294, 'height': 50}
+PASS [es_l_360] return section + same-day toggle
+PASS [es_l_360] same-day: no return date
+PASS [es_l_360] same-day below row
+PASS [es_l_360] theme
+es_l_360 html class: ow-no-sideways notranslate
+PASS [es_l_360] default return time valid (no error)
+PASS [es_l_360] other day shows return date
+PASS [es_l_360] early return -> inline error
+PASS [es_l_360] red highlight
+PASS [es_l_360] send not disabled
+PASS [es_l_360] submit blocked, no ride created
+PASS [es_l_360] submit shows message list
+es_l_360 after reload later/ret: true
+PASS [es_l_360] pet toggles one row :: ({'x': 33, 'y': 884.1875, 'width': 98.078125, 'height': 32}, {'x': 192.265625, 'y': 884.1875, 'width': 134.734375, 'height': 32})
+PASS [es_l_360] sheds toggled aria
+PASS [es_l_360] hypo back off
+PASS [es_l_360] no page errors
+PASS [es_d_320] no pickup fields when now
+PASS [es_d_320] two toggles one row :: ({'x': 33, 'y': 978.140625, 'width': 111.171875, 'height': 32}, {'x': 154.171875, 'y': 978.140625, 'width': 132.828125, 'height': 32})
+PASS [es_d_320] price box no car type
+PASS [es_d_320] price has COP :: Precio
+
+77.000 COP
+PASS [es_d_320] driver bubble has car type
+PASS [es_d_320] later shows pickup fields
+PASS [es_d_320] time row fits width :: {'x': 33, 'y': 567.140625, 'width': 254, 'height': 50}
+PASS [es_d_320] return section + same-day toggle
+PASS [es_d_320] same-day: no return date
+PASS [es_d_320] same-day below row
+PASS [es_d_320] theme
+es_d_320 html class: ow-no-sideways notranslate dark
+PASS [es_d_320] default return time valid (no error)
+PASS [es_d_320] other day shows return date
+PASS [es_d_320] early return -> inline error
+PASS [es_d_320] red highlight
+PASS [es_d_320] send not disabled
+PASS [es_d_320] submit blocked, no ride created
+PASS [es_d_320] submit shows message list
+es_d_320 after reload later/ret: true
+PASS [es_d_320] pet toggles one row :: ({'x': 33, 'y': 885.015625, 'width': 94.109375, 'height': 32}, {'x': 158.4375, 'y': 885.015625, 'width': 128.5625, 'height': 32})
+PASS [es_d_320] sheds toggled aria
+PASS [es_d_320] hypo back off
+PASS [es_d_320] no page errors
+PASS [en_l_360] no pickup fields when now
+PASS [en_l_360] two toggles one row :: ({'x': 33, 'y': 974.5, 'width': 126.328125, 'height': 32}, {'x': 191.140625, 'y': 974.5, 'width': 135.859375, 'height': 32})
+PASS [en_l_360] price box no car type
+PASS [en_l_360] price has COP :: Price
+
+77.000 COP
+
+≈ $22.15 USD
+
+Exchange rate 1 USD = 3,476 COP
+PASS [en_l_360] usd+fx one line :: {'x': 65, 'y': 911.765625, 'width': 230, 'height': 16.734375}
+PASS [en_l_360] driver bubble has car type
+PASS [en_l_360] later shows pickup fields
+PASS [en_l_360] time row fits width :: {'x': 33, 'y': 566.5, 'width': 294, 'height': 50}
+PASS [en_l_360] return section + same-day toggle
+PASS [en_l_360] same-day: no return date
+PASS [en_l_360] same-day below row
+PASS [en_l_360] theme
+en_l_360 html class: ow-no-sideways notranslate
+PASS [en_l_360] default return time valid (no error)
+PASS [en_l_360] other day shows return date
+PASS [en_l_360] early return -> inline error
+PASS [en_l_360] red highlight
+PASS [en_l_360] send not disabled
+PASS [en_l_360] submit blocked, no ride created
+PASS [en_l_360] submit shows message list
+en_l_360 after reload later/ret: true
+PASS [en_l_360] pet toggles one row :: ({'x': 33, 'y': 866.984375, 'width': 94.703125, 'height': 32}, {'x': 198.765625, 'y': 866.984375, 'width': 128.234375, 'height': 32})
+PASS [en_l_360] sheds toggled aria
+PASS [en_l_360] hypo back off
+PASS [en_l_360] no page errors
+PASS [es_l_390] no pickup fields when now
+PASS [es_l_390] two toggles one row :: ({'x': 33, 'y': 958.515625, 'width': 142.6875, 'height': 32}, {'x': 185.6875, 'y': 958.515625, 'width': 171.3125, 'height': 32})
+PASS [es_l_390] price box no car type
+PASS [es_l_390] price has COP :: Precio
+
+77.000 COP
+PASS [es_l_390] driver bubble has car type
+PASS [es_l_390] later shows pickup fields
+PASS [es_l_390] time row fits width :: {'x': 33, 'y': 566.515625, 'width': 324, 'height': 50}
+PASS [es_l_390] return section + same-day toggle
+PASS [es_l_390] same-day: no return date
+PASS [es_l_390] same-day below row
+PASS [es_l_390] theme
+es_l_390 html class: ow-no-sideways notranslate
+PASS [es_l_390] default return time valid (no error)
+PASS [es_l_390] other day shows return date
+PASS [es_l_390] early return -> inline error
+PASS [es_l_390] red highlight
+PASS [es_l_390] send not disabled
+PASS [es_l_390] submit blocked, no ride created
+PASS [es_l_390] submit shows message list
+es_l_390 after reload later/ret: true
+PASS [es_l_390] pet toggles one row :: ({'x': 33, 'y': 884.765625, 'width': 103.5625, 'height': 32}, {'x': 213.75, 'y': 884.765625, 'width': 143.25, 'height': 32})
+PASS [es_l_390] sheds toggled aria
+PASS [es_l_390] hypo back off
+PASS [es_l_390] no page errors
+TOTAL 135 FAILED 0
+
+exit=0

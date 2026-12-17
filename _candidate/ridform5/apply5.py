@@ -48,6 +48,10 @@ s=one(s,'OWRQU&&c.push(OWRQUm),','OWRQU&&c.push(OWRQUm),OWQRW&&c.push(OWQRWm),')
 s=one(s,'if(ae(!0),j||c.length||!P||BZ.current)return;','if(ae(!0),j||c.length||OWQGr.current||!P||BZ.current)return;')
 s=one(s,'if(OWCUR.current!==OWSN0){w(a(e,"The addresses changed. Check them and send again.","Las direcciones cambiaron. Revise y envíe de nuevo."));return}','if(OWCUR.current!==OWSN0){w(a(e,"The addresses changed. Check them and send again.","Las direcciones cambiaron. Revise y envíe de nuevo."));return}if(OWQGr.current){w(a(e,"The ride quote changed. Check it and send again.","La cotización cambió. Revise y envíe de nuevo."));return}')
 s=one(s,'"data-ow":"ride-send",onClick:UN?UCk:oe,"aria-busy":j,','"data-ow":"ride-send","data-qs":OWQo+"/"+OWQr,onClick:UN?UCk:oe,"aria-busy":j||OWQV8.busy,')
+# create boundary: ONE effective pickup instant for validation and payload; timing re-checked after the awaited reads
+s=one(s,'const OWSN0=OWCUR.current;','const OWSN0=OWCUR.current,OWPKs=!LG&&!owLt?OWASf(owAs):b;')
+s=one(s,'pickupAt:(!LG&&!owLt?OWASf(owAs):b),','pickupAt:OWPKs,')
+s=one(s,'if(OWQGr.current){w(a(e,"The ride quote changed.','if(RT&&!LG&&new Date(OWRDv+"T"+owRK).getTime()<=OWPKs.getTime()+OWDUR*6e4){w(OWREm);return}if(OWQGr.current){w(a(e,"The ride quote changed.')
 RED='style:{color:"#ef4444",fontSize:13,fontWeight:600,margin:0}'
 OLDW='OWRW&&(OWRWu?t.jsx("p",{role:"alert","data-ow":"ride-return-error",style:{color:"#ef4444",fontSize:13,fontWeight:600,margin:0},children:OWRWm}):t.jsx("p",{role:"status","aria-live":"polite","data-ow":"ride-return-wait",className:"text-[13px] opacity-65",style:{margin:0},children:OWRWm}))]})]}'
 NEWW=('OWRW&&(OWRWu?t.jsx("p",{role:"alert","data-ow":"ride-return-error",'+RED+',children:OWRWm}):t.jsx("p",{role:"status","aria-live":"polite","aria-busy":"true","data-ow":"ride-return-wait",className:"text-[13px] opacity-65",style:{margin:0},children:OWRWm})),'

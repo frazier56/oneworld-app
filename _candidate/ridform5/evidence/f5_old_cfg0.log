@@ -1,0 +1,114 @@
+FAIL [old_en_l] (F1/noDurOut) unusable duration -> ride-time message :: ≈ $8.63 USD
+
+Round trip total: 107.000 COP
+
+≈ $30.78 USD
+
+Suggested round trip total: 114.000 COP
+
+Note for the driver
+Optional
+Large pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+FAIL [old_en_l] (F1/noDurOut) red outline on return time
+FAIL [old_en_l] (F1/noDurOut) state attr outbound unusable
+FAIL [old_en_l] (F1/noDurOut) visible Retry for the ride time
+FAIL [old_en_l] (F1/noDurOut) two Send taps -> zero creates
+FAIL [old_en_l] SECTION 1 aborted: TimeoutError :: Locator.click: Timeout 6000ms exceeded.
+Call log:
+  - waiting for locator("[data-ow=ride-rt-retry]")
+
+PASS [old_en_l] (F2/offer) unavailable text visible :: the return time or addresses.
+
+Try again
+
+Return price unavailable
+
+Note for the driver
+Optional
+Large pet
+Over 30 lb (14 kg)
+Small pet
+Under 30 lb (14 kg)
+Luggage
+Child seat
+Bike
+Other
+💳
+visa ••4242
+›
+Send, then return
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+PASS [old_en_l] (F2/offer) visible Retry button :: 1
+FAIL [old_en_l] (F2/offer) state attr return failed
+FAIL [old_en_l] (F2/offer) upper price row not stuck on Calculating :: ['Calculating']
+PASS [old_en_l] (F2/offer) no element stuck aria-busy
+PASS [old_en_l] (F2/offer) two Send taps -> zero creates
+PASS [old_en_l] (F2/offer) Retry issues a NEW estimate request :: (3, 4)
+PASS [old_en_l] (F2/offer) retry fails again -> settled again with Retry visible
+FAIL [old_en_l] (F2/offer) retrying state attr + Send aria-busy :: (None, 'false')
+FAIL [old_en_l] (F2/offer) Send during pending retry -> zero ride-create (two trusted taps)
+FAIL [old_en_l] (F2/offer) status says checking the return price
+FAIL [old_en_l] SECTION 2 aborted: TimeoutError :: Locator.get_attribute: Timeout 6000ms exceeded.
+Call log:
+  - waiting for locator("[data-ow=ride-send]")
+
+FAIL [old_en_l] (F5/offer) incomplete return duration is unavailable (not priced)
+FAIL [old_en_l] (F5/quotes) incomplete return duration is unavailable (not priced)
+PASS [old_en_l] (F6/offer/new-first) one reverse request per Retry :: 1
+PASS [old_en_l] (F6/offer/new-first) no second request on extra clicks
+PASS [old_en_l] (F6/offer/new-first) edit starts a NEW reverse request :: 2
+PASS [old_en_l] (F6/offer/new-first) settled, not busy, no Retry
+PASS [old_en_l] (F6/offer/new-first) no page errors
+PASS [old_en_l] (F6/offer/old-first) one reverse request per Retry :: 1
+PASS [old_en_l] (F6/offer/old-first) no second request on extra clicks
+PASS [old_en_l] (F6/offer/old-first) edit starts a NEW reverse request :: 2
+FAIL [old_en_l] (F6/offer/old-first) old-key response alone leaves current quote pending + Send blocked :: neRide
+PRIVATE RIDES, AGREED PRICE
+EN
+Ride
+Tap for insights
+This ride is not available to you.
+Turn on notifications so you don't miss messages and bookings.
+×
+Not now
+Turn on
+PASS [old_en_l] (F6/offer/old-first) settled, not busy, no Retry
+PASS [old_en_l] (F6/offer/old-first) no page errors
+FAIL [old_en_l] (F6/offer) both response orders give the same current total :: {'new-first': 'Round trip total: 191.000 COP\n\n≈\xa0$54.95 USD', 'old-first': "ghts\nThis ride is not available to you.\nTurn on notifications so you don't miss messages and bookings.\n×\nNot now\nTurn on"}
+FAIL [old_en_l] SECTION 4 aborted: TimeoutError :: Locator.click: Timeout 6000ms exceeded.
+Call log:
+  - waiting for locator("[data-ow=ride-rt-retry]")
+
+TOTAL 33 FAILED 17
+[old_en_l] (F1/noDurOut) unusable duration -> ride-time message
+[old_en_l] (F1/noDurOut) red outline on return time
+[old_en_l] (F1/noDurOut) state attr outbound unusable
+[old_en_l] (F1/noDurOut) visible Retry for the ride time
+[old_en_l] (F1/noDurOut) two Send taps -> zero creates
+[old_en_l] SECTION 1 aborted: TimeoutError
+[old_en_l] (F2/offer) state attr return failed
+[old_en_l] (F2/offer) upper price row not stuck on Calculating
+[old_en_l] (F2/offer) retrying state attr + Send aria-busy
+[old_en_l] (F2/offer) Send during pending retry -> zero ride-create (two trusted taps)
+[old_en_l] (F2/offer) status says checking the return price
+[old_en_l] SECTION 2 aborted: TimeoutError
+[old_en_l] (F5/offer) incomplete return duration is unavailable (not priced)
+[old_en_l] (F5/quotes) incomplete return duration is unavailable (not priced)
+[old_en_l] (F6/offer/old-first) old-key response alone leaves current quote pending + Send blocked
+[old_en_l] (F6/offer) both response orders give the same current total
+[old_en_l] SECTION 4 aborted: TimeoutError
+exit=0
