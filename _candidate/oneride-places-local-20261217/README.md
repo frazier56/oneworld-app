@@ -1,0 +1,5 @@
+Local-biased address search for OneRide request (Drop-off and stops). Build 20261217031500-placeslocal on main 8f3e806f.
+- Drop-off and stops: country and bias come from the resolved pickup (its country code and its text), falling back to the old Medellín rule for Colombian members. Root cause of the bug: bias and country applied only when the MEMBER's country is CO, so a US-region member in Medellín got global results.
+- PlacesAny: origin sent so predictions carry distance; local (<=60 km) predictions listed first; for Colombia, Spanish place-type query (Cámara de Comercio, aeropuerto, terminal de transporte, policía, alcaldía, notaría, banco, centro comercial, farmacia, supermercado) sent in parallel with the original; if nothing local returns, one retry without the country restriction.
+- Renamed chunks PlacesAny-OWloc1Ab.js and Request-OWloc1Ab.js (old names kept as production bytes); index updated for the two Request references and the build id.
+- Tests: test/places_local.test.js 28/28, test/places_old.test.js 7/7 (existing). Not run: real browser, real Google provider, Request render.
