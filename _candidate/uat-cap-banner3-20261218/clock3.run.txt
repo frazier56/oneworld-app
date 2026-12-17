@@ -1,0 +1,51 @@
+PASS entry: stopped view shows real daily total 5400
+PASS reload: same total after a fresh page load
+PASS capped: phase capped and capHit
+PASS capped: Start refused with CAP, no start call
+PASS history error: histErr shown
+PASS history error: Start refused HIST, no start call
+PASS history error: watcher recovers
+PASS history error: Start works after recovery
+PASS midnight: capped before midnight
+PASS midnight: cap cleared and Start enabled after 00:00 Bogota without reload
+PASS midnight: Start works on the new day
+PASS auto End (error): shift id kept while backend has not acknowledged
+PASS auto End (error): still pending after a second failure, id still kept
+PASS auto End (error): retried until acknowledged, then capped and cleared
+PASS auto End (throw): shift id kept while backend has not acknowledged
+PASS auto End (throw): still pending after a second failure, id still kept
+PASS auto End (throw): retried until acknowledged, then capped and cleared
+PASS beats: two replies pending
+PASS out of order: older reply cannot move the clock back
+PASS duplicate lower value ignored
+PASS stop: shift ended and cleared
+PASS late reply cannot update a stopped shift
+PASS late reply from shift A cannot carry its time into shift B
+PASS midnight crossing: day total base unchanged mid-shift (counts to the day it started)
+PASS midnight crossing: shift ended at the 2-hour cap by the start-day rule (tick and beat agree)
+PASS idle: stops counting after 60 seconds, running false
+PASS manual End: acknowledged returns seconds and clears
+PASS manual End failure: state kept and pending, not silently cleared
+PASS manual End failure: retried until saved
+PASS resume ended session: cleared
+PASS resume live session: continues with server seconds
+PASS serial End: first attempt in flight
+PASS serial End: no second attempt while the first hangs (no overlap)
+PASS serial End: retry starts only after the first answered, one in flight
+PASS serial End: still exactly one retry in flight while backend hangs
+PASS serial End: acknowledged then cleared
+PASS serial End: no further End calls after the acknowledgement
+PASS stale ack: A End attempt held in tab 1
+PASS stale ack: tab 2 (reload) finished A from the pending intent
+PASS stale ack: tab 2 started shift B
+PASS stale ack: tab 1 late ack for A does not clear shift B in storage
+PASS stale ack: tab 2 shift B still running
+PASS stale ack: B keeps counting after the stale ack
+PASS reload: pending End persisted with the session id
+PASS reload: fresh page starts in the ending state (not running)
+PASS reload: resume retries the End immediately and does not start a beat or a new shift
+PASS reload: activity does not restart the clock while End is pending
+PASS reload: retry reaches the backend and the shift is finally ended
+PASS reload: next Start works after the pending End was saved
+PASS stale intent: ignored for a different shift id, shift continues
+failures 0 of 50

@@ -1,0 +1,109 @@
+# Real Chromium, signed-in synthetic session, stubbed backend. Usage: python3 portal.browser.py <repo root> <port>
+import sys,json,re,time,subprocess,os,threading,http.server,socketserver,functools
+sys.path.insert(0,'/tmp')
+from r3lib import session,REF,UID
+from playwright.sync_api import sync_playwright
+ROOT=sys.argv[1];PORT=int(sys.argv[2])
+class H(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        p=self.path.split('?')[0]
+        if not os.path.isfile(ROOT+p): self.path='/index.html'
+        return super().do_GET()
+    def log_message(self,*a): pass
+socketserver.ThreadingTCPServer.allow_reuse_address=True
+srv=socketserver.ThreadingTCPServer(('127.0.0.1',PORT),functools.partial(H,directory=ROOT));threading.Thread(target=srv.serve_forever,daemon=True).start()
+def now_iso(): return time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())
+def make_handler(sc,sess,user,log):
+    def handler(route):
+        req=route.request;u=req.url;acc=req.headers.get('accept','')
+        def ok(body,status=200,extra=None):
+            h={'content-range':'*/0'}; 
+            if extra: h.update(extra)
+            route.fulfill(status=status,content_type='application/json',body=json.dumps(body),headers=h)
+        if '/auth/v1/user' in u: return ok(user)
+        if '/auth/v1/token' in u: return ok(sess)
+        if '/rpc/uat_is_tester' in u: return ok(True)
+        if '/rpc/uat_start_shift' in u: log.append('start');return ok('shift-1')
+        if '/rpc/uat_beat2' in u: log.append('beat');return ok(30)
+        if '/rpc/uat_end_shift' in u:
+            log.append('end')
+            return ok({'message':'down'},status=500)
+        if 'my_onboarding_status' in u: return ok([{'is_required':False,'is_complete':True,'full_name':'Test Frazier'}])
+        if '/rest/v1/uat_sessions' in u:
+            if sc['hist']=='err': return ok({'message':'down'},status=500)
+            if 'pgrst.object' in acc: return ok({'active_seconds':sc['live'],'ended_at':None,'started_at':now_iso()})
+            return ok([{'id':'old','active_seconds':sc['prior']}])
+        if '/rest/v1/rpc/' in u: return ok(None)
+        if 'pgrst.object' in acc: return ok(None)
+        if req.method=='HEAD': return route.fulfill(status=200,headers={'content-range':'*/0'},body='')
+        return ok([])
+    return handler
+def run(b,w,lang,scheme,sc,actions=None):
+    sess,user=session();log=[]
+    ctx=b.new_context(viewport={'width':w,'height':800},color_scheme=scheme,locale='es-CO' if lang=='es' else 'en-US',has_touch=True)
+    ctx.add_init_script("localStorage.setItem('ow-lang','%s');['sb-auth-auth-token','sb-%s-auth-token'].forEach(k=>localStorage.setItem(k,%s));%s"%(lang,REF,json.dumps(json.dumps(sess)),sc.get('init','')))
+    h=make_handler(sc,sess,user,log)
+    ctx.route('**/auth.oneworldlabs.ai/**',h);ctx.route('**/*.supabase.co/**',h)
+    pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:100]))
+    pg.goto('http://127.0.0.1:%d/uat'%PORT,wait_until='domcontentloaded')
+    try: pg.wait_for_selector('[data-ow="uat-portal"]',timeout=20000)
+    except Exception: pass
+    pg.wait_for_timeout(2500)
+    if actions: actions(pg)
+    txt=pg.inner_text('body')
+    ov=pg.evaluate('document.documentElement.scrollWidth>window.innerWidth+1')
+    guest=('looking around as a guest' in txt) or ('mirando como invitado' in txt)
+    res=dict(txt=txt,overflow=ov,guest=guest,errs=errs,log=log,html=pg.content(),pg=pg)
+    return ctx,res
+fails=[];total=[0]
+def chk(name,cond):
+    total[0]+=1
+    if not cond: fails.append(name)
+    print('PASS' if cond else 'FAIL',name)
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--no-sandbox'])
+    for lang in ('en','es'):
+        for scheme in ('light','dark'):
+            for w in (320,360,390):
+                tag='%s %s %d'%(lang,scheme,w)
+                # entry: stopped view shows real daily total 0:45 of 2:00
+                ctx,r=run(b,w,lang,scheme,{'prior':2700,'hist':'ok','live':0})
+                want=('Today: 0:45 of 2:00' if lang=='en' else 'Hoy: 0:45 de 2:00')
+                chk('entry total ['+tag+']',want in r['txt'])
+                chk('no guest banner on /uat ['+tag+']',not r['guest'])
+                chk('no overflow ['+tag+']',not r['overflow'])
+                chk('no page errors ['+tag+']',not r['errs'])
+                ctx.close()
+    # scenario checks (360 wide, both languages)
+    for lang in ('en','es'):
+        ctx,r=run(b,360,lang,'light',{'prior':7200,'hist':'ok','live':0})
+        capmsg="You've reached today's 2 hours" if lang=='en' else 'Ya completó sus 2 horas'
+        chk('cap notice shown ['+lang+']',capmsg in r['txt'])
+        btn=r['pg'].locator('button',has_text=('Start shift' if lang=='en' else 'Empezar turno'))
+        chk('Start disabled at cap ['+lang+']',btn.count()>0 and btn.first.is_disabled())
+        chk('no start call at cap ['+lang+']','start' not in r['log'])
+        ctx.close()
+        ctx,r=run(b,360,lang,'light',{'prior':100,'hist':'err','live':0})
+        hm="Couldn't load today's time" if lang=='en' else 'No pudimos cargar el tiempo de hoy'
+        chk('history error notice ['+lang+']',hm in r['txt'])
+        pg=r['pg'];pg.locator('button',has_text=('Start shift' if lang=='en' else 'Empezar turno')).first.click();pg.wait_for_timeout(1500)
+        t2=pg.inner_text('body');rm="Couldn't check today's time" if lang=='en' else 'No pudimos revisar el tiempo de hoy'
+        chk('Start refused with retry message on history error ['+lang+']',rm in t2 and 'start' not in r['log'])
+        ctx.close()
+        # running shift, End fails: pending state kept and shown
+        ctx,r=run(b,360,lang,'light',{'prior':100,'hist':'ok','live':60,'init':"localStorage.setItem('ow-uat-shift','shift-1');"})
+        pg=r['pg'];endb=pg.locator('button',has_text=('End shift' if lang=='en' else 'Terminar turno'))
+        chk('resume shows running shift ['+lang+']',endb.count()>0)
+        endb.first.click();pg.wait_for_timeout(2500)
+        t3=pg.inner_text('body');em="Ending your shift" if lang=='en' else 'Cerrando su turno'
+        chk('End failure: pending message shown and shift kept ['+lang+']',em in t3 and pg.evaluate("localStorage.getItem('ow-uat-shift')")=='shift-1')
+        ov=pg.evaluate('document.documentElement.scrollWidth>window.innerWidth+1');chk('no overflow in pending state ['+lang+']',not ov)
+        ctx.close()
+    # banner still shown elsewhere
+    ctx=b.new_context(viewport={'width':390,'height':760});pg=ctx.new_page()
+    pg.route('**/*supabase*/**',lambda r:r.fulfill(status=200,content_type='application/json',body='[]'));pg.route('**/auth.oneworldlabs.ai/**',lambda r:r.fulfill(status=200,content_type='application/json',body='{}'))
+    pg.goto('http://127.0.0.1:%d/rentals'%PORT,wait_until='domcontentloaded');pg.wait_for_timeout(6500)
+    chk('guest banner still shown on /rentals',('looking around as a guest' in pg.inner_text('body')))
+    ctx.close();b.close()
+print('failures',len(fails),'of',total[0]);[print(' -',f) for f in fails]
+sys.exit(1 if fails else 0)
