@@ -1,0 +1,341 @@
+===== en False 390
+PASS S1 band line shows 40,000 and 120,000 Enter what you want to receive, from 40.000 COP (≈ $11.51 USD) to 120.000 COP (≈ $34.52 USD).
+PASS S1 band line says receive Enter what you want to receive, from 40.000 COP (≈ $11.51 USD) to 120.000 COP (≈ $34.52 USD).
+PASS S1 input labelled amount you receive 
+PASS S1 DOM has no rider price, midpoint, 50/150 or fee (offer_amount 100000 is in the ride row) []
+PASS S1 no 'Suggested for this route' line on an offer ride 
+PASS S1 39999 blocked 
+PASS S1 40000 enabled 
+PASS S1 80000 enabled 
+PASS S1 120000 enabled 
+PASS S1 120001 blocked 
+PASS S1 1 blocked 
+PASS S1 150000 blocked 
+PASS S1 button label says you receive Counter: you receive 45.000 COP (≈ $12.95 USD)
+PASS S1 quote sent once with driver-net amount and EMPTY text (no amount in message) [('quote', 45000, '')]
+PASS S1 no rider value in any request body ['{"event_name":"page_view","event_category":"navigation","product":"oneride","pag', '{"p_product":"oneride","p_campaign":null,"p_source":"direct","p_intent":null}', '{}']
+PASS S2 start band 
+PASS S2 refreshed in place to 60,000-180,000 The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S2 changed-copy shown only after a valid current response The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S2 same page, input preserved 
+PASS S2 rejection copy neutral (no percent, no amounts) 
+PASS S2 no rider value on screen []
+PASS S2 45000 blocked now 
+PASS S2 150000 enabled 
+PASS S2 exactly one rejected write and one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S3 refreshed to 20,000-60,000 The range changed. Enter what you want to receive, from 20.000 COP (≈ $5.75 USD) to 60.000 COP (≈ $17.26 USD).
+PASS S3 input preserved and blocked 
+PASS S3 one corrected write [('quote', 99999, ''), ('quote', 50000, '')]
+PASS S4 unresolved while first read pending 
+PASS S4 newer band shown Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S4 older late response ignored Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5 unresolved + Retry, no band claimed 
+PASS S5 blocked with a price typed 
+PASS S5 Retry resolves, no quote written []
+PASS S5 typed price preserved and enabled 
+PASS S5b 500 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5b 500 Counter disabled, input preserved 
+PASS S5b 500 copy: could-not-load, never 'updated/changed' 
+PASS S5b 500 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5b 500 valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5b 500 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5c generic 404 no code after rejection: unresolved, Retry visible, range not claimed 
+PASS S5c generic 404 no code Counter disabled, input preserved 
+PASS S5c generic 404 no code copy: could-not-load, never 'updated/changed' 
+PASS S5c generic 404 no code repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5c generic 404 no code valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5c generic 404 no code then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5d null after rejection: unresolved, Retry visible, range not claimed 
+PASS S5d null Counter disabled, input preserved 
+PASS S5d null copy: could-not-load, never 'updated/changed' 
+PASS S5d null repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5d null valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5d null then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5e malformed after rejection: unresolved, Retry visible, range not claimed 
+PASS S5e malformed Counter disabled, input preserved 
+PASS S5e malformed copy: could-not-load, never 'updated/changed' 
+PASS S5e malformed repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5e malformed valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5e malformed then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5f 503 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5f 503 Counter disabled, input preserved 
+PASS S5f 503 copy: could-not-load, never 'updated/changed' 
+PASS S5f 503 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5f 503 valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5f 503 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5g gross-shaped (no net) after rejection: unresolved, Retry visible, range not claimed 
+PASS S5g gross-shaped (no net) Counter disabled, input preserved 
+PASS S5g gross-shaped (no net) copy: could-not-load, never 'updated/changed' 
+PASS S5g gross-shaped (no net) repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5g gross-shaped (no net) valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5g gross-shaped (no net) then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5i known band then poll 404: gated with Retry 
+PASS S6 no band, no retry, no unresolved 
+PASS S6 enabled (server decides), label is price not receive 
+PASS S6b compat null: no band, enabled 
+PASS S6c initial generic 404 (not a recognised missing RPC): gated + Retry 
+PASS S6d gross-shaped/legacy band (no net marker): gated, never trusted 
+PASS S7 legacy Ask: no ride_counter_band request []
+PASS S7 legacy Ask: send enabled 
+PASS S7 legacy Ask: text still carries My price [('quote', 88000, 'My price: 88.000 COP (≈\xa0$25.32 USD)')]
+PASS S8 rider: no band, no counter field, no rpc []
+PASS S9 routine reload refreshes band, no changed-copy Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S10 quoted: 'Counter sent' without any amount []
+PASS S11 accept note: no counter price leaked, accept present 
+PASS no page errors []
+===== es True 360
+PASS S1 band line shows 40,000 and 120,000 Escriba lo que quiere recibir, de $ 40.000 a $ 120.000.
+PASS S1 band line says receive Escriba lo que quiere recibir, de $ 40.000 a $ 120.000.
+PASS S1 input labelled amount you receive 
+PASS S1 DOM has no rider price, midpoint, 50/150 or fee (offer_amount 100000 is in the ride row) []
+PASS S1 no 'Suggested for this route' line on an offer ride 
+PASS S1 39999 blocked 
+PASS S1 40000 enabled 
+PASS S1 80000 enabled 
+PASS S1 120000 enabled 
+PASS S1 120001 blocked 
+PASS S1 1 blocked 
+PASS S1 150000 blocked 
+PASS S1 button label says you receive Contraoferta: recibe $ 45.000
+PASS S1 quote sent once with driver-net amount and EMPTY text (no amount in message) [('quote', 45000, '')]
+PASS S1 no rider value in any request body ['{"event_name":"page_view","event_category":"navigation","product":"oneride","pag', '{"p_product":"oneride","p_campaign":null,"p_source":"direct","p_intent":null}', '{}']
+PASS S2 start band 
+PASS S2 refreshed in place to 60,000-180,000 El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S2 changed-copy shown only after a valid current response El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S2 same page, input preserved 
+PASS S2 rejection copy neutral (no percent, no amounts) 
+PASS S2 no rider value on screen []
+PASS S2 45000 blocked now 
+PASS S2 150000 enabled 
+PASS S2 exactly one rejected write and one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S3 refreshed to 20,000-60,000 El rango cambió. Escriba lo que quiere recibir, de $ 20.000 a $ 60.000.
+PASS S3 input preserved and blocked 
+PASS S3 one corrected write [('quote', 99999, ''), ('quote', 50000, '')]
+PASS S4 unresolved while first read pending 
+PASS S4 newer band shown Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S4 older late response ignored Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5 unresolved + Retry, no band claimed 
+PASS S5 blocked with a price typed 
+PASS S5 Retry resolves, no quote written []
+PASS S5 typed price preserved and enabled 
+PASS S5b 500 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5b 500 Counter disabled, input preserved 
+PASS S5b 500 copy: could-not-load, never 'updated/changed' 
+PASS S5b 500 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5b 500 valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5b 500 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5c generic 404 no code after rejection: unresolved, Retry visible, range not claimed 
+PASS S5c generic 404 no code Counter disabled, input preserved 
+PASS S5c generic 404 no code copy: could-not-load, never 'updated/changed' 
+PASS S5c generic 404 no code repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5c generic 404 no code valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5c generic 404 no code then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5d null after rejection: unresolved, Retry visible, range not claimed 
+PASS S5d null Counter disabled, input preserved 
+PASS S5d null copy: could-not-load, never 'updated/changed' 
+PASS S5d null repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5d null valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5d null then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5e malformed after rejection: unresolved, Retry visible, range not claimed 
+PASS S5e malformed Counter disabled, input preserved 
+PASS S5e malformed copy: could-not-load, never 'updated/changed' 
+PASS S5e malformed repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5e malformed valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5e malformed then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5f 503 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5f 503 Counter disabled, input preserved 
+PASS S5f 503 copy: could-not-load, never 'updated/changed' 
+PASS S5f 503 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5f 503 valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5f 503 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5g gross-shaped (no net) after rejection: unresolved, Retry visible, range not claimed 
+PASS S5g gross-shaped (no net) Counter disabled, input preserved 
+PASS S5g gross-shaped (no net) copy: could-not-load, never 'updated/changed' 
+PASS S5g gross-shaped (no net) repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5g gross-shaped (no net) valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5g gross-shaped (no net) then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5i known band then poll 404: gated with Retry 
+PASS S6 no band, no retry, no unresolved 
+PASS S6 enabled (server decides), label is price not receive 
+PASS S6b compat null: no band, enabled 
+PASS S6c initial generic 404 (not a recognised missing RPC): gated + Retry 
+PASS S6d gross-shaped/legacy band (no net marker): gated, never trusted 
+PASS S7 legacy Ask: no ride_counter_band request []
+PASS S7 legacy Ask: send enabled 
+PASS S7 legacy Ask: text still carries My price [('quote', 88000, 'Mi precio: $\xa088.000')]
+PASS S8 rider: no band, no counter field, no rpc []
+PASS S9 routine reload refreshes band, no changed-copy Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S10 quoted: 'Counter sent' without any amount []
+PASS S11 accept note: no counter price leaked, accept present 
+PASS no page errors []
+===== es False 320
+PASS S1 band line shows 40,000 and 120,000 Escriba lo que quiere recibir, de $ 40.000 a $ 120.000.
+PASS S1 band line says receive Escriba lo que quiere recibir, de $ 40.000 a $ 120.000.
+PASS S1 input labelled amount you receive 
+PASS S1 DOM has no rider price, midpoint, 50/150 or fee (offer_amount 100000 is in the ride row) []
+PASS S1 no 'Suggested for this route' line on an offer ride 
+PASS S1 39999 blocked 
+PASS S1 40000 enabled 
+PASS S1 80000 enabled 
+PASS S1 120000 enabled 
+PASS S1 120001 blocked 
+PASS S1 1 blocked 
+PASS S1 150000 blocked 
+PASS S1 button label says you receive Contraoferta: recibe $ 45.000
+PASS S1 quote sent once with driver-net amount and EMPTY text (no amount in message) [('quote', 45000, '')]
+PASS S1 no rider value in any request body ['{"event_name":"page_view","event_category":"navigation","product":"oneride","pag', '{"p_product":"oneride","p_campaign":null,"p_source":"direct","p_intent":null}', '{}']
+PASS S2 start band 
+PASS S2 refreshed in place to 60,000-180,000 El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S2 changed-copy shown only after a valid current response El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S2 same page, input preserved 
+PASS S2 rejection copy neutral (no percent, no amounts) 
+PASS S2 no rider value on screen []
+PASS S2 45000 blocked now 
+PASS S2 150000 enabled 
+PASS S2 exactly one rejected write and one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S3 refreshed to 20,000-60,000 El rango cambió. Escriba lo que quiere recibir, de $ 20.000 a $ 60.000.
+PASS S3 input preserved and blocked 
+PASS S3 one corrected write [('quote', 99999, ''), ('quote', 50000, '')]
+PASS S4 unresolved while first read pending 
+PASS S4 newer band shown Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S4 older late response ignored Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5 unresolved + Retry, no band claimed 
+PASS S5 blocked with a price typed 
+PASS S5 Retry resolves, no quote written []
+PASS S5 typed price preserved and enabled 
+PASS S5b 500 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5b 500 Counter disabled, input preserved 
+PASS S5b 500 copy: could-not-load, never 'updated/changed' 
+PASS S5b 500 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5b 500 valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5b 500 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5c generic 404 no code after rejection: unresolved, Retry visible, range not claimed 
+PASS S5c generic 404 no code Counter disabled, input preserved 
+PASS S5c generic 404 no code copy: could-not-load, never 'updated/changed' 
+PASS S5c generic 404 no code repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5c generic 404 no code valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5c generic 404 no code then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5d null after rejection: unresolved, Retry visible, range not claimed 
+PASS S5d null Counter disabled, input preserved 
+PASS S5d null copy: could-not-load, never 'updated/changed' 
+PASS S5d null repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5d null valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5d null then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5e malformed after rejection: unresolved, Retry visible, range not claimed 
+PASS S5e malformed Counter disabled, input preserved 
+PASS S5e malformed copy: could-not-load, never 'updated/changed' 
+PASS S5e malformed repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5e malformed valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5e malformed then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5f 503 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5f 503 Counter disabled, input preserved 
+PASS S5f 503 copy: could-not-load, never 'updated/changed' 
+PASS S5f 503 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5f 503 valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5f 503 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5g gross-shaped (no net) after rejection: unresolved, Retry visible, range not claimed 
+PASS S5g gross-shaped (no net) Counter disabled, input preserved 
+PASS S5g gross-shaped (no net) copy: could-not-load, never 'updated/changed' 
+PASS S5g gross-shaped (no net) repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5g gross-shaped (no net) valid read resolves to 60,000-180,000 with changed copy El rango cambió. Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S5g gross-shaped (no net) then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5i known band then poll 404: gated with Retry 
+PASS S6 no band, no retry, no unresolved 
+PASS S6 enabled (server decides), label is price not receive 
+PASS S6b compat null: no band, enabled 
+PASS S6c initial generic 404 (not a recognised missing RPC): gated + Retry 
+PASS S6d gross-shaped/legacy band (no net marker): gated, never trusted 
+PASS S7 legacy Ask: no ride_counter_band request []
+PASS S7 legacy Ask: send enabled 
+PASS S7 legacy Ask: text still carries My price [('quote', 88000, 'Mi precio: $\xa088.000')]
+PASS S8 rider: no band, no counter field, no rpc []
+PASS S9 routine reload refreshes band, no changed-copy Escriba lo que quiere recibir, de $ 60.000 a $ 180.000.
+PASS S10 quoted: 'Counter sent' without any amount []
+PASS S11 accept note: no counter price leaked, accept present 
+PASS no page errors []
+===== en True 320
+PASS S1 band line shows 40,000 and 120,000 Enter what you want to receive, from 40.000 COP (≈ $11.51 USD) to 120.000 COP (≈ $34.52 USD).
+PASS S1 band line says receive Enter what you want to receive, from 40.000 COP (≈ $11.51 USD) to 120.000 COP (≈ $34.52 USD).
+PASS S1 input labelled amount you receive 
+PASS S1 DOM has no rider price, midpoint, 50/150 or fee (offer_amount 100000 is in the ride row) []
+PASS S1 no 'Suggested for this route' line on an offer ride 
+PASS S1 39999 blocked 
+PASS S1 40000 enabled 
+PASS S1 80000 enabled 
+PASS S1 120000 enabled 
+PASS S1 120001 blocked 
+PASS S1 1 blocked 
+PASS S1 150000 blocked 
+PASS S1 button label says you receive Counter: you receive 45.000 COP (≈ $12.95 USD)
+PASS S1 quote sent once with driver-net amount and EMPTY text (no amount in message) [('quote', 45000, '')]
+PASS S1 no rider value in any request body ['{"event_name":"page_view","event_category":"navigation","product":"oneride","pag', '{"p_product":"oneride","p_campaign":null,"p_source":"direct","p_intent":null}', '{}']
+PASS S2 start band 
+PASS S2 refreshed in place to 60,000-180,000 The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S2 changed-copy shown only after a valid current response The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S2 same page, input preserved 
+PASS S2 rejection copy neutral (no percent, no amounts) 
+PASS S2 no rider value on screen []
+PASS S2 45000 blocked now 
+PASS S2 150000 enabled 
+PASS S2 exactly one rejected write and one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S3 refreshed to 20,000-60,000 The range changed. Enter what you want to receive, from 20.000 COP (≈ $5.75 USD) to 60.000 COP (≈ $17.26 USD).
+PASS S3 input preserved and blocked 
+PASS S3 one corrected write [('quote', 99999, ''), ('quote', 50000, '')]
+PASS S4 unresolved while first read pending 
+PASS S4 newer band shown Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S4 older late response ignored Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5 unresolved + Retry, no band claimed 
+PASS S5 blocked with a price typed 
+PASS S5 Retry resolves, no quote written []
+PASS S5 typed price preserved and enabled 
+PASS S5b 500 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5b 500 Counter disabled, input preserved 
+PASS S5b 500 copy: could-not-load, never 'updated/changed' 
+PASS S5b 500 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5b 500 valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5b 500 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5c generic 404 no code after rejection: unresolved, Retry visible, range not claimed 
+PASS S5c generic 404 no code Counter disabled, input preserved 
+PASS S5c generic 404 no code copy: could-not-load, never 'updated/changed' 
+PASS S5c generic 404 no code repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5c generic 404 no code valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5c generic 404 no code then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5d null after rejection: unresolved, Retry visible, range not claimed 
+PASS S5d null Counter disabled, input preserved 
+PASS S5d null copy: could-not-load, never 'updated/changed' 
+PASS S5d null repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5d null valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5d null then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5e malformed after rejection: unresolved, Retry visible, range not claimed 
+PASS S5e malformed Counter disabled, input preserved 
+PASS S5e malformed copy: could-not-load, never 'updated/changed' 
+PASS S5e malformed repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5e malformed valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5e malformed then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5f 503 after rejection: unresolved, Retry visible, range not claimed 
+PASS S5f 503 Counter disabled, input preserved 
+PASS S5f 503 copy: could-not-load, never 'updated/changed' 
+PASS S5f 503 repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5f 503 valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5f 503 then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5g gross-shaped (no net) after rejection: unresolved, Retry visible, range not claimed 
+PASS S5g gross-shaped (no net) Counter disabled, input preserved 
+PASS S5g gross-shaped (no net) copy: could-not-load, never 'updated/changed' 
+PASS S5g gross-shaped (no net) repeated Retry stays gated and writes nothing [('quote', 45000, '')]
+PASS S5g gross-shaped (no net) valid read resolves to 60,000-180,000 with changed copy The range changed. Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S5g gross-shaped (no net) then one deliberate corrected write [('quote', 45000, ''), ('quote', 150000, '')]
+PASS S5i known band then poll 404: gated with Retry 
+PASS S6 no band, no retry, no unresolved 
+PASS S6 enabled (server decides), label is price not receive 
+PASS S6b compat null: no band, enabled 
+PASS S6c initial generic 404 (not a recognised missing RPC): gated + Retry 
+PASS S6d gross-shaped/legacy band (no net marker): gated, never trusted 
+PASS S7 legacy Ask: no ride_counter_band request []
+PASS S7 legacy Ask: send enabled 
+PASS S7 legacy Ask: text still carries My price [('quote', 88000, 'My price: 88.000 COP (≈\xa0$25.32 USD)')]
+PASS S8 rider: no band, no counter field, no rpc []
+PASS S9 routine reload refreshes band, no changed-copy Enter what you want to receive, from 60.000 COP (≈ $17.26 USD) to 180.000 COP (≈ $51.78 USD).
+PASS S10 quoted: 'Counter sent' without any amount []
+PASS S11 accept note: no counter price leaked, accept present 
+PASS no page errors []
+TOTAL 336 FAIL 0

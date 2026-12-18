@@ -1,0 +1,133 @@
+===== en False 390
+PASS draft-offer-null: no page errors []
+PASS draft-offer-null: notes toggle present, not auto-opened 
+draft-offer-null | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-offer-null: sent exactly one create 1
+draft-offer-null payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-offer-null: pickup/dropoff in payload 
+PASS draft-offer-null: mode offer offer
+PASS draft-offer-null: offer is positive 77000
+PASS draft-offer-typed: no page errors []
+PASS draft-offer-typed: notes toggle present, not auto-opened 
+draft-offer-typed | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-offer-typed: sent exactly one create 1
+draft-offer-typed payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-offer-typed: pickup/dropoff in payload 
+PASS draft-offer-typed: mode offer offer
+PASS draft-offer-typed: offer is positive 77000
+PASS draft-quotes: no page errors []
+PASS draft-quotes: notes toggle present, not auto-opened 
+draft-quotes | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-quotes: sent exactly one create 1
+draft-quotes payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-quotes: pickup/dropoff in payload 
+PASS draft-quotes: mode offer offer
+PASS draft-quotes: offer is positive 77000
+PASS draft-needs: no page errors []
+PASS draft-needs: notes toggle present, not auto-opened 
+draft-needs | badge: 2 | price-suggested: 1 | pending: 0
+PASS draft-needs: sent exactly one create 1
+draft-needs payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "[needs: luggage]\nGate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-needs: pickup/dropoff in payload 
+PASS draft-needs: mode offer offer
+PASS draft-needs: offer is positive 77000
+PASS mixed: no page errors []
+mixed text: ['Suggested price']
+PASS mixed: one create 1
+mixed payload {"p_price_mode": "offer", "p_offer": 77000, "p_driver_ids": ["22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"]}
+drivers-change present: 1
+PASS class change: route kept 
+PASS class change keeps route and notes in draft {"pu": "El Poblado, Medellin, Colombia", "dr": "Aeropuerto JMC, Rionegro, Colombia", "no": "Keep me"}
+toggle count after change: 0 badge: 0
+notes after change: no textarea
+return toggle: 0
+PASS ret: no page errors []
+===== es True 360
+PASS draft-offer-null: no page errors []
+PASS draft-offer-null: notes toggle present, not auto-opened 
+draft-offer-null | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-offer-null: sent exactly one create 1
+draft-offer-null payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-offer-null: pickup/dropoff in payload 
+PASS draft-offer-null: mode offer offer
+PASS draft-offer-null: offer is positive 77000
+PASS draft-offer-typed: no page errors []
+PASS draft-offer-typed: notes toggle present, not auto-opened 
+draft-offer-typed | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-offer-typed: sent exactly one create 1
+draft-offer-typed payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-offer-typed: pickup/dropoff in payload 
+PASS draft-offer-typed: mode offer offer
+PASS draft-offer-typed: offer is positive 77000
+PASS draft-quotes: no page errors []
+PASS draft-quotes: notes toggle present, not auto-opened 
+draft-quotes | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-quotes: sent exactly one create 1
+draft-quotes payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-quotes: pickup/dropoff in payload 
+PASS draft-quotes: mode offer offer
+PASS draft-quotes: offer is positive 77000
+PASS draft-needs: no page errors []
+PASS draft-needs: notes toggle present, not auto-opened 
+draft-needs | badge: 2 | price-suggested: 1 | pending: 0
+PASS draft-needs: sent exactly one create 1
+draft-needs payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "[needs: luggage]\nGate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-needs: pickup/dropoff in payload 
+PASS draft-needs: mode offer offer
+PASS draft-needs: offer is positive 77000
+PASS mixed: no page errors []
+mixed text: []
+PASS mixed: one create 1
+mixed payload {"p_price_mode": "offer", "p_offer": 77000, "p_driver_ids": ["22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"]}
+drivers-change present: 1
+PASS class change: route kept 
+PASS class change keeps route and notes in draft {"pu": "El Poblado, Medellin, Colombia", "dr": "Aeropuerto JMC, Rionegro, Colombia", "no": "Keep me"}
+toggle count after change: 0 badge: 0
+notes after change: no textarea
+return toggle: 0
+PASS ret: no page errors []
+===== es False 320
+PASS draft-offer-null: no page errors []
+PASS draft-offer-null: notes toggle present, not auto-opened 
+draft-offer-null | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-offer-null: sent exactly one create 1
+draft-offer-null payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-offer-null: pickup/dropoff in payload 
+PASS draft-offer-null: mode offer offer
+PASS draft-offer-null: offer is positive 77000
+PASS draft-offer-typed: no page errors []
+PASS draft-offer-typed: notes toggle present, not auto-opened 
+draft-offer-typed | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-offer-typed: sent exactly one create 1
+draft-offer-typed payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-offer-typed: pickup/dropoff in payload 
+PASS draft-offer-typed: mode offer offer
+PASS draft-offer-typed: offer is positive 77000
+PASS draft-quotes: no page errors []
+PASS draft-quotes: notes toggle present, not auto-opened 
+draft-quotes | badge: 1 | price-suggested: 1 | pending: 0
+PASS draft-quotes: sent exactly one create 1
+draft-quotes payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "Gate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-quotes: pickup/dropoff in payload 
+PASS draft-quotes: mode offer offer
+PASS draft-quotes: offer is positive 77000
+PASS draft-needs: no page errors []
+PASS draft-needs: notes toggle present, not auto-opened 
+draft-needs | badge: 2 | price-suggested: 1 | pending: 0
+PASS draft-needs: sent exactly one create 1
+draft-needs payload {"p_price_mode": "offer", "p_offer": 77000, "p_note": "[needs: luggage]\nGate B please", "p_driver_ids": ["22222222-2222-4222-8222-222222222222"]}
+PASS draft-needs: pickup/dropoff in payload 
+PASS draft-needs: mode offer offer
+PASS draft-needs: offer is positive 77000
+PASS mixed: no page errors []
+mixed text: []
+PASS mixed: one create 1
+mixed payload {"p_price_mode": "offer", "p_offer": 77000, "p_driver_ids": ["22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"]}
+drivers-change present: 1
+PASS class change: route kept 
+PASS class change keeps route and notes in draft {"pu": "El Poblado, Medellin, Colombia", "dr": "Aeropuerto JMC, Rionegro, Colombia", "no": "Keep me"}
+toggle count after change: 0 badge: 0
+notes after change: no textarea
+return toggle: 0
+PASS ret: no page errors []
+TOTAL 87 FAIL 0

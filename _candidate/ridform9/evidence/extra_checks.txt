@@ -1,0 +1,59 @@
+===== en False 390
+PASS return toggle visible 
+PASS same-day toggle visible 
+PASS distinct day: return date + time fields visible 
+PASS distinct day: return date label present Return trip pickup time
+
+This is when the driver picks you up for the way back.
+
+Return pickup date
+Sun, Dec 20, 2026
+Re
+Return trip pickup time This is when the driver picks you up for the way back. Return pickup date Sun, Dec 20, 2026 Return pickup time 09 : 45 AM PM
+PASS picker: change link present 
+PASS picker: left the form to the picker http://127.0.0.1:36019/rides/drivers?to=22222222-2222-4222-8222-222222222222
+after back url http://127.0.0.1:36019/rides/request?to=22222222-2222-4222-8222-222222222222 | inputs: El Poblado, Medellin, Colombia | Aeropuerto JMC, Rionegro, Colombia | on | on | on | on | on | on
+PASS picker: back on the form with route kept El Poblado, Medellin, Colombia | Aeropuerto JMC, Rionegro, Colombia | on | on | on | on | on | on neRide
+PRIVATE RIDES, AGREED PRICE
+EN
+Request a ride
+Tap for insights
+Drivers
+
+Tap a driver to see his
+PASS picker: note kept Round trip note
+PASS no page errors []
+PASS warm refocus (same build): same page instance, no reload 
+PASS warm refocus: no update banner 
+PASS cold refocus (newer build): app reacts (reloaded or shows the update banner) w=None banner=False
+PASS feed renders 
+PASS no page errors []
+===== es True 360
+PASS return toggle visible 
+PASS same-day toggle visible 
+PASS distinct day: return date + time fields visible 
+PASS distinct day: return date label present Hora de recogida del regreso
+
+Es cuando el conductor lo recoge para el regreso.
+
+Fecha de recogida del regreso
+dom, 20 d
+Hora de recogida del regreso Es cuando el conductor lo recoge para el regreso. Fecha de recogida del regreso dom, 20 dic 2026 Hora de recogida del regreso 09 : 45 AM PM
+PASS picker: change link present 
+PASS picker: left the form to the picker http://127.0.0.1:33373/rides/drivers?to=22222222-2222-4222-8222-222222222222
+after back url http://127.0.0.1:33373/rides/request?to=22222222-2222-4222-8222-222222222222 | inputs: El Poblado, Medellin, Colombia | Aeropuerto JMC, Rionegro, Colombia | on | on | on | on | on | on
+PASS picker: back on the form with route kept El Poblado, Medellin, Colombia | Aeropuerto JMC, Rionegro, Colombia | on | on | on | on | on | on neRide
+VIAJES PRIVADOS, PRECIO ACORDADO
+ES
+Pedir un viaje
+Conductores
+
+Toque un conductor para ver su 
+PASS picker: note kept Round trip note
+PASS no page errors []
+PASS warm refocus (same build): same page instance, no reload 
+PASS warm refocus: no update banner 
+PASS cold refocus (newer build): app reacts (reloaded or shows the update banner) w=None banner=False
+PASS feed renders 
+PASS no page errors []
+TOTAL 28 FAIL 0

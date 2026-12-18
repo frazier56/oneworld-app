@@ -1,0 +1,278 @@
+BEGIN
+CREATE SCHEMA
+CREATE ROLE
+CREATE ROLE
+CREATE FUNCTION
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+psql:/tmp/rf9/app/_candidate/ridform8/migration/20261218m3_oneride_counter_band_ROLLBACK.sql:2: NOTICE:  function public.ride_counter_band(uuid) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+CREATE FUNCTION
+REVOKE
+CREATE FUNCTION
+REVOKE
+CREATE FUNCTION
+REVOKE
+GRANT
+CREATE FUNCTION
+---- helper/internal grants (all false expected)
+                   t                   | a | b | c | band_anon | band_auth 
+---------------------------------------+---+---+---+-----------+-----------
+ rate/bounds not executable by clients | f | f | f | f         | t
+(1 row)
+
+INSERT 0 6
+INSERT 0 6
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-0000000000d1
+(1 row)
+
+---- BAND (rate 0.20): COP 100000 offer -> driver-net 80000 -> 40000..120000
+    t     |                                   try_                                   
+----------+--------------------------------------------------------------------------
+ band COP | OK {"lo" : 40000.000000000000, "hi" : 120000.000000000000, "net" : true}
+(1 row)
+
+            t             | string_agg 
+--------------------------+------------
+ band keys only lo,hi,net | hi,lo,net
+(1 row)
+
+                                  t                                  | ?column? 
+---------------------------------------------------------------------+----------
+ band text leaks rider 100000/50000/150000/0.2/fee? (false expected) | f
+(1 row)
+
+              t               |  try_   
+------------------------------+---------
+ band quotes-mode ride (null) | OK null
+(1 row)
+
+                                    t                                    |                                   try_                                   
+-------------------------------------------------------------------------+--------------------------------------------------------------------------
+ band USD 12.34 offer: gross 1234 minor, fee 247, net 987 -> 4.94..14.81 | OK {"lo" : 4.9400000000000000, "hi" : 14.8100000000000000, "net" : true}
+(1 row)
+
+                                t                                |                                      a4                                      |                                      a5                                      | same 
+-----------------------------------------------------------------+------------------------------------------------------------------------------+------------------------------------------------------------------------------+------
+ equal driver projections, differing rider totals (0.02 vs 0.03) | {"lo" : 0.01000000000000000000, "hi" : 0.03000000000000000000, "net" : true} | {"lo" : 0.01000000000000000000, "hi" : 0.03000000000000000000, "net" : true} | t
+(1 row)
+
+---- QUOTE COP: endpoints inclusive, one peso outside rejected (RB001)
+          t          |                   try_                    
+---------------------+-------------------------------------------
+ COP 39999 (outside) | ERR RB001 price outside the allowed range
+(1 row)
+
+          t           |                   try_                    
+----------------------+-------------------------------------------
+ COP 120001 (outside) | ERR RB001 price outside the allowed range
+(1 row)
+
+          t          |                   try_                    
+---------------------+-------------------------------------------
+ COP 1 (far outside) | ERR RB001 price outside the allowed range
+(1 row)
+
+                  t                   | posts | changed 
+--------------------------------------+-------+---------
+ rejections left no quote and no post |     0 |       0
+(1 row)
+
+                        t                        |             try_             
+-------------------------------------------------+------------------------------
+ COP 40000.5 (fraction on a whole-peso currency) | ERR 22023 name a whole price
+(1 row)
+
+             t              |   try_    
+----------------------------+-----------
+ COP 40000 (lo endpoint ok) | OK quoted
+(1 row)
+
+                     t                     |    quote_amount    
+-------------------------------------------+--------------------
+ stored gross for net 40000 (expect 50000) | 50000.000000000000
+(1 row)
+
+                  t                  |   try_    
+-------------------------------------+-----------
+ COP 120000 requote (hi endpoint ok) | OK quoted
+(1 row)
+
+                      t                      |    quote_amount     
+---------------------------------------------+---------------------
+ stored gross for net 120000 (expect 150000) | 150000.000000000000
+(1 row)
+
+---- QUOTE cents
+             t             |                   try_                    
+---------------------------+-------------------------------------------
+ USD 4.93 (one cent under) | ERR RB001 price outside the allowed range
+(1 row)
+
+             t             |                   try_                    
+---------------------------+-------------------------------------------
+ USD 14.82 (one cent over) | ERR RB001 price outside the allowed range
+(1 row)
+
+          t           |          try_          
+----------------------+------------------------
+ USD 4.935 (sub-cent) | ERR 22023 name a price
+(1 row)
+
+      t      |   try_    
+-------------+-----------
+ USD 4.94 ok | OK quoted
+(1 row)
+
+             t             |    quote_amount    |      net_minor       
+---------------------------+--------------------+----------------------
+ stored gross for net 4.94 | 6.1700000000000000 | 494.0000000000000000
+(1 row)
+
+      t       |   try_    
+--------------+-----------
+ USD 14.81 ok | OK quoted
+(1 row)
+
+             t              |    quote_amount     |       net_minor       
+----------------------------+---------------------+-----------------------
+ stored gross for net 14.81 | 18.5100000000000000 | 1481.0000000000000000
+(1 row)
+
+---- FUZZ: for many offers and every allowed net, booked gross gives the driver exactly >= net and one step less gives less (COP and USD, rates .20 and .10)
+CREATE FUNCTION
+                fz                
+----------------------------------
+ COP rate 0.20 checked 1215 bad 0
+(1 row)
+
+                fz                
+----------------------------------
+ COP rate 0.10 checked 1215 bad 0
+(1 row)
+
+                fz                
+----------------------------------
+ USD rate 0.20 checked 4825 bad 0
+(1 row)
+
+                fz                
+----------------------------------
+ USD rate 0.10 checked 4825 bad 0
+(1 row)
+
+---- TIER 0.10 (package applied): COP 100000 -> net 90000 -> 45000..135000
+CREATE FUNCTION
+       t       |                                   try_                                   
+---------------+--------------------------------------------------------------------------
+ band tier .10 | OK {"lo" : 45000.000000000000, "hi" : 135000.000000000000, "net" : true}
+(1 row)
+
+            t            |                   try_                    
+-------------------------+-------------------------------------------
+ tier .10: 44999 outside | ERR RB001 price outside the allowed range
+(1 row)
+
+            t             |                   try_                    
+--------------------------+-------------------------------------------
+ tier .10: 135001 outside | ERR RB001 price outside the allowed range
+(1 row)
+
+          t          |   try_    
+---------------------+-----------
+ tier .10: 135000 ok | OK quoted
+(1 row)
+
+              t               |    quote_amount     
+------------------------------+---------------------
+ stored gross (expect 150000) | 150000.000000000000
+(1 row)
+
+DROP FUNCTION
+---- UNCHANGED PATHS
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-0000000000d1
+(1 row)
+
+                               t                               |   try_    
+---------------------------------------------------------------+-----------
+ quotes-mode ride, any price (legacy Ask, ok, stored as given) | OK quoted
+(1 row)
+
+                  t                  | quote_amount 
+-------------------------------------+--------------
+ stored legacy quote (expect 777.46) |       777.46
+(1 row)
+
+               t               |   try_    
+-------------------------------+-----------
+ accept offer ride (unchanged) | OK booked
+(1 row)
+
+    t    |    try_     
+---------+-------------
+ decline | OK declined
+(1 row)
+
+         t          |          try_          
+--------------------+------------------------
+ null / zero amount | ERR 22023 name a price
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-0000000000e9
+(1 row)
+
+                     t                      |                  try_                   
+--------------------------------------------+-----------------------------------------
+ band for a driver not on the ride (reject) | ERR 42501 this ride was not sent to you
+(1 row)
+
+ set_config 
+------------
+ 
+(1 row)
+
+            t             |          try_           
+--------------------------+-------------------------
+ band signed out (reject) | ERR 42501 sign in first
+(1 row)
+
+---- ROLLBACK FILE
+DROP FUNCTION
+DROP FUNCTION
+DROP FUNCTION
+CREATE FUNCTION
+                  t                   | count 
+--------------------------------------+-------
+ band/bounds/rate gone after rollback |     0
+(1 row)
+
+              set_config              
+--------------------------------------
+ 00000000-0000-0000-0000-0000000000d1
+(1 row)
+
+UPDATE 1
+                              t                               |   try_    
+--------------------------------------------------------------+-----------
+ after rollback file: quote 1 accepted again (live behaviour) | OK quoted
+(1 row)
+
+ROLLBACK
+               t               | ?column? 
+-------------------------------+----------
+ after ROLLBACK: tables exist? | f
+(1 row)
+
