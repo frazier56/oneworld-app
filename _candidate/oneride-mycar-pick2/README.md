@@ -1,0 +1,3 @@
+# MYCAR-PICK2 (18 Dec 2026) - on COMBO2-INT2 (b99f12cc) / main 7d441931
+Fixes Max's MYCAR-PICK 7d5fa23f HOLD: (1) accepted make/model keyed to normalized tuple + year + revision; options/keyboard valid only for the current query+context; stale replies dropped. (2) lookup failure never creates Not listed: zero writes, typed draft kept, Retry; Not listed only on explicit choice (incl. missing RPC). (3) saved unlisted tuple hydrated after reload (note + two acknowledgements + class guidance kept). Seed rollback uses a batch ledger (proved on native PG16).
+- apply_pick.py <repo>; sql/ NOT APPLIED; tests/t_pick.py (31/run), tests/t_pick2.py b1|b2|b3.
