@@ -17,7 +17,7 @@ import { u as S } from "./RideMoney-BpICNL92.js";
 import { g as M, m as C, i as j, owMM as OWMM } from "./data-i6rylKAl.js";
 import "./MoneyInput-D-s1-2zy.js";
 import "./MoneyHint-B3ORNHdt.js";
-import { OwDate as OWD, OwCarStatus as OWCS, owToday as OWTD } from "./OwCarKit-Car1.js";
+import { OwDate as OWD, OwCarStatus as OWCS, owToday as OWTD } from "./OwCarKit-Car2.js";
 function q() {
   const { lang: a } = v(),
     { userId: i } = N(),
@@ -25,6 +25,51 @@ function q() {
     t = g(async () => (i ? M(i) : null), [i]),
     o = g(async () => (i ? C(i) : null), [i]),
     [owBump, owSetB] = OWR.useState(0),
+    [OWCX, owSetCx] = OWR.useState({ u: null, s: "load", v: null }),
+    owCxSeq = OWR.useRef(0),
+    owCxUid = OWR.useRef(null),
+    owCxRead = OWR.useCallback(
+      (uid, soft) => {
+        if (!uid) return;
+        const my = ++owCxSeq.current;
+        Promise.race([
+          M(uid),
+          new Promise((_, r) => setTimeout(() => r(new Error("timeout")), 12000)),
+        ]).then(
+          (v) => {
+            if (my !== owCxSeq.current || owCxUid.current !== uid) return;
+            owSetCx(v ? { u: uid, s: "found", v } : { u: uid, s: "empty", v: null });
+          },
+          () => {
+            if (my !== owCxSeq.current || owCxUid.current !== uid) return;
+            owSetCx((p) =>
+              p.u === uid && p.s === "found"
+                ? { u: uid, s: "found", v: p.v, stale: !0 }
+                : { u: uid, s: "err", v: null },
+            );
+          },
+        );
+      },
+      [],
+    ),
+    owCxSync = OWR.useEffect(() => {
+      owCxUid.current = i || null;
+      owCxSeq.current++;
+      owSetCx({ u: i || null, s: "load", v: null });
+      if (!i) return;
+      owCxRead(i);
+      const go = () => {
+        if (document.visibilityState === "visible") owCxRead(i, !0);
+      };
+      document.addEventListener("visibilitychange", go);
+      window.addEventListener("focus", go);
+      return () => {
+        owCxUid.current = null;
+        owCxSeq.current++;
+        document.removeEventListener("visibilitychange", go);
+        window.removeEventListener("focus", go);
+      };
+    }, [i, owCxRead]),
     OWK = i ? "oneride-mode-chosen:" + i : null,
     OWV = (() => {
       try {
@@ -196,16 +241,22 @@ function q() {
                             "ow-tap ow-edge mt-3 flex w-full items-center justify-center gap-2 rounded-xl border py-3 text-[14px] font-bold",
                           children: [
                             e.jsx(b, { name: "keys", className: "h-4 w-4" }),
-                            t
-                              ? s(a, "My car", "Mi carro")
-                              : s(a, "Add my car", "Agregar mi carro"),
+                            OWCX.u === i && OWCX.s === "empty"
+                              ? s(a, "Add my car", "Agregar mi carro")
+                              : s(a, "My car", "Mi carro"),
                           ],
                         }),
                         i &&
                           e.jsx(
                             OWCS,
-                            { lang: a, vehicle: t, dataOw: "ride-car-status" },
-                            (t && t.id) || "none",
+                            {
+                              lang: a,
+                              vehicle: OWCX.u === i ? OWCX.v : null,
+                              auth: OWCX.u === i ? OWCX.s : "load",
+                              onRetry: () => owCxRead(i),
+                              dataOw: "ride-car-status",
+                            },
+                            (OWCX.v && OWCX.v.id) || "none",
                           ),
                       ],
                     }),
@@ -330,7 +381,7 @@ function OwPresence({ lang: a, userId: uid }) {
           "Escriba la ciudad donde conduce.",
         ),
       );
-    if (away && away < today)
+    if (away && away < OWTD())
       return setErr(
         s(a, "Pick a date from today on.", "Elija una fecha desde hoy."),
       );
@@ -470,7 +521,7 @@ function OwPresence({ lang: a, userId: uid }) {
                   e.jsx(OWD, {
                     lang: a,
                     dataOw: "presence-away",
-                    min: today,
+                    min: "today",
                     clearable: !0,
                     value: away,
                     title: s(a, "Away until", "Fuera hasta"),
