@@ -1,0 +1,16 @@
+PASS ERR caption save failure shows visible message 
+PASS ERR caption still in edit mode with text kept 
+PASS ERR caption retry succeeds (editor closes) 
+PASS ERR delete failure shows visible message 
+PASS ERR viewer stays open after failed delete 
+PASS ERR delete retry closes viewer 
+PASS err no page errors 
+PASS ERR archive failure shows visible message, state unchanged 
+PASS ERR archive retry works 
+PASS ERR archive retry produced exactly 1 PATCH 
+PASS err archive no page errors 
+PASS ERR archive failure shows visible message, state unchanged 
+PASS ERR archive retry works 
+PASS ERR archive retry produced exactly 1 PATCH 
+PASS err es no page errors 
+TOTAL 15 / 15

@@ -1,0 +1,46 @@
+PASS C1[en390] sheet open with 2 seeded comments 
+FAIL C1[en390] add 503: status element exists in sheet None
+PASS C1[en390] add 503: draft kept 
+PASS C1[en390] add 503: list unchanged 
+FAIL C1[en390] add 503: status persists (no auto-hide before action) 
+PASS C1[en390] outer viewer toast not used for comment error 
+PASS C1[en390] add retry: exactly one successful insert 
+PASS C1[en390] add retry: status cleared 
+PASS C1[en390] add retry: 3 rows, draft empty 
+FAIL C1[en390] delete 503: status visible inside sheet, uncovered None
+FAIL C1[en390] delete 503: message names the delete failure None
+PASS C1[en390] delete 503: failed row intact (3 rows) 
+PASS C1[en390] delete retry: row removed (2 rows), exactly one DELETE, status cleared 
+PASS C1[en390] reopened sheet has no stale status 
+PASS c1 en 390 no page errors 
+PASS C1[es320] sheet open with 2 seeded comments 
+FAIL C1[es320] add 503: status element exists in sheet None
+PASS C1[es320] add 503: draft kept 
+PASS C1[es320] add 503: list unchanged 
+FAIL C1[es320] add 503: status persists (no auto-hide before action) 
+PASS C1[es320] outer viewer toast not used for comment error 
+PASS C1[es320] add retry: exactly one successful insert 
+PASS C1[es320] add retry: status cleared 
+PASS C1[es320] add retry: 3 rows, draft empty 
+FAIL C1[es320] delete 503: status visible inside sheet, uncovered None
+FAIL C1[es320] delete 503: message names the delete failure None
+PASS C1[es320] delete 503: failed row intact (3 rows) 
+PASS C1[es320] delete retry: row removed (2 rows), exactly one DELETE, status cleared 
+PASS C1[es320] reopened sheet has no stale status 
+PASS c1 es 320 no page errors 
+PASS C1[en390dark] sheet open with 2 seeded comments 
+FAIL C1[en390dark] add 503: status element exists in sheet None
+PASS C1[en390dark] add 503: draft kept 
+PASS C1[en390dark] add 503: list unchanged 
+FAIL C1[en390dark] add 503: status persists (no auto-hide before action) 
+PASS C1[en390dark] outer viewer toast not used for comment error 
+PASS C1[en390dark] add retry: exactly one successful insert 
+PASS C1[en390dark] add retry: status cleared 
+PASS C1[en390dark] add retry: 3 rows, draft empty 
+FAIL C1[en390dark] delete 503: status visible inside sheet, uncovered None
+FAIL C1[en390dark] delete 503: message names the delete failure None
+PASS C1[en390dark] delete 503: failed row intact (3 rows) 
+PASS C1[en390dark] delete retry: row removed (2 rows), exactly one DELETE, status cleared 
+PASS C1[en390dark] reopened sheet has no stale status 
+PASS c1 en 390 dark no page errors 
+TOTAL 33 / 45

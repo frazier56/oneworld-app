@@ -1,0 +1,33 @@
+PASS F2[en390] sheet opened by keyboard on the Comments trigger 
+PASS F2[en390] initial focus is inside the sheet 
+PASS F2[en390] 30 Tabs never leave the sheet (no photo actions / Delete reachable) 
+PASS F2[en390] 30 Shift+Tabs never leave the sheet 
+PASS F2[en390] Tab from last wraps inside sheet 
+PASS F2[en390] Shift+Tab from the sheet itself stays inside 
+PASS F2[en390] programmatic focus onto outer Delete does not take focus 
+PASS F2[en390] outer Delete is inert while sheet open 
+PASS F2[en390] Escape in composer closes only the sheet (viewer stays) 
+PASS F2[en390] keyboard close restores focus to the Comments trigger 
+PASS F2[en390] outer controls interactive again (not inert) 
+PASS F2[en390] pointer close (x) restores focus to Comments trigger 
+PASS F2[en390] pointer close (backdrop) restores focus to Comments trigger 
+PASS F2[en390] outer viewer 25 Tabs still contained after sheet closed 
+PASS F2[en390] Escape closes viewer and returns focus to the opening tile 
+PASS f2 en 390 no page errors 
+PASS F2[es320] sheet opened by keyboard on the Comments trigger 
+PASS F2[es320] initial focus is inside the sheet 
+PASS F2[es320] 30 Tabs never leave the sheet (no photo actions / Delete reachable) 
+PASS F2[es320] 30 Shift+Tabs never leave the sheet 
+PASS F2[es320] Tab from last wraps inside sheet 
+PASS F2[es320] Shift+Tab from the sheet itself stays inside 
+PASS F2[es320] programmatic focus onto outer Delete does not take focus 
+PASS F2[es320] outer Delete is inert while sheet open 
+PASS F2[es320] Escape in composer closes only the sheet (viewer stays) 
+PASS F2[es320] keyboard close restores focus to the Comments trigger 
+PASS F2[es320] outer controls interactive again (not inert) 
+PASS F2[es320] pointer close (x) restores focus to Comments trigger 
+PASS F2[es320] pointer close (backdrop) restores focus to Comments trigger 
+PASS F2[es320] outer viewer 25 Tabs still contained after sheet closed 
+PASS F2[es320] Escape closes viewer and returns focus to the opening tile 
+PASS f2 es 320 no page errors 
+TOTAL 32 / 32

@@ -1,0 +1,11 @@
+PASS B4 [390] 9 trusted right-clicks across swipe/gradient/image/controls all default-prevented 
+PASS B4 [390] dragstart prevented (img + root), img not draggable 
+PASS B4 [390] textarea right-click NOT blocked (editing still usable) 
+PASS B4 [390] textarea user-select text 
+PASS b4 390 no page errors 
+PASS B4 [1280] 9 trusted right-clicks across swipe/gradient/image/controls all default-prevented 
+PASS B4 [1280] dragstart prevented (img + root), img not draggable 
+PASS B4 [1280] textarea right-click NOT blocked (editing still usable) 
+PASS B4 [1280] textarea user-select text 
+PASS b4 1280 no page errors 
+TOTAL 10 / 10

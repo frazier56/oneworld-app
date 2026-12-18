@@ -1,0 +1,37 @@
+PASS A2[en390] album opens in the viewer with a counter 
+PASS A2[en390] ArrowLeft x3 moves the caret 6 -> 3 
+PASS A2[en390] ArrowLeft in caption does not change photo 
+PASS A2[en390] ArrowRight x2 moves the caret 3 -> 5 
+PASS A2[en390] ArrowRight in caption does not change photo 
+PASS A2[en390] draft intact, editor still open 
+PASS A2[en390] typing lands at the caret (abcdeXf) 
+PASS A2[en390] caption saved with the full draft 
+PASS A2[en390] ArrowRight on a non-editor still navigates (+1) 
+PASS A2[en390] ArrowLeft on a non-editor still navigates (-1) 
+PASS A2[en390] ArrowRight with a button focused navigates 
+PASS A2[en390] already-consumed (defaultPrevented) key does not navigate 
+PASS A2[en390] composing ArrowRight does not navigate 
+PASS A2[en390] keyCode 229 ArrowRight does not navigate 
+PASS A2[en390] Shift+Arrow does not navigate 
+PASS A2[en390] ArrowLeft in comment composer moves caret 
+PASS A2[en390] arrows in comment composer do not change photo and keep draft 
+PASS a2 en 390 no page errors 
+PASS A2[es320] album opens in the viewer with a counter 
+PASS A2[es320] ArrowLeft x3 moves the caret 6 -> 3 
+PASS A2[es320] ArrowLeft in caption does not change photo 
+PASS A2[es320] ArrowRight x2 moves the caret 3 -> 5 
+PASS A2[es320] ArrowRight in caption does not change photo 
+PASS A2[es320] draft intact, editor still open 
+PASS A2[es320] typing lands at the caret (abcdeXf) 
+PASS A2[es320] caption saved with the full draft 
+PASS A2[es320] ArrowRight on a non-editor still navigates (+1) 
+PASS A2[es320] ArrowLeft on a non-editor still navigates (-1) 
+PASS A2[es320] ArrowRight with a button focused navigates 
+PASS A2[es320] already-consumed (defaultPrevented) key does not navigate 
+PASS A2[es320] composing ArrowRight does not navigate 
+PASS A2[es320] keyCode 229 ArrowRight does not navigate 
+PASS A2[es320] Shift+Arrow does not navigate 
+PASS A2[es320] ArrowLeft in comment composer moves caret 
+PASS A2[es320] arrows in comment composer do not change photo and keep draft 
+PASS a2 es 320 no page errors 
+TOTAL 36 / 36

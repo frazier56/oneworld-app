@@ -1,0 +1,13 @@
+PASS B1 [en] version checks ran (>=3 fetches) 
+PASS B1 [en] no reload after cold open + 3 focus + 15s timer 
+PASS B1 [en] no update banner (embedded == manifest) 
+PASS B1 [en] manifest id 
+PASS b1 en no page errors 
+PASS B1 [es] version checks ran (>=3 fetches) 
+PASS B1 [es] no reload after cold open + 3 focus + 15s timer 
+PASS B1 [es] no update banner (embedded == manifest) 
+PASS B1 [es] manifest id 
+PASS b1 es no page errors 
+PASS B1 warm: newer manifest -> exactly one reload (2 document loads), then stable, no loop 
+PASS b1 warm no page errors 
+TOTAL 12 / 12

@@ -1,0 +1,7 @@
+PASS FOCUS focus moves into dialog on open 
+PASS FOCUS 30 Tabs stay inside dialog 
+PASS FOCUS 30 Shift+Tabs stay inside dialog 
+PASS FOCUS programmatic focus to page behind pulled back inside 
+PASS FOCUS Escape restores focus to the opener (inside the tile) 
+PASS focus no page errors 
+TOTAL 6 / 6

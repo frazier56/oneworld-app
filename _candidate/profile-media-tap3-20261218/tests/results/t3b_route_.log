@@ -1,0 +1,14 @@
+PASS COLD [/ en] no reload on cold open, 3 focus events, 15s 
+PASS COLD [/ en] no update banner 
+PASS cold / en no page errors 
+PASS COLD [/ es] no reload on cold open, 3 focus events, 15s 
+PASS COLD [/ es] no update banner 
+PASS cold / es no page errors 
+PASS WARM [/] stale tab updates exactly once then stays current 
+PASS warm / no page errors 
+TOTAL 8 / 8
+Traceback (most recent call last):
+  File "/tmp/mt3/app/_candidate/profile-media-tap3-20261218/tests/t3b.py", line 48, in <module>
+    json.dump(R,open("/tmp/mt3/res/t3b_%s.json"%("_".join(sys.argv[1:]) or "all"),"w"),indent=1)
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/mt3/res/t3b_route_/.json'

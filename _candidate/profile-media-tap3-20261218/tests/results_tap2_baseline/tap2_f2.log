@@ -1,0 +1,33 @@
+PASS F2[en390] sheet opened by keyboard on the Comments trigger 
+FAIL F2[en390] initial focus is inside the sheet {'label': 'Comments', 'inSheet': False}
+FAIL F2[en390] 30 Tabs never leave the sheet (no photo actions / Delete reachable) ('tab', 0, {'label': 'Share', 'inSheet': False})
+FAIL F2[en390] 30 Shift+Tabs never leave the sheet ('shift', 0, {'label': 'Comments', 'inSheet': False})
+FAIL F2[en390] Tab from last wraps inside sheet {'label': 'Next', 'inSheet': False}
+PASS F2[en390] Shift+Tab from the sheet itself stays inside 
+FAIL F2[en390] programmatic focus onto outer Delete does not take focus {'label': 'Delete', 'inSheet': False}
+FAIL F2[en390] outer Delete is inert while sheet open 
+PASS F2[en390] Escape in composer closes only the sheet (viewer stays) 
+FAIL F2[en390] keyboard close restores focus to the Comments trigger {'label': 'BODY', 'inSheet': False}
+PASS F2[en390] outer controls interactive again (not inert) 
+FAIL F2[en390] pointer close (x) restores focus to Comments trigger {'label': 'BODY', 'inSheet': False}
+FAIL F2[en390] pointer close (backdrop) restores focus to Comments trigger {'label': 'BODY', 'inSheet': False}
+PASS F2[en390] outer viewer 25 Tabs still contained after sheet closed 
+PASS F2[en390] Escape closes viewer and returns focus to the opening tile 
+PASS f2 en 390 no page errors 
+PASS F2[es320] sheet opened by keyboard on the Comments trigger 
+FAIL F2[es320] initial focus is inside the sheet {'label': 'Comentarios', 'inSheet': False}
+FAIL F2[es320] 30 Tabs never leave the sheet (no photo actions / Delete reachable) ('tab', 0, {'label': 'Compartir', 'inSheet': False})
+FAIL F2[es320] 30 Shift+Tabs never leave the sheet ('shift', 0, {'label': 'Comentarios', 'inSheet': False})
+FAIL F2[es320] Tab from last wraps inside sheet {'label': 'Siguiente', 'inSheet': False}
+PASS F2[es320] Shift+Tab from the sheet itself stays inside 
+FAIL F2[es320] programmatic focus onto outer Delete does not take focus {'label': 'Eliminar', 'inSheet': False}
+FAIL F2[es320] outer Delete is inert while sheet open 
+PASS F2[es320] Escape in composer closes only the sheet (viewer stays) 
+FAIL F2[es320] keyboard close restores focus to the Comments trigger {'label': 'BODY', 'inSheet': False}
+PASS F2[es320] outer controls interactive again (not inert) 
+FAIL F2[es320] pointer close (x) restores focus to Comments trigger {'label': 'BODY', 'inSheet': False}
+FAIL F2[es320] pointer close (backdrop) restores focus to Comments trigger {'label': 'BODY', 'inSheet': False}
+PASS F2[es320] outer viewer 25 Tabs still contained after sheet closed 
+PASS F2[es320] Escape closes viewer and returns focus to the opening tile 
+PASS f2 es 320 no page errors 
+TOTAL 14 / 32
