@@ -1,0 +1,87 @@
+from common import *
+def active(pg): return pg.evaluate("()=>{const a=document.activeElement; return a? (a.getAttribute('data-day')||a.getAttribute('data-ow')||a.tagName):null}")
+def title(pg): return pg.inner_text('[data-ow=glass-date-title]')
+with sync_playwright() as p:
+    for lang,dark,w in [('en',False,390),('es',True,320)]:
+        be=Backend(); be.vehicle=mk_vehicle(); be.since='2024-03-10'
+        br,ctx,pg=new_page(p,be,lang=lang,dark=dark,w=w)
+        pg.goto(BASE+'/rides/vehicle'); pg.wait_for_selector('[data-ow=driving-since]',timeout=20000); pg.wait_for_timeout(1500)
+        trig=pg.locator('[data-ow=driving-since]'); trig.click(); pg.wait_for_selector('[data-ow=glass-date]'); pg.wait_for_timeout(300)
+        L=f'{lang}/{w}/{"dark" if dark else "light"} '
+        ok(L+'focus on selected enabled day', active(pg)=='2024-03-10', active(pg))
+        ok(L+'background inert+aria-hidden', pg.evaluate("()=>{const r=document.getElementById('root'); return !!r && r.hasAttribute('inert') && r.getAttribute('aria-hidden')==='true'}"))
+        ok(L+'grid/row/gridcell semantics', pg.evaluate("()=>{const g=document.querySelector('[role=grid]'); const rows=g.querySelectorAll(':scope>[role=row]'); const hdr=rows[0].querySelectorAll('[role=columnheader]').length; return hdr===7 && rows.length>=5 && [...rows].slice(1).every(r=>r.querySelectorAll(':scope>[role=gridcell]').length===7)}"))
+        ok(L+'one date tab stop', pg.evaluate("()=>document.querySelectorAll('[data-day][tabindex=\"0\"]').length")==1)
+        ok(L+'year select labelled', pg.evaluate("()=>{const s=document.querySelector('[data-ow=glass-date-year]'); return !!s && !!s.closest('label') && /Year|Año/.test(s.closest('label').innerText)}"))
+        pg.keyboard.press('ArrowRight'); ok(L+'ArrowRight +1 day', active(pg)=='2024-03-11', active(pg))
+        pg.keyboard.press('ArrowDown'); ok(L+'ArrowDown +7', active(pg)=='2024-03-18', active(pg))
+        pg.keyboard.press('ArrowLeft'); pg.keyboard.press('ArrowUp'); ok(L+'ArrowLeft/Up', active(pg)=='2024-03-10', active(pg))
+        pg.keyboard.press('PageDown'); pg.wait_for_timeout(150); ok(L+'PageDown next month', active(pg)=='2024-04-10', (active(pg),title(pg)))
+        pg.keyboard.press('PageUp'); pg.wait_for_timeout(150); ok(L+'PageUp prev month', active(pg)=='2024-03-10', active(pg))
+        pg.keyboard.press('Home'); pg.wait_for_timeout(100); a1=active(pg)
+        pg.keyboard.press('End'); pg.wait_for_timeout(100); a2=active(pg)
+        # 2024-03-10 is Sunday. en week starts Sunday: Home=03-10,End=03-16. es Monday start: Home=03-04, End=03-10
+        exp=('2024-03-10','2024-03-16') if lang=='en' else ('2024-03-04','2024-03-10')
+        ok(L+'Home/End week edges', (a1,a2)==exp, (a1,a2))
+        ok(L+'weekday order localized', pg.evaluate("()=>[...document.querySelectorAll('[role=columnheader]')].map(x=>x.getAttribute('aria-label'))[0]")==('Sunday' if lang=='en' else 'lunes'))
+        # year jump: one action to 2015
+        pg.focus('[data-ow=glass-date-year]'); pg.select_option('[data-ow=glass-date-year]','2015'); pg.wait_for_timeout(200)
+        ok(L+'year jump to 2015 in one action', '2015' in title(pg), title(pg))
+        ok(L+'focus stays on year select', pg.evaluate("()=>document.activeElement.getAttribute('data-ow')")=='glass-date-year')
+        # future disabled
+        pg.select_option('[data-ow=glass-date-year]',str(2026)); pg.wait_for_timeout(200)
+        for _ in range(12):
+            if pg.locator('[data-ow=glass-date-next]').is_enabled(): pg.click('[data-ow=glass-date-next]'); pg.wait_for_timeout(60)
+        ok(L+'next disabled at max month', pg.locator('[data-ow=glass-date-next]').is_disabled() and 'Dec' in title(pg) or 'dic' in title(pg).lower(), title(pg))
+        ok(L+'future day disabled', pg.evaluate("()=>{const b=document.querySelector('[data-day=\"2026-12-19\"]'); return !b || b.disabled}"))
+        ok(L+'today enabled with aria-current', pg.evaluate("()=>{const b=document.querySelector('[data-day=\"2026-12-18\"]'); return !!b && !b.disabled && b.getAttribute('aria-current')==='date'}"))
+        # Tab trap cycles and stays inside
+        for _ in range(12): pg.keyboard.press('Tab')
+        ok(L+'tab stays in dialog', pg.evaluate("()=>!!document.activeElement.closest('[data-ow=glass-date]')"))
+        # pick via keyboard and focus restore
+        pg.select_option('[data-ow=glass-date-year]','2024'); pg.wait_for_timeout(150)
+        pg.focus('[data-day="2024-12-12"]'); pg.keyboard.press('Enter'); pg.wait_for_timeout(500)
+        ok(L+'pick closes, writes value', pg.locator('[data-ow=glass-date]').count()==0 and trig.get_attribute('data-value')=='2024-12-12', trig.get_attribute('data-value'))
+        ok(L+'focus restored after pick', active(pg)=='driving-since', active(pg))
+        ok(L+'background restored', pg.evaluate("()=>{const r=document.getElementById('root'); return !r.hasAttribute('inert') && !r.hasAttribute('aria-hidden')}"))
+        trig.click(); pg.wait_for_selector('[data-ow=glass-date]'); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        ok(L+'Escape closes + focus restored', pg.locator('[data-ow=glass-date]').count()==0 and active(pg)=='driving-since', active(pg))
+        trig.click(); pg.wait_for_selector('[data-ow=glass-date]'); pg.click('[data-ow=glass-date-close]'); pg.wait_for_timeout(300)
+        ok(L+'Close button restores focus', active(pg)=='driving-since', active(pg))
+        trig.click(); pg.wait_for_selector('[data-ow=glass-date]'); pg.mouse.click(4,4); pg.wait_for_timeout(300)
+        ok(L+'backdrop restores focus', pg.locator('[data-ow=glass-date]').count()==0 and active(pg)=='driving-since', active(pg))
+        pg.screenshot(path=f'/tmp/cf5/t/cal_{lang}_{w}.png')
+        br.close()
+    # fallback focus: no value; boundaries; Clear on presence
+    be=Backend(); be.vehicle=mk_vehicle(); be.presence={'city':'Bogotá','online':True,'away_until':'2026-12-25'}
+    br,ctx,pg=new_page(p,be); ctx.add_init_script("try{localStorage.setItem('oneride-mode-chosen:%s','driver')}catch(e){}"%UID)
+    pg.goto(BASE+'/rides'); pg.wait_for_selector('[data-ow=presence-away]',timeout=20000); pg.wait_for_timeout(1500)
+    pg.click('[data-ow=presence-away]'); pg.wait_for_selector('[data-ow=glass-date]'); pg.wait_for_timeout(200)
+    ok('C focus selected 2026-12-25', active(pg)=='2026-12-25', active(pg))
+    ok('C past days disabled (min today)', pg.evaluate("()=>document.querySelector('[data-day=\"2026-12-17\"]').disabled && !document.querySelector('[data-day=\"2026-12-18\"]').disabled"))
+    ok('C prev disabled at min month? (min is Dec 2026)', pg.locator('[data-ow=glass-date-prev]').is_disabled())
+    pg.keyboard.press('PageUp'); pg.wait_for_timeout(150); ok('C PageUp clamps to min', active(pg)=='2026-12-18', active(pg))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    pg.click('[data-ow=presence-away]'); pg.click('[data-ow=glass-date-clear]'); pg.wait_for_timeout(400)
+    ok('C Clear writes empty', pg.locator('[data-ow=presence-away]').get_attribute('data-value')=='', pg.locator('[data-ow=presence-away]').get_attribute('data-value'))
+    br.close()
+    # midnight
+    be=Backend(); be.vehicle=mk_vehicle(); be.presence={'city':'Bogotá','online':True,'away_until':None}
+    br,ctx,pg=new_page(p,be); ctx.add_init_script("try{localStorage.setItem('oneride-mode-chosen:%s','driver')}catch(e){}"%UID)
+    pg.clock.install(time='2026-12-18T23:58:30-05:00')
+    pg.goto(BASE+'/rides'); pg.wait_for_selector('[data-ow=presence-away]',timeout=20000); pg.clock.run_for(2000)
+    pg.click('[data-ow=presence-away]'); pg.wait_for_selector('[data-ow=glass-date]')
+    ok('M before midnight: Dec 18 enabled', pg.evaluate("()=>!document.querySelector('[data-day=\"2026-12-18\"]').disabled"))
+    pg.clock.run_for(120000); pg.wait_for_timeout(300)
+    ok('M after local midnight: Dec 18 now disabled, Dec 19 enabled, no reopen', pg.evaluate("()=>document.querySelector('[data-day=\"2026-12-18\"]').disabled && !document.querySelector('[data-day=\"2026-12-19\"]').disabled"), pg.evaluate("()=>document.querySelector('[data-ow=glass-date-title]').innerText"))
+    br.close()
+    # validate before write: clock jumps without timers
+    be=Backend(); be.vehicle=mk_vehicle()
+    br,ctx,pg=new_page(p,be); ctx.add_init_script("try{localStorage.setItem('oneride-mode-chosen:%s','driver')}catch(e){}"%UID)
+    pg.clock.install(time='2026-12-18T12:00:00-05:00'); pg.goto(BASE+'/rides'); pg.wait_for_selector('[data-ow=presence-away]',timeout=20000)
+    pg.click('[data-ow=presence-away]'); pg.wait_for_selector('[data-ow=glass-date]')
+    pg.clock.set_system_time('2026-12-19T09:00:00-05:00')
+    pg.evaluate("()=>document.querySelector('[data-day=\"2026-12-18\"]').click()"); pg.wait_for_timeout(300)
+    ok('V stale pick rejected before write, panel stays with message', pg.locator('[data-ow=glass-date-warn]').count()==1 and pg.locator('[data-ow=presence-away]').get_attribute('data-value')=='', pg.locator('[data-ow=presence-away]').get_attribute('data-value'))
+    br.close()
+print(sum(R),'/',len(R))
