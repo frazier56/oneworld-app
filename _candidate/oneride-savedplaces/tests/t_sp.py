@@ -1,5 +1,5 @@
 import os,sys,json,re
-os.environ.setdefault('ROOT','/tmp/savedplaces'); sys.path.insert(0,'/tmp/sp_tests')
+os.environ.setdefault('ROOT','/tmp/sph3'); sys.path.insert(0,'/tmp/sph3_t')
 import base
 from base import *
 R_=[]
@@ -50,7 +50,7 @@ def addvia(pg,btn,text):
 def sugg(pg,t): pg.locator("[role=dialog]~*,body").get_by_text(t).first.click(); pg.wait_for_timeout(700)
 
 def s_main(pg,b,errs,log,lang):
-    reset(); go(pg,b,URL,3000)
+    reset("store"); go(pg,b,URL,3000)
     # A row
     row=D(pg,"saved-row"); ok("A row visible",row.count()==1 and row.is_visible())
     rb=row.bounding_box(); db=pg.locator("input[aria-label='Drop-off']").first.bounding_box()
@@ -60,7 +60,7 @@ def s_main(pg,b,errs,log,lang):
     # B add home via row
     addvia(pg,"saved-home","lau"); 
     ok("B dialog open title",dlg(pg).count()==1 and "Add home" in dlg(pg).inner_text())
-    pg.screenshot(path="/tmp/sp_tests/ed_en.png")
+    pg.screenshot(path="/tmp/sph3_t/ed_en.png")
     pg.locator("text=Laureles").first.click(); pg.wait_for_timeout(900)
     ok("B editor closed",dlg(pg).count()==0)
     it=items(pg); ok("B one home saved",len(it)==1 and it[0]["kind"]=="home" and "Laureles" in it[0]["label"],it)
@@ -85,7 +85,7 @@ def s_main(pg,b,errs,log,lang):
     D(pg,"saved-open").click(); pg.wait_for_timeout(700)
     ok("E screen open",dlg(pg).count()==1 and "Saved places" in dlg(pg).inner_text())
     t=dlg(pg).inner_text(); ok("E contents",all(x in t for x in["Home","Add work","Add a place","recent addresses","Parque Lleras","Oviedo"]) if False else all(x.lower() in t.lower() for x in["Home","Add work","Add a place","Recent addresses","Parque Lleras","Oviedo"]),t)
-    pg.screenshot(path="/tmp/sp_tests/screen_en.png")
+    pg.screenshot(path="/tmp/sph3_t/screen_en.png")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(500); ok("E Escape closes",dlg(pg).count()==0)
     ok("E focus returns to Saved pill",pg.evaluate("document.activeElement&&document.activeElement.getAttribute('data-ow')")=="saved-open")
     D(pg,"saved-open").click(); pg.wait_for_timeout(600)
@@ -128,7 +128,7 @@ def s_fail(mode):
         ok("F[%s] save works locally"%mode,len(items(pg))==1 and "Work" in D(pg,"saved-work").inner_text(),items(pg))
         pg.reload(wait_until="networkidle"); pg.wait_for_timeout(2500)
         ok("F[%s] failed remote read never wipes"%mode,len(items(pg))==1 and "Work" in D(pg,"saved-work").inner_text())
-        D(pg,"saved-open").click(); pg.wait_for_timeout(500); dlg(pg).locator("[data-ow=saved-edit-work]").click(); pg.wait_for_timeout(400)
+        D(pg,"saved-open").click(); pg.wait_for_timeout(500); dlg(pg).locator("[data-ow=saved-edit-work]").click(); pg.wait_for_timeout(650)
         pg.locator("[data-ow=saved-remove]").click(); pg.wait_for_timeout(600)
         ok("F[%s] remove works offline"%mode,len(items(pg))==0)
         ok("F[%s] no page errors"%mode,not errs,errs)
@@ -149,7 +149,7 @@ def s_sync(pg,b,errs,log,lang):
     ok("L fresh device pulls Home from DB",D(pg,"saved-home").inner_text().replace("\n"," ").startswith("Home Laureles"),D(pg,"saved-home").inner_text())
     ok("L no duplicate rows after pull",len(ST["store"])==1)
     # delete syncs
-    D(pg,"saved-open").click(); pg.wait_for_timeout(500); dlg(pg).locator("[data-ow=saved-edit-home]").click(); pg.wait_for_timeout(400); pg.locator("[data-ow=saved-remove]").click(); pg.wait_for_timeout(1000)
+    D(pg,"saved-open").click(); pg.wait_for_timeout(500); dlg(pg).locator("[data-ow=saved-edit-home]").click(); pg.wait_for_timeout(650); pg.locator("[data-ow=saved-remove]").click(); pg.wait_for_timeout(1000)
     ok("L remove deletes remote",len(ST["store"])==0 and not json.loads(ls(pg).get("ow_sp_saved_del_v1_"+UID,"[]")),(ST["store"],ls(pg)))
     ok("no page errors",not errs,errs); return 1
 def s_dbl(pg,b,errs,log,lang):
@@ -169,7 +169,7 @@ def s_es(pg,b,errs,log,lang):
     ok("H es screen strings",all(x in t for x in["Lugares guardados","Casa","Agregar trabajo","Agregar un lugar"]) and "direcciones recientes" in t.lower(),t)
     eng=[w for w in ["Saved places","Add work","Add a place","Recent addresses","Home","Back"] if re.search(r"\b"+w+r"\b",t)]
     ok("H es no English leftovers",not eng,eng)
-    pg.screenshot(path="/tmp/sp_tests/screen_es.png")
+    pg.screenshot(path="/tmp/sph3_t/screen_es.png")
     dlg(pg).locator("[data-ow=saved-row-home]").click(); pg.wait_for_timeout(500)
     pg.locator("#ride-saved-input").click(); pg.locator("#ride-saved-input").fill("lau"); pg.wait_for_timeout(900)
     t2=pg.locator("[role=dialog]").last.inner_text(); ok("H es editor strings","Agregar casa" in t2 and "Add" not in t2,t2)
@@ -180,11 +180,11 @@ def s_es(pg,b,errs,log,lang):
 def s_theme(pg,b,errs,log,lang):
     reset(); go(pg,b,URL,3000); D(pg,"saved-open").click(); pg.wait_for_timeout(600)
     bg=pg.evaluate("getComputedStyle(document.querySelector('[role=dialog]')).backgroundColor"); fg=pg.evaluate("getComputedStyle(document.querySelector('[role=dialog]')).color")
-    pg.screenshot(path="/tmp/sp_tests/screen_%s.png"%("dark" if pg.evaluate("document.documentElement.classList.contains('dark')") else "light"))
+    pg.screenshot(path="/tmp/sph3_t/screen_%s.png"%("dark" if pg.evaluate("document.documentElement.classList.contains('dark')") else "light"))
     ok("I theme bg/fg [%s]"%bg,True)
     print("   dark=",pg.evaluate("document.documentElement.classList.contains('dark')"),bg,fg)
     wid=pg.evaluate("document.documentElement.scrollWidth<=innerWidth+1"); ok("J no h-scroll",wid)
-    pg.keyboard.press("Escape"); pg.wait_for_timeout(300); pg.screenshot(path="/tmp/sp_tests/form_w%d.png"%pg.viewport_size["width"])
+    pg.keyboard.press("Escape"); pg.wait_for_timeout(300); pg.screenshot(path="/tmp/sph3_t/form_w%d.png"%pg.viewport_size["width"])
     ok("no page errors",not errs,errs); return 1
 for name,fn,lang,dark,w in [("main",s_main,"en",False,390),("recfail",s_recfail,"en",False,390),("sync",s_sync,"en",False,390),("dbl",s_dbl,"en",False,390),("es",s_es,"es",False,390),("dark",s_theme,"en",True,390),("w320",s_theme,"en",False,320),("w320es",s_theme,"es",True,320)]+[("fail"+m,s_fail(m),"en",False,390) for m in("503","403","404")]:
     print("== "+name)

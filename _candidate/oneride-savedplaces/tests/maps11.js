@@ -7,7 +7,7 @@ const p=PL[id];const res=[{formatted_address:full(id),place_id:id,types:['locali
 if(cb){cb(res,'OK');return}return Promise.resolve({results:res})}
 window.google={maps:{LatLng:function(a,b){this.lat=()=>a;this.lng=()=>b},places:{AutocompleteSessionToken:function(){},AutocompleteService:function(){this.getPlacePredictions=function(r,cb){const id=pidOf(r.input);const p=PL[id];const dl=window.__predDelay||0;const f=()=>cb([{place_id:id,description:full(id),types:['locality','political'],structured_formatting:{main_text:p[0],secondary_text:p[1]},terms:[{value:p[0]}],matched_substrings:[]}],'OK');dl?setTimeout(f,dl):f()}}},TravelMode:{DRIVING:'DRIVING'},Geocoder:function(){this.geocode=function(r,cb){const d=window.__geoDelay||0;if(d&&cb){setTimeout(()=>geo(r,cb),d);return}return geo(r,cb)}},
 DirectionsService:function(){this.route=function(rq){const wp=(rq.waypoints||[]).length;const legs=[];for(let i=0;i<=wp;i++)legs.push({distance:{value:6000},duration:{value:600},duration_in_traffic:{value:660}});
-(window.__dirLog=window.__dirLog||[]).push({wp:wp});const m=window.__dirMode||'ok';
+(window.__dirLog=window.__dirLog||[]).push({wp:wp,o:(function(x){return x&&typeof x.lat==='function'?[x.lat(),x.lng()]:(x&&typeof x==='object'?[x.lat,x.lng]:x)})(rq.origin),d:(function(x){return x&&typeof x.lat==='function'?[x.lat(),x.lng()]:(x&&typeof x==='object'?[x.lat,x.lng]:x)})(rq.destination)});const m=window.__dirMode||'ok';
 if(m==='manual')return new Promise(function(res,rej){(window.__pend=window.__pend||[]).push({wp:wp,legs:legs,res:res,rej:rej})});
 if(m==='fail')return Promise.reject(new Error('boom'));
 if(m==='zero'){const e=new Error('ZERO_RESULTS');e.code='ZERO_RESULTS';return Promise.reject(e)}

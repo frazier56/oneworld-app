@@ -14,6 +14,7 @@ create table if not exists public.ride_saved_places(
 create unique index if not exists ride_saved_places_one_hw on public.ride_saved_places(user_id,kind) where kind in ('home','work');
 create index if not exists ride_saved_places_user on public.ride_saved_places(user_id);
 alter table public.ride_saved_places enable row level security;
+drop policy if exists rsp_rollback_block on public.ride_saved_places;
 drop policy if exists rsp_select_own on public.ride_saved_places;
 drop policy if exists rsp_insert_own on public.ride_saved_places;
 drop policy if exists rsp_update_own on public.ride_saved_places;
@@ -24,3 +25,4 @@ create policy rsp_update_own on public.ride_saved_places for update to authentic
 create policy rsp_delete_own on public.ride_saved_places for delete to authenticated using (user_id = auth.uid());
 revoke all on public.ride_saved_places from public, anon;
 grant select, insert, update, delete on public.ride_saved_places to authenticated;
+comment on table public.ride_saved_places is 'OneRide saved places (Home / Work / Saved). Owner-only RLS.';
