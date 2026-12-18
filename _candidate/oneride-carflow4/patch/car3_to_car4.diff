@@ -1,0 +1,230 @@
+44a45,46
+>             /* existence and availability are separate: a settled answer (found OR empty) for this owner survives a failed refresh.
+>                Only an owner with no settled answer yet is "err", and only then may the legacy read stand in. */
+46,47c48,49
+<               p.u === uid && p.s === "found"
+<                 ? { u: uid, s: "found", v: p.v, stale: !0 }
+---
+>               p.u === uid && (p.s === "found" || p.s === "empty")
+>                 ? { u: uid, s: p.s, v: p.v, stale: !0 }
+1826a1829,1831
+> /* Records the unresolved send attempt inside this platform's draft record.
+>    Returns {s, key}: "committed" (written now), "existing" (an attempt for the same files is already stored and is reused),
+>    "nodraft" (the draft record is gone or was replaced, so the attempt must not be used) or "failed" (storage did not write). */
+1828c1833
+<   if (!uid || !k || !att || !att.key) return "";
+---
+>   if (!uid || !k || !att || !att.key) return { s: "failed", key: "" };
+1837c1842
+<         return "";
+---
+>         return { s: "nodraft", key: "" };
+1841c1846
+<         return cur.att.key;
+---
+>         return { s: "existing", key: cur.att.key };
+1845c1850
+<       return att.key;
+---
+>       return { s: "committed", key: att.key };
+1850c1855
+<     return "";
+---
+>     return { s: "failed", key: "" };
+1954a1960,1986
+> /* Unresolved car removal, shared by the My car page and the Send card. Only "unknown" is stored: it blocks conflicting writes. */
+> const owRm = { uid: null, id: null };
+> const owRmGet = (uid, id) => !!(uid && id && owRm.uid === uid && owRm.id === id);
+> const owRmSet = (uid, id) => {
+>   owRm.uid = uid || null;
+>   owRm.id = id || null;
+>   OWREG.subs.forEach((f) => {
+>     try {
+>       f();
+>     } catch {}
+>   });
+> };
+> /* Removes exactly one car: the filter carries BOTH the owner and the exact vehicle id, so one atomic DELETE can never take a
+>    different row. Returns how many rows it removed. Throws when the delete failed and the car may still be there. */
+> async function owDelCar(uid, id) {
+>   if (!uid || !id) throw new Error("no target");
+>   const { data: r, error: er } = await OWSB.from("ride_vehicles").delete().eq("owner_id", uid).eq("id", id).select("id");
+>   if (er) {
+>     if (/^([0-9A-Z]{5}|PGRST\d{3})$/.test(er.code ?? "")) throw er;
+>     const cur = await E(uid);
+>     if (cur && cur.id === id) throw er;
+>   }
+>   try {
+>     localStorage.removeItem("ow_ride_cls_" + uid);
+>   } catch {}
+>   return Array.isArray(r) ? r.length : -1;
+> }
+3202c3234
+< function OwSummary({ e, c, MK, N, onEdit }) {
+---
+> function OwSummary({ e, c, MK, N, onEdit, locked }) {
+3257a3290
+>         disabled: !!locked,
+3287c3320,3321
+<     blocked = !!(car && (car.pend || car.unk)),
+---
+>     rmBlk = owRmGet(uid, c.id),
+>     blocked = !!(car && (car.pend || car.unk)) || rmBlk,
+3321a3356,3366
+>     if (owRmGet(uid, c.id)) {
+>       setSt({
+>         err: !0,
+>         msg: t(
+>           e,
+>           "Check your car removal first. Nothing was sent.",
+>           "Revise primero la eliminación de su carro. No se envió nada.",
+>         ),
+>       });
+>       return;
+>     }
+3670a3716,3727
+>       rmBlk
+>         ? a.jsx("p", {
+>             role: "status",
+>             "data-ow": "ride-apply-rm-blocked",
+>             className: "mt-2 text-[12.5px] leading-snug opacity-80",
+>             children: t(
+>               e,
+>               "Check your car removal first. Nothing can be sent until then.",
+>               "Revise primero la eliminación de su carro. No se puede enviar nada hasta entonces.",
+>             ),
+>           })
+>         : null,
+3716a3774,3775
+>     rmT = l.useRef(null),
+>     owRmEff = l.useEffect(() => () => owRmSet(null, null), []),
+4031a4091
+>     if (owUnk) return;
+4100c4160,4167
+<   const owGone = () => (m(null), p(C), y(!1), h(!1), setRME(null), setRMK(null));
+---
+>   /* RMK: null | "present" (the server says the car is still saved) | "unknown" (we could not tell). Only "unknown" blocks other writes. */
+>   const owRMK = (kind) => {
+>     setRMK(kind);
+>     owRmSet(kind === "unknown" ? o : null, kind === "unknown" ? rmT.current : null);
+>   };
+>   const owGone = () => (m(null), p(C), y(!1), h(!1), setRME(null), owRMK(null));
+>   /* the server shows a DIFFERENT car than the one we tried to remove: the removed car is gone, and this is a new car */
+>   const owOther = (cur) => (m(cur), p(k(cur)), y(!1), h(!1), setOWED(!1), d(null), setRME(null), owRMK(null));
+4102c4169,4170
+<     if (!o || rmR.current) return;
+---
+>     const tid = c && c.id;
+>     if (!o || !tid || rmR.current) return;
+4104c4172,4173
+<     (v(!0), setRME(null), setRMK(null));
+---
+>     rmT.current = tid;
+>     (v(!0), setRME(null), owRMK(null));
+4106c4175,4176
+<       let okD = !0;
+---
+>       let n = -1,
+>         okD = !0;
+4108c4178
+<         await z(o);
+---
+>         n = await owDelCar(o, tid);
+4112c4182
+<       if (okD) owGone();
+---
+>       if (okD && n !== 0) owGone();
+4114,4115c4184,4186
+<         /* the delete may have committed while the reply was lost: ask the server before saying anything */
+<         let st = "unknown";
+---
+>         /* the delete failed (it may have committed while the reply was lost), or it matched no row: ask the server what is there now */
+>         let st = "unknown",
+>           cur = null;
+4117c4188,4189
+<           st = (await E(o)) ? "present" : "missing";
+---
+>           cur = await E(o);
+>           st = !cur ? "missing" : cur.id === tid ? "present" : "other";
+4120,4121c4192,4194
+<         else if (st === "present") (setRMK("present"), setRME(owStillTxt()));
+<         else (setRMK("unknown"), setRME(owUnkTxt()));
+---
+>         else if (st === "other") owOther(cur);
+>         else if (st === "present") (owRMK("present"), setRME(owStillTxt()));
+>         else (owRMK("unknown"), setRME(owUnkTxt()));
+4128c4201
+<   /* read-only: never deletes, only looks */
+---
+>   /* read-only: never deletes, only looks. It checks for the exact car the removal was about. */
+4133a4207
+>       const tid = rmT.current || (c && c.id);
+4138c4212
+<         setRMK("unknown");
+---
+>         owRMK("unknown");
+4142,4143c4216,4218
+<       if (cur) (setRMK("present"), setRME(owStillTxt()));
+<       else owGone();
+---
+>       if (!cur) owGone();
+>       else if (tid && cur.id !== tid) owOther(cur);
+>       else (owRMK("present"), setRME(owStillTxt()));
+4148a4224
+>   const owUnk = RMK === "unknown";
+4186a4263,4283
+>         owUnk && !w && c
+>           ? a.jsxs("div", {
+>               role: "alert",
+>               "data-ow": "ride-remove-unresolved",
+>               className: "card mt-4 !p-4",
+>               children: [
+>                 a.jsx("p", {
+>                   className: "text-[13.5px] font-semibold leading-snug",
+>                   children: RME,
+>                 }),
+>                 a.jsx("button", {
+>                   type: "button",
+>                   disabled: i,
+>                   onClick: PC,
+>                   "data-ow": "ride-remove-check-top",
+>                   className: "ow-tap ow-edge mt-3 min-h-[44px] w-full rounded-xl border text-[14px] font-bold disabled:opacity-50",
+>                   children: t(e, "Check again", "Revisar de nuevo"),
+>                 }),
+>               ],
+>             })
+>           : null,
+4216a4314
+>                 locked: owUnk,
+4217a4316
+>                   if (owUnk) return;
+4391c4490
+<         c && a.jsx(OwReq, { e: e, c: c, o: o }, "ow-req"),
+---
+>         c && a.jsx("div", owUnk ? { inert: "", "aria-disabled": "true", "data-ow": "ride-req-locked", style: { opacity: 0.5 }, children: a.jsx(OwReq, { e: e, c: c, o: o }) } : { children: a.jsx(OwReq, { e: e, c: c, o: o }) }, "ow-req"),
+4468c4567
+<                     onClick: () => (setRME(null), y(!1)),
+---
+>                     onClick: () => (owUnk ? y(!1) : (setRME(null), owRMK(null), y(!1))),
+5128c5227,5245
+<     if (pk2) key = pk2;
+---
+>     if (pk2.s !== "committed" && pk2.s !== "existing") {
+>       /* nothing is uploaded or submitted unless this attempt is safely stored first, so a reload can never start a second one */
+>       setErr(
+>         k,
+>         pk2.s === "nodraft"
+>           ? T(
+>               "Your saved pictures changed. Nothing was sent. Check them and press Send again.",
+>               "Sus fotos guardadas cambiaron. No se envió nada. Revíselas y oprima Enviar de nuevo.",
+>             )
+>           : T(
+>               "We couldn't save this send safely on your phone. Nothing was sent. Press Send again.",
+>               "No pudimos guardar este envío de forma segura en su teléfono. No se envió nada. Oprima Enviar de nuevo.",
+>             ),
+>       );
+>       sinf.current[k] = false;
+>       outR.current[k] = { t: "notsent" };
+>       return outR.current[k];
+>     }
+>     key = pk2.key;
