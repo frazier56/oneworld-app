@@ -1,0 +1,51 @@
+PASS T1 submission -> In review, no facts shown
+PASS T1 one durable proof pending_review, nothing published, model never called
+PASS T1 passenger sees nothing before a person approves
+PASS T1 two private objects, none stray
+PASS T1 open driver view updates by itself after approve (EN facts)
+PASS T1 passenger sees the approved rating only now
+PASS T1 es-CO reload localized rating/count
+PASS T2 no key -> In review, no facts, no optimistic data
+PASS T2 nothing published, passenger sees nothing
+PASS T2 admin queue lists the proof
+PASS T2 approve locked until both images load then enabled
+PASS T2 queue shows two signed private images
+PASS T2 admin sees decision, item leaves queue
+PASS T2 open driver view updates WITHOUT reload (poll)
+PASS T2 passenger sees approved rating only now
+PASS T3 existing verified shown
+PASS T3 re-check keeps old rating visible (no optimistic change)
+PASS T3 passenger still sees 4.5 during review
+PASS T3 admin shows current published rating
+PASS T3 driver sees reject reason, rating unchanged
+PASS T3 DB rating unchanged on reject, one terminal decision
+PASS T3 passenger still 4.5
+PASS T4 copy says first saved, nothing submitted
+PASS T4 no proof created, exactly one object so far
+PASS T4 retry finishes same unit of work (waiting for a person)
+PASS T4 retry reused the pair: still exactly two objects, one proof
+PASS T5 copy: nothing submitted
+PASS T5 no object, no proof
+PASS T5 retry works, two objects, waiting for a person
+PASS T6 lost reply reconciles to the saved pending result, no resend
+PASS T6 one proof, model never read (a browser re-send, if any, was replayed)
+PASS T7 triple click = one call, no model read, one proof
+PASS T8 failed settle: still shows old rating, in review state, nothing new published
+PASS T8 proof left checking (recoverable)
+PASS T8 stale check offers Try again by itself
+PASS T8 same key finishes: pending for a person, one proof, same two objects
+PASS T9 focus refresh shows new data
+PASS T9 stale response did not overwrite newer
+PASS T10 no reads after unmount
+PASS T10 polls while a proof is open
+PASS T11 driving-since saves
+PASS T12 legacy bucket default ride-vehicle-photos
+PASS T13 en light 390: localized facts, no overflow (driver/admin)
+PASS T13 en dark 390: localized facts, no overflow (driver/admin)
+PASS T13 en light 320: localized facts, no overflow (driver/admin)
+PASS T13 en dark 320: localized facts, no overflow (driver/admin)
+PASS T13 es light 390: localized facts, no overflow (driver/admin)
+PASS T13 es dark 390: localized facts, no overflow (driver/admin)
+PASS T13 es light 320: localized facts, no overflow (driver/admin)
+PASS T13 es dark 320: localized facts, no overflow (driver/admin)
+50/50 passed

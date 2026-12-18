@@ -1,0 +1,28 @@
+PASS A1 approve already decided: gate on, both buttons off at once
+PASS A1 approve already decided: a second FAILED read keeps it gated
+PASS A1 approve already decided: forced clicks reach no review call
+PASS A1 approve first successful read: decided card leaves, nothing to act on
+PASS A1 reject already decided: gate on, both buttons off at once
+PASS A1 reject already decided: a second FAILED read keeps it gated
+PASS A1 reject already decided: forced clicks reach no review call
+PASS A1 reject first successful read: decided card leaves, nothing to act on
+PASS A2 lost ack (applied): gate on, both buttons off at once
+PASS A2 lost ack (applied): a second FAILED read keeps it gated
+PASS A2 lost ack (applied): forced clicks reach no review call
+PASS A2 successful read: card gone (it was decided), decided exactly once
+PASS A3 lost ack (not applied): gate on, both buttons off at once
+PASS A3 lost ack (not applied): a second FAILED read keeps it gated
+PASS A3 lost ack (not applied): forced clicks reach no review call
+PASS A3 successful read releases the gate (still pending, both pictures decoded)
+PASS A3 typed rating and trips kept
+PASS A3 nothing was decided by the lost call
+PASS A3 approve after release lands once
+PASS A4 en light 390: ack copy localized, no overflow
+PASS A4 en light 320: ack copy localized, no overflow
+PASS A4 en dark 390: ack copy localized, no overflow
+PASS A4 en dark 320: ack copy localized, no overflow
+PASS A4 es light 390: ack copy localized, no overflow
+PASS A4 es light 320: ack copy localized, no overflow
+PASS A4 es dark 390: ack copy localized, no overflow
+PASS A4 es dark 320: ack copy localized, no overflow
+27/27 passed

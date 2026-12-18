@@ -1,0 +1,138 @@
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 2bd6d61d-bfda-4dc3-ba24-96df80a931a5
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+              set_config              
+--------------------------------------
+ 0c1b834c-a63d-4841-81e6-4d93562f576e
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+ t 
+---
+ 
+(1 row)
+
+                              n                               | ok | info 
+--------------------------------------------------------------+----+------
+ admin lists pending w/ version                               | t  | 
+ approve ok                                                   | t  | 
+ approved: verified row w/ numbers                            | t  | 
+ bucket private + 3 storage policies                          | t  | 
+ claim creates checking                                       | t  | 
+ current version settles verified                             | t  | 
+ daily cap of 5                                               | t  | 
+ double approve = replay, one decision                        | t  | 
+ driver cannot call claim                                     | t  | 
+ driver cannot call settle                                    | t  | 
+ driver cannot read ai                                        | t  | 
+ driver cannot read result                                    | t  | 
+ driver cannot self-verify                                    | t  | 
+ driver sees own proofs w/ submission_key                     | t  | 
+ duplicate click/parallel same key = already_open, no 2nd row | t  | 
+ failed re-verify settle keeps prior rating                   | t  | 
+ failed settle leaves checking, version unchanged             | t  | 
+ failed settle raises                                         | t  | 
+ missing version refused                                      | t  | 
+ non-admin list refused                                       | t  | 
+ older version settle = no-op replay                          | t  | 
+ opposite after decision refused                              | t  | 
+ orphans: only old unreferenced                               | t  | 
+ pending_review does not publish                              | t  | 
+ rating published with proof (no prior rating)                | t  | 
+ re-verify checking does not change old rating                | t  | 
+ reject: no platform row created, reason recorded             | t  | 
+ replay returns same durable result                           | t  | 
+ same key stale checking re-claimed (version+1)               | t  | 
+ second key while open = already_open                         | t  | 
+ settle with bad rating 9 refused                             | t  | 
+ stale other-key checking closed as timeout                   | t  | 
+ stale version refused                                        | t  | 
+ terminal replay by key                                       | t  | 
+(34 rows)
+

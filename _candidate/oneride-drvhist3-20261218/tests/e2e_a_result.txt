@@ -1,0 +1,24 @@
+PASS A1 en healthy: both images decode, approve unlocks
+PASS A1 en one decision recorded
+PASS A1 es healthy: both images decode, approve unlocks
+PASS A1 es one decision recorded
+PASS A2 held second GET: approve locked, first image ok, second loading
+PASS A2 forced click while held changes nothing
+PASS A2 unlocks only after the held image decodes
+PASS A3 503: approve locked, failure shown with Retry
+PASS A3 503: forced click refused, nothing decided
+PASS A3 503: Retry signs afresh and unlocks
+PASS A3 503: typed review value kept through Retry
+PASS A3 expired URL 403: approve locked, failure shown with Retry
+PASS A3 expired URL 403: forced click refused, nothing decided
+PASS A3 expired URL 403: Retry signs afresh and unlocks
+PASS A3 expired URL 403: typed review value kept through Retry
+PASS A4 undecodable bytes: failed, approve locked
+PASS A4 Retry with good bytes unlocks
+PASS A5 after swap the new proof has its own state (ck B, not loaded)
+PASS A5 old A response did not unlock B: B still waiting, loaded<2
+PASS A5 B unlocks only when its own images decode
+PASS A6 two rows: exactly the held row is locked
+PASS A6 held row unlocks after its image decodes
+PASS A7 after a version bump approve locks until the NEW pair decodes, then unlocks
+23/23 passed
