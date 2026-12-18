@@ -1,0 +1,25 @@
+PASS en active-flag unconfirmed: helper uses inactive copy
+PASS en active-flag unconfirmed: accessible name neutral
+PASS en active-flag unconfirmed: no schedule line
+PASS en active-flag confirmed: helper uses active copy
+PASS en active-flag confirmed: accessible name active
+PASS en active-flag confirmed: schedule line matches stored value True
+PASS en active-flag unconfirmed: helper uses inactive copy
+PASS en active-flag unconfirmed: accessible name neutral
+PASS en active-flag unconfirmed: no schedule line
+PASS en active-flag confirmed: helper uses active copy
+PASS en active-flag confirmed: accessible name active
+PASS en active-flag confirmed: schedule line matches stored value False
+PASS es active-flag unconfirmed: helper uses inactive copy
+PASS es active-flag unconfirmed: accessible name neutral
+PASS es active-flag unconfirmed: no schedule line
+PASS es active-flag confirmed: helper uses active copy
+PASS es active-flag confirmed: accessible name active
+PASS es active-flag confirmed: schedule line matches stored value True
+PASS es active-flag unconfirmed: helper uses inactive copy
+PASS es active-flag unconfirmed: accessible name neutral
+PASS es active-flag unconfirmed: no schedule line
+PASS es active-flag confirmed: helper uses active copy
+PASS es active-flag confirmed: accessible name active
+PASS es active-flag confirmed: schedule line matches stored value False
+TOTAL 24 PASS 24

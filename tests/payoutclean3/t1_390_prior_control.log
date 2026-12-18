@@ -1,0 +1,51 @@
+PASS en S1 app switched to B (reads include B)
+FAIL en S1 A->B queued A write never sent as B :: [('11111111-1111-4111-8111-111111111111', True, 200), ('22222222-2222-4222-8222-222222222222', False, 200)]
+PASS en S1 B stored value unchanged
+PASS en S1 B switch shows B value
+FAIL en S1b sign-out: queued second write never dispatched :: [('11111111-1111-4111-8111-111111111111', True, 200), (None, False, 200)]
+PASS en S2 reopened
+FAIL en S2 newest choice durable == shown :: (False, 'true', [('11111111-1111-4111-8111-111111111111', True, 200), ('11111111-1111-4111-8111-111111111111', True, 200), ('11111111-1111-4111-8111-111111111111', False, 200)])
+PASS en S2 reload agrees with durable
+PASS en S3 A->B->A no B-bearer write
+FAIL en S3 A->B->A stale queued intent not dispatched :: [('11111111-1111-4111-8111-111111111111', True, 200), ('11111111-1111-4111-8111-111111111111', False, 200)]
+PASS en S3 durable==shown
+PASS en S5 A write under A bearer, B write under B bearer
+PASS en S5 B value matches B action only
+PASS en S5b B write not blocked behind held A write
+PASS en S6 same-login refresh keeps both ordered writes
+PASS en S7 rapid ordered writes
+PASS en S7 durable==shown
+PASS en S7 saved copy
+PASS en S8 write error shows Retry
+FAIL en S8 focus kept on status after write Retry :: None
+FAIL en S8 live region announces success :: (None, 'Payout preference saved.')
+PASS en S8 read error shows Retry
+FAIL en S8 focus kept after read Retry :: None
+FAIL en S8 read Retry success announced :: 
+PASS en S8 switch usable after read retry
+PASS es S1 app switched to B (reads include B)
+FAIL es S1 A->B queued A write never sent as B :: [('11111111-1111-4111-8111-111111111111', True, 200), ('22222222-2222-4222-8222-222222222222', False, 200)]
+PASS es S1 B stored value unchanged
+PASS es S1 B switch shows B value
+FAIL es S1b sign-out: queued second write never dispatched :: [('11111111-1111-4111-8111-111111111111', True, 200), (None, False, 200)]
+PASS es S2 reopened
+FAIL es S2 newest choice durable == shown :: (False, 'true', [('11111111-1111-4111-8111-111111111111', True, 200), ('11111111-1111-4111-8111-111111111111', True, 200), ('11111111-1111-4111-8111-111111111111', False, 200)])
+PASS es S2 reload agrees with durable
+PASS es S3 A->B->A no B-bearer write
+FAIL es S3 A->B->A stale queued intent not dispatched :: [('11111111-1111-4111-8111-111111111111', True, 200), ('11111111-1111-4111-8111-111111111111', False, 200)]
+PASS es S3 durable==shown
+PASS es S5 A write under A bearer, B write under B bearer
+PASS es S5 B value matches B action only
+PASS es S5b B write not blocked behind held A write
+PASS es S6 same-login refresh keeps both ordered writes
+PASS es S7 rapid ordered writes
+PASS es S7 durable==shown
+PASS es S7 saved copy
+PASS es S8 write error shows Retry
+FAIL es S8 focus kept on status after write Retry :: None
+FAIL es S8 live region announces success :: (None, 'Preferencia de pago guardada.')
+PASS es S8 read error shows Retry
+FAIL es S8 focus kept after read Retry :: None
+FAIL es S8 read Retry success announced :: 
+PASS es S8 switch usable after read retry
+TOTAL 50 PASS 34
