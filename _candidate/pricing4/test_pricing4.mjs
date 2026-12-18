@@ -1,0 +1,40 @@
+// Run from repo root: node _candidate/pricing3/test_pricing3.mjs
+import fs from 'fs';import assert from 'assert';
+const chunk=fs.readFileSync(new URL('../../Request-Pricing4.js',import.meta.url),'utf8');
+const data=fs.readFileSync(new URL('../../data-i6rylKAl.js',import.meta.url),'utf8');
+const fm=[data.match(/const OW_CLS=[^;]*;/),data.match(/const OW_FARE=[^\n]*\n/),data.match(/const owClsMult=[^\n]*\n/),data.match(/const owClsFare=[^\n]*\n/)];assert(fm.every(Boolean),'released fare source');
+const eng=chunk.match(/\/\*OWPRC2\*\/([\s\S]*?)\/\*OWPRC2end\*\//);assert(eng,'engine markers');
+const mod=new Function(fm.map(x=>x[0]).join('\n')+'const OWCF0=owClsFare;'+eng[1]+';return{CF,owAirport,owDemand,owSane,OWCF0};')();
+const {CF,owAirport,owSane,OWCF0}=mod;
+let pass=0,fail=0;const T=(n,f)=>{try{f();pass++}catch(e){fail++;console.log('FAIL',n,e.message)}};
+const CL=['regular','comfort','small_suv','large_suv','van'];
+const ats=['2026-12-18T02:55:00-05:00','2026-12-14T07:30:00-05:00','2026-12-14T12:00:00-05:00','2026-12-19T23:00:00-05:00'].map(x=>new Date(x));
+let grid=0,declines=0,uplift=0;
+for(const km of [.3,1,2,3,5,8,12,17.7,25,40,60])for(const mn of [2,6,12,22,35,60])for(const c of CL)for(const l of [false,true])for(const at of ats)for(const air of [false,true]){grid++;const o=OWCF0(km,mn,'COP',c,l),n=CF(km,mn,'COP',c,l,at,air);if(n<o)declines++;if(n>o)uplift++;}
+T('grid zero declines',()=>assert.equal(declines,0,declines+' of '+grid));
+T('grid has genuine uplifts',()=>assert(uplift>grid/4,uplift+'/'+grid));
+T('USD equals released exactly',()=>{for(const c of CL)for(const l of [false,true])for(const [km,mn] of [[1,4],[8,20],[40,50]])assert.equal(CF(km,mn,'USD',c,l,ats[0],true),OWCF0(km,mn,'USD',c,l))});
+const air=new Date('2026-12-18T02:55:00-05:00');
+const smp=c=>CF(17.7,22,'COP',c,false,air,true);
+T('airport sample regular 92-100k',()=>assert(smp('regular')>=92e3&&smp('regular')<=1e5,smp('regular')));
+T('airport sample comfort 125-135k',()=>assert(smp('comfort')>=125e3&&smp('comfort')<=135e3,smp('comfort')));
+T('airport sample small SUV 170-180k',()=>assert(smp('small_suv')>=17e4&&smp('small_suv')<=18e4,smp('small_suv')));
+T('airport sample large SUV 190-210k',()=>assert(smp('large_suv')>=19e4&&smp('large_suv')<=21e4,smp('large_suv')));
+T('small SUV >= UberXL 166,584',()=>assert(smp('small_suv')>=166584));
+T('large SUV above small SUV',()=>assert(smp('large_suv')>smp('small_suv')));
+// coordinates, not names
+const jmc={lat:6.1645,lng:-75.4231},jmcEdge={lat:6.1750,lng:-75.4231},medCenter={lat:6.2442,lng:-75.5812},rio={lat:6.1536,lng:-75.3737},olaya={lat:6.2200,lng:-75.5906},bog={lat:4.7016,lng:-74.1469};
+T('terminal coordinates trigger',()=>assert.equal(owAirport(medCenter,jmc),true));
+T('as pickup, reversed leg, stop: any leg',()=>{assert.equal(owAirport(jmc,medCenter),true);assert.equal(owAirport(medCenter,medCenter,jmc),true)});
+T('1.2 km from terminal inside',()=>assert.equal(owAirport(jmcEdge),true));
+T('place with airport-like NAME but away coordinates: no uplift',()=>{assert.equal(owAirport(medCenter,olaya),false);assert.equal(owAirport(rio),false)});
+T('Olaya Herrera and El Dorado not in config',()=>{assert.equal(owAirport(olaya),false);assert.equal(owAirport(bog),false)});
+T('null / unverified / malformed coordinates never uplift',()=>{assert.equal(owAirport(null,null),false);assert.equal(owAirport({lat:NaN,lng:NaN}),false);assert.equal(owAirport("José María Córdova"),false);assert.equal(owAirport({lat:'6.1645',lng:-75.4231}),false);assert.equal(owAirport(),false)});
+T('coworking-like ride 3 km: airport flag false => no 40,500 fee',()=>assert.equal(CF(3,8,'COP','regular',false,air,owAirport(medCenter,{lat:6.2090,lng:-75.5660})),CF(3,8,'COP','regular',false,air,false)));
+T('airport flag false vs true differ by the fee on same route',()=>assert(CF(17.7,22,'COP','regular',false,air,true)-CF(17.7,22,'COP','regular',false,air,false)>=35e3));
+T('malformed inputs give released fare, finite or released-NaN-free',()=>{for(const a of [[NaN,5],[5,NaN],[Infinity,5],[-1,5],[5,-1],[undefined,undefined]]){const v=CF(a[0],a[1],'COP','small_suv',false,air,true);assert.equal(Object.is(v,OWCF0(a[0],a[1],'COP','small_suv',false)),true)}});
+T('owSane gate',()=>{for(const b of [{km:NaN,minutes:5},{km:5,minutes:NaN},{km:Infinity,minutes:5},{km:0,minutes:5},{km:5,minutes:0},{km:-1,minutes:3},{km:5000,minutes:5}])assert.equal(owSane(b),null);const g={km:5,minutes:9};assert.equal(owSane(g),g);assert.equal(owSane(undefined),undefined);assert.equal(owSane(null),null)});
+T('classes strictly increase',()=>{for(const a of [0,1])for(const [km,mn] of [[3,8],[8,20],[17.7,22],[40,60]]){let p=0;for(const c of CL){const v=CF(km,mn,'COP',c,false,air,!!a);assert(v>p);p=v}}});
+T('prices round to 1000',()=>{for(const c of CL)for(const km of [2.3,7.7,17.7])assert.equal(CF(km,25,'COP',c,false,air,false)%1000,0)});
+console.log('airport sample (17.7km/22min Fri 02:55):',CL.map(c=>c+' '+smp(c)).join(' | '));
+console.log('grid',grid,'declines',declines,'uplifts',uplift,'| pass',pass,'fail',fail);process.exit(fail?1:0);
