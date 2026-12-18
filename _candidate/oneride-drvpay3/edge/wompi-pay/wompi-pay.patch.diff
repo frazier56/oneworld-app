@@ -1,0 +1,9 @@
+28a29
+> import { rideRailAllowed } from "../_shared/rideRailGuard.ts";   // DRVPAY3
+205a207,212
+>     /* DRVPAY3 (hard-block payment code, NOT DEPLOYED): a NEW pesos ride payment starts only when the server says the Wompi ride rail is open for this
+>        rider (pilot switch on and rider on the list) AND the driver's payout destination is confirmed. Fresh on every call; fails closed. The codes
+>        (rail_not_open, driver_needs_local_payout_account, driver_payout_capability_unknown, rail_check_failed, ...) come back as the error. status,
+>        abandon, the webhook and continuing a split already started do not come through here, so a payment already initiated still reconciles. */
+>     const rail = await rideRailAllowed(admin, r.id, "wompi");
+>     if (!rail.ok) return rail.code;
