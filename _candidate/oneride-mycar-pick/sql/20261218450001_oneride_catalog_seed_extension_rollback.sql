@@ -1,0 +1,3 @@
+-- Rollback: removes only rows added by the extension (matched by exact make/model list; original seed rows untouched
+-- because the extension skipped pairs that already existed). Run only if you recorded max(id) before applying:
+--   delete from public.ride_vehicle_catalog where id > <max_id_before_apply> and source = 'seed';
