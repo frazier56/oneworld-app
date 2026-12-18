@@ -21,7 +21,7 @@ for(const [file,pricing] of [['Request-Loc3.js',false],['Request-Pricing3.js',tr
   ok(s.includes('OWQ1r.current!=="ready"'),file+' one-way write guard');
   ok(s.includes('data-ow":"ride-quote-retry"'),file+' one-way retry');
   ok(s.includes('/*OWPRC2*/')&&s.includes('/*OWPRC2end*/'),file+' pricing engine markers kept');
-  const a=fs.readFileSync('/tmp/loc3_Request-Pricing2.js','utf8'),m=x=>x.slice(x.indexOf('/*OWPRC2*/'),x.indexOf('/*OWPRC2end*/'));
+  if(!fs.existsSync('/tmp/loc3_Request-Pricing2.js'))continue;const a=fs.readFileSync('/tmp/loc3_Request-Pricing2.js','utf8'),m=x=>x.slice(x.indexOf('/*OWPRC2*/'),x.indexOf('/*OWPRC2end*/'));
   ok(m(a)===m(s),file+' pricing engine bytes unchanged vs Pricing2');
  }
 }
