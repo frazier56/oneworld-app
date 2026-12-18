@@ -1,0 +1,56 @@
+PAGEERROR Failed to construct 'URL': Invalid URL
+FAIL 7a en 200 malformed url: localized retryable message, no throw, no navigation ('', ["Failed to construct 'URL': Invalid URL"], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en malformed url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+FAIL 7a en 200 missing link: localized retryable message, no throw, no navigation ('', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en missing link: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PAGEERROR Failed to construct 'URL': Invalid URL
+FAIL 7a en 200 non-string url: localized retryable message, no throw, no navigation ('', ["Failed to construct 'URL': Invalid URL"], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en non-string url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+FAIL 7a en 200 javascript: url: localized retryable message, no throw, no navigation ('', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en javascript: url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+FAIL 7a en 200 empty url: localized retryable message, no throw, no navigation ('', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en empty url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7c en transport failure: message, no throw, button usable again ('The identity check could not be opened. Try again.', [])
+PAGEERROR Failed to construct 'URL': Invalid URL
+FAIL 7a es 200 malformed url: localized retryable message, no throw, no navigation ('', ["Failed to construct 'URL': Invalid URL"], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es malformed url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+FAIL 7a es 200 missing link: localized retryable message, no throw, no navigation ('', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es missing link: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PAGEERROR Failed to construct 'URL': Invalid URL
+FAIL 7a es 200 non-string url: localized retryable message, no throw, no navigation ('', ["Failed to construct 'URL': Invalid URL"], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es non-string url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+FAIL 7a es 200 javascript: url: localized retryable message, no throw, no navigation ('', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es javascript: url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+FAIL 7a es 200 empty url: localized retryable message, no throw, no navigation ('', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es empty url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7c es transport failure: message, no throw, button usable again ('No se pudo abrir la verificación. Inténtelo de nuevo.', [])
+PASS 7d verified outcome: no vendor navigation, status re-read -> verified ([], 'verified')
+PASS 7e double tap: one identity-start while in flight 1
+PASS 7f desktop valid reply: handoff panel (not a navigation) (1, [])
+PASS 8 Back link (unmount): request is held 
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+FAIL 8 Back link (unmount): late reply never navigates or opens the handoff (['https://vendor.invalid/s/9', 'https://vendor.invalid/s/9'], 'chrome-error://chromewebdata/', ["Failed to read the 'localStorage' property from 'Window': Access is denied for this document."])
+Task was destroyed but it is pending!
+task: <Task pending name='Task-2320' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+PASS 8 browser back: request is held 
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+FAIL 8 browser back: late reply never navigates or opens the handoff (['https://vendor.invalid/s/9', 'https://vendor.invalid/s/9'], 'chrome-error://chromewebdata/', ["Failed to read the 'localStorage' property from 'Window': Access is denied for this document."])
+PASS 8 hash route change: request is held 
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+FAIL 8 hash route change: late reply never navigates or opens the handoff (['https://vendor.invalid/s/9', 'https://vendor.invalid/s/9'], 'chrome-error://chromewebdata/', ["Failed to read the 'localStorage' property from 'Window': Access is denied for this document."])
+PASS 8 sign-out: request is held 
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+FAIL 8 sign-out: late reply never navigates or opens the handoff (['https://vendor.invalid/s/9', 'https://vendor.invalid/s/9'], 'chrome-error://chromewebdata/', ["Failed to read the 'localStorage' property from 'Window': Access is denied for this document."])
+PASS 8 desktop Back: request is held 
+PASS 8 desktop Back: late reply never navigates or opens the handoff ([], 'http://127.0.0.1:8752/rides', [])
+SUMMARY 21 / 35
