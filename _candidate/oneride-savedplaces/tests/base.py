@@ -1,6 +1,6 @@
 import json,re,sys,os,mimetypes,time,base64,threading,http.server,socketserver
 from playwright.sync_api import sync_playwright
-ROOT=os.environ.get('ROOT','/tmp/rf10/app'); OVER=os.environ.get('OVER',''); MAPS=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'maps11.js')).read()
+ROOT=os.environ.get('ROOT','/tmp/rf10/app'); OVER=os.environ.get('OVER',''); MAPS=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),os.environ.get('MAPSFILE','maps11.js'))).read()
 UID="11111111-1111-4111-8111-111111111111"; D1="22222222-2222-4222-8222-222222222222"; D2="33333333-3333-4333-8333-333333333333"
 def b64(o): return base64.urlsafe_b64encode(json.dumps(o).encode()).rstrip(b'=').decode()
 JWT=b64({"alg":"HS256","typ":"JWT"})+"."+b64({"sub":UID,"role":"authenticated","aud":"authenticated","exp":4102444800,"email":"t@example.com"})+".sig"
