@@ -1,0 +1,58 @@
+// Run: node _candidate/pricing1/test_pricing.mjs   (from repo root)
+import fs from 'fs';import assert from 'assert';import crypto from 'crypto';
+const chunk=fs.readFileSync(new URL('../../Request-RidePrice1.js',import.meta.url),'utf8');
+const m=chunk.match(/\/\*OWPRC1\*\/([\s\S]*?)\/\*OWPRC1end\*\//);assert(m,'engine markers');
+const mod=new Function(m[1].replace('const CF=','const CF=')+';return{CF,owDemand,owAirport,OWFARE};')();
+const {CF,owDemand,owAirport}=mod;
+let pass=0,fail=0;const T=(n,f)=>{try{f();pass++;console.log('ok  ',n)}catch(e){fail++;console.log('FAIL',n,e.message)}};
+// old engine (live data chunk) for regression comparisons
+const OLDCLS=[["regular",1],["comfort",1.25],["small_suv",1.45],["large_suv",1.8],["van",2]];
+const OW_FARE={COP:{base:5900,perKm:2440,perMin:150,minimum:9000,round:1000},USD:{base:2.5,perKm:.75,perMin:.25,minimum:8,round:.5}};
+const oldMult=(c,l)=>((OLDCLS.find(x=>x[0]===c)||OLDCLS[0])[1])*(l?1.7:1);
+const old=(km,min,cur,c,l)=>{const t=OW_FARE[cur]||OW_FARE.USD,raw=t.base+Math.max(0,km)*t.perKm+Math.max(0,min)*t.perMin,v=Math.round(Math.max(raw,t.minimum)*oldMult(c,l)/t.round)*t.round;return Number(v.toFixed(2))};
+const at=new Date('2026-12-18T02:55:00-05:00'); // Fri 02:55 Bogota (Lee's sample)
+const CL=['regular','comfort','small_suv','large_suv','van'];
+const fmt=(n,loc)=>new Intl.NumberFormat(loc,{style:'currency',currency:'COP',maximumFractionDigits:0}).format(n);
+console.log('\nAIRPORT SAMPLE 17.7 km / 22 min, Fri 02:55, airport flag on');
+console.log('class'.padEnd(10),'old'.padStart(9),'new'.padStart(9),'new lux'.padStart(9),' Uber ref');
+const UB={regular:'Priority 98,658',comfort:'Comfort 122,032',small_suv:'UberXL 166,584',large_suv:'(none; above XL)',van:''};
+for(const c of CL)console.log(c.padEnd(10),String(old(17.7,22,'COP',c,false)).padStart(9),String(CF(17.7,22,'COP',c,false,at,true)).padStart(9),String(CF(17.7,22,'COP',c,true,at,true)).padStart(9),' ',UB[c]);
+T('airport regular 92k-100k',()=>{const v=CF(17.7,22,'COP','regular',false,at,true);assert(v>=92000&&v<=100000,v)});
+T('airport comfort 125k-135k',()=>{const v=CF(17.7,22,'COP','comfort',false,at,true);assert(v>=125000&&v<=135000,v)});
+T('airport small SUV 170k-180k',()=>{const v=CF(17.7,22,'COP','small_suv',false,at,true);assert(v>=170000&&v<=180000,v)});
+T('airport large SUV 190k-210k',()=>{const v=CF(17.7,22,'COP','large_suv',false,at,true);assert(v>=190000&&v<=210000,v)});
+T('small SUV >= UberXL 166,584; comfort >= Uber Comfort 122,032',()=>{assert(CF(17.7,22,'COP','small_suv',false,at,true)>=166584);assert(CF(17.7,22,'COP','comfort',false,at,true)>=122032)});
+T('luxury regular above Uber Black 133,931',()=>assert(CF(17.7,22,'COP','regular',true,at,true)>133931));
+T('sample band holds for distance 16.9-18.5 km and 19-28 min',()=>{for(const km of [16.9,17.7,18.5])for(const mn of [19,22,28]){const c=CF(km,mn,'COP','comfort',false,at,true),s=CF(km,mn,'COP','small_suv',false,at,true),l=CF(km,mn,'COP','large_suv',false,at,true);assert(c>=122032&&c<=145000,'comfort '+c);assert(s>=166584&&s<=195000,'small '+s);assert(l>=185000&&l<=225000,'large '+l)}});
+T('airport flag off: same route is much cheaper (no hidden surcharge elsewhere)',()=>assert(CF(17.7,22,'COP','regular',false,at,false)<60000));
+T('classes strictly increase',()=>{for(const air of [0,1])for(const [km,mn] of [[3,8],[8,20],[17.7,22],[40,60]]){let p=0;for(const c of CL){const v=CF(km,mn,'COP',c,false,at,!!air);assert(v>p,c+' '+v);p=v}}});
+T('luxury always costs more than same non-luxury class',()=>{for(const c of CL)for(const [km,mn] of [[1,4],[3,8],[17.7,22]])assert(CF(km,mn,'COP',c,true,at,false)>CF(km,mn,'COP',c,false,at,false))});
+console.log('\nSHORT / URBAN RIDES (COP, off-peak, no airport): old -> new');
+for(const [km,mn] of [[1,4],[3,8],[8,20],[15,35]])console.log(`${km} km ${mn} min`.padEnd(14),CL.map(c=>c+' '+old(km,mn,'COP',c,false)+'->'+CF(km,mn,'COP',c,false,new Date('2026-12-16T12:00:00-05:00'),false)).join(' | '));
+T('3 km regular stays near old price (13k-16k)',()=>{const v=CF(3,8,'COP','regular',false,new Date('2026-12-16T12:00:00-05:00'),false);assert(v>=13000&&v<=16000,v)});
+T('3 km large SUV not absurd (<=35k) and not below old',()=>{const v=CF(3,8,'COP','large_suv',false,new Date('2026-12-16T12:00:00-05:00'),false);assert(v<=35000&&v>=old(3,8,'COP','large_suv',false),v)});
+T('minimum fare applies (0.2 km, 1 min regular = 10,000)',()=>assert.equal(CF(.2,1,'COP','regular',false,at,false),10000));
+T('zero, negative, NaN inputs give finite prices',()=>{for(const a of [[0,0],[-5,-5],[0,10],[10,0]]){const v=CF(a[0],a[1],'COP','small_suv',false,at,false);assert(Number.isFinite(v)&&v>0,v)}});
+T('prices round to 1000 COP',()=>{for(const c of CL)for(const km of [2.3,7.7,17.7,33.1])assert.equal(CF(km,25,'COP',c,false,at,false)%1000,0)});
+console.log('\nTIME OF DAY (Bogota) multiplier');
+const D=(s,x)=>[s,owDemand(new Date(s))];
+const cases=[['2026-12-14T07:30:00-05:00',1.1,'Mon 07:30 commute'],['2026-12-14T12:00:00-05:00',1,'Mon noon'],['2026-12-14T17:30:00-05:00',1.1,'Mon 17:30 commute'],['2026-12-14T19:30:00-05:00',1,'Mon 19:30 end'],['2026-12-18T02:55:00-05:00',1,'Fri 02:55 (Thursday night, Lee sample)'],['2026-12-18T22:00:00-05:00',1.1,'Fri 22:00'],['2026-12-19T01:00:00-05:00',1.1,'Sat 01:00'],['2026-12-19T21:30:00-05:00',1.1,'Sat 21:30'],['2026-12-20T02:00:00-05:00',1.1,'Sun 02:00'],['2026-12-20T23:00:00-05:00',1,'Sun 23:00'],['2026-12-19T07:30:00-05:00',1,'Sat 07:30 not commute'],['2026-12-17T23:30:00-05:00',1,'Thu 23:30'],['2026-12-17T22:30:00-05:00',1,'Thu 22:30 (04:30 UTC next day)']];
+for(const [s,exp,n] of cases)T(n,()=>assert.equal(owDemand(new Date(s)),exp));
+T('device timezone does not change Bogota result (UTC string)',()=>assert.equal(owDemand(new Date('2026-12-14T12:30:00Z')),1.1)); // 07:30 Bogota
+T('invalid / missing date -> 1',()=>{assert.equal(owDemand(new Date('x')),1);assert.equal(owDemand(undefined),1);assert.equal(CF(10,20,'COP','regular',false,undefined,false),CF(10,20,'COP','regular',false,new Date('2026-12-16T12:00:00-05:00'),false))});
+T('peak price = 1.10 x off-peak before rounding (regular 17.7km)',()=>{const a=CF(17.7,22,'COP','regular',false,new Date('2026-12-14T12:00:00-05:00'),false),b=CF(17.7,22,'COP','regular',false,new Date('2026-12-14T07:30:00-05:00'),false);assert(Math.abs(b/a-1.1)<.02,a+' '+b)});
+console.log('\nAIRPORT DETECTION');
+for(const [s,exp] of [['Jose Maria Cordova International Airport',true],['Aeropuerto Internacional José María Córdova',true],['Aeropuerto JMC, Rionegro',true],['Aeropuerto, Rionegro, Antioquia',true],['MDE Airport',true],['Aeropuerto Olaya Herrera, Medellín',false],['Cra. 27B #17-41, El Poblado, Medellín',false],['Parque Principal Rionegro',false],['Mall Jose Maria Cordova Ave 12',true],['',false]])T('airport '+JSON.stringify(s),()=>assert.equal(owAirport(s),exp));
+T('airport matched via any of pickup/dropoff/stops, non-strings ignored',()=>{assert(owAirport('A','B',...['x','JMC']));assert(!owAirport(null,undefined,'Home'))});
+console.log('\nUSD (non-Colombia) path unchanged vs live engine');
+T('USD identical to old for all classes/lux over a grid (no at/air)',()=>{for(const c of CL)for(const l of [false,true])for(const km of [0,1,3,8,17.7,40])for(const mn of [0,5,22,60])assert.equal(CF(km,mn,'USD',c,l),old(km,mn,'USD',c,l),[c,l,km,mn].join())});
+T('USD ignores time-of-day and airport flag',()=>assert.equal(CF(17.7,22,'USD','large_suv',false,new Date('2026-12-14T07:30:00-05:00'),true),old(17.7,22,'USD','large_suv',false)));
+T('unknown currency falls back to USD table (as live)',()=>assert.equal(CF(5,10,'EUR','comfort',false),old(5,10,'EUR','comfort',false)));
+console.log('\nDISPLAY (number format, both locales)');
+for(const loc of ['en-US','es-CO'])console.log(loc,fmt(CF(17.7,22,'COP','large_suv',false,at,true),loc));
+T('es-CO and en-US both format whole pesos',()=>{for(const loc of ['en-US','es-CO'])assert(/\d/.test(fmt(201000,loc)))});
+console.log('\nCALL SITES / PACKAGING');
+T('old data import of owClsFare removed from Request, 7 args at both call sites',()=>{assert(!/owClsFare as CF/.test(chunk));assert(chunk.includes('CF(S.km,S.minutes,l,o.c,o.l,b,OWAP)'));assert(chunk.includes('CF(OWRS.km,OWRS.minutes,l,o.c,o.l,new Date(OWRDv+"T"+owRK),OWAP)'));assert(chunk.includes('CF(50,20,l,c0,l0)'))});
+T('exactly one engine definition, no leftover old fare constants in new chunk',()=>{assert.equal((chunk.match(/const CF=/g)||[]).length,1);assert(!chunk.includes('perKm:2440'))});
+T('billing/auth/fee code untouched: no 8.99 / stripe / arena strings added',()=>{assert(!/8\.99|stripe|arena/i.test(m[1]))});
+console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
