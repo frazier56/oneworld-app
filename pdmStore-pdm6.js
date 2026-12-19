@@ -198,7 +198,16 @@ function opRead(uid) {
   } catch {
     return { unavailable: true };
   }
-  if (raw == null) return { rec: null };
+  if (raw == null) {
+    // "empty" is only believed after a second read (a one-off null from a flaky storage must not look like "no operation").
+    // Storage is still the ONLY source: nothing from this page's memory is ever used to fill an empty read.
+    try {
+      raw = localStorage.getItem(OPK(uid));
+    } catch {
+      return { unavailable: true };
+    }
+    if (raw == null) return { rec: null };
+  }
   try {
     const v = JSON.parse(raw);
     if (v && v.v === 3 && typeof v.op === "string" && v.body && typeof v.fp === "string" && Number.isFinite(v.at)) {
