@@ -146,6 +146,11 @@ process.on('exit',c=>{if(!finished){const bad=T.filter(t=>!t.p);console.log(T.ma
    const n0=cr(W).length;g.release();const r=await p;
    ck('S11a newer record from another tab kept, edited draft not sent over it',stored(W)&&y&&stored(W).op===y.op&&cr(W).length===n0&&r.err&&r.err.owPdmPending,{why:r.err&&r.err.owPdmPending,added:cr(W).length-n0});
  }
+ // ---- S13 two tabs replay the SAME op at once: server is idempotent per op, both get the same ride, one committed
+ { const W=server();W.createMode='503';const T1=W.tab(),T2=W.tab();await go(W,T1,draft(W));W.createMode='ok';
+   const [a,b]=await Promise.all([T1.api.pdmResolve(U),T2.api.pdmResolve(U)]);
+   ck('S13 same op resolved from two tabs: one committed ride, same id both, record gone',W.committed.size===1&&a.state==='created'&&b.state==='created'&&a.id===b.id&&!W.data.has(K),{a:a.state,b:b.state,n:W.committed.size});
+ }
  // ---- S12 unchanged behaviours replayed: reserve success clears its own sel/intent; refusal clears only its own op
  { const W=server();const T1=W.tab();T1.api.pdmSelWrite(U,{ref:'ref-1',until:W.now+6e4,name:'n'});T1.api.pdmIntentWrite(U,'n');const r=await go(W,T1,draft(W));
    ck('S12a success: ride, op cleared, selection+intent consumed',r.id==='REQ-0'&&!W.data.has(K)&&!T1.api.pdmSelPeek(U)&&!T1.api.pdmIntentPeek(U),{});
