@@ -18,6 +18,16 @@ export function isFlagOn() {
   try { return localStorage.getItem("ow:std") === "1"; } catch { return false; }
 }
 
+/* STD6: every awaited network call is raced against a timer, so a call that never answers fails after 15 s
+   and can never leave a spinner or a busy flag stuck. */
+const TO_MS = 15000;
+function withTO(p, ms) {
+  let t;
+  const to = new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error("timeout"), { code: "OWTIMEOUT" })), ms || TO_MS); });
+  return Promise.race([Promise.resolve(p), to]).finally(() => clearTimeout(t));
+}
+function isTimeout(e) { return !!e && (e.code === "OWTIMEOUT" || /timeout/i.test(String(e.message || ""))); }
+
 /* ---- error reading helpers (never throw) ---- */
 function errText(e) { return String((e && (e.message || e.code || e.details)) || e || ""); }
 function isMissing(e) {
@@ -28,7 +38,7 @@ function isTooLate(e) { return /55000|too_late/i.test(errText(e) + " " + String(
 
 /* ---- save comfort (exported so the request form can reuse it later) ---- */
 export async function saveComfort(rideId, temp, music, talk) {
-  const r = await OWSB.rpc("ride_request_set_comfort", { p_request: rideId, p_temp: temp, p_music: music, p_talk: talk });
+  const r = await withTO(OWSB.rpc("ride_request_set_comfort", { p_request: rideId, p_temp: temp, p_music: music, p_talk: talk }));
   if (r.error) throw r.error;
   return r.data;
 }
@@ -53,7 +63,8 @@ function Seg({ name, title, opts, value, onPick, lang, disabled }) {
 /* ================= rider: comfort picker ================= */
 function ComfortPicker({ ride, lang, onChanged }) {
   const id = ride.id;
-  const [st, setSt] = m.useState("load"); // load | ready | hidden
+  const [st, setSt] = m.useState("load"); // load | ready | hidden | fail
+  const [tick, setTick] = m.useState(0);
   const [saved, setSaved] = m.useState(null);
   const [v, setV] = m.useState({ t: "any", m: "any", k: "any" });
   const [busy, setBusy] = m.useState(false);
@@ -63,17 +74,23 @@ function ComfortPicker({ ride, lang, onChanged }) {
   m.useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   m.useEffect(() => {
     let dead = false; setSt("load");
-    Promise.resolve(OWSB.from("ride_requests").select("comfort_temp,comfort_music,comfort_talk").eq("id", id).maybeSingle())
+    withTO(OWSB.from("ride_requests").select("comfort_temp,comfort_music,comfort_talk").eq("id", id).maybeSingle())
       .then((r) => {
         if (dead) return;
-        if (r.error || !r.data) { setSt(r.error && !isMissing(r.error) ? "ready" : "hidden"); if (r.error && !isMissing(r.error)) setSaved({ t: "any", m: "any", k: "any" }); return; }
+        if (r.error || !r.data) { setSt(r.error && !isMissing(r.error) ? "fail" : "hidden"); return; }
         const s = { t: r.data.comfort_temp || "any", m: r.data.comfort_music || "any", k: r.data.comfort_talk || "any" };
         setSaved(s); setV(s); setSt("ready");
-      }, () => { if (!dead) { setSaved({ t: "any", m: "any", k: "any" }); setSt("ready"); } });
+      }, () => { if (!dead) setSt("fail"); });
     return () => { dead = true; };
-  }, [id]);
+  }, [id, tick]);
   if (st === "load") return a.jsx("div", { className: BOX, style: { ...BOXS, minHeight: 56 }, "data-ow": "std-comfort-loading", "aria-busy": "true", children: a.jsx("div", { className: "ow-shimmer", style: { height: 24, borderRadius: 8 } }) });
   if (st === "hidden") return null;
+  /* A failed or timed-out read must not show defaults the rider could save over real choices: offer Retry instead. */
+  if (st === "fail") return a.jsxs("section", { className: BOX, style: BOXS, "data-ow": "std-comfort-fail", children: [
+    a.jsx("h3", { style: HEAD, children: T(lang, "Your ride, your way", "Tu viaje, a tu manera") }),
+    a.jsx("p", { role: "status", style: NOTE, children: T(lang, "Couldn't load your preferences. Check your connection and try again.", "No se pudieron cargar tus preferencias. Revisa tu conexión e inténtalo otra vez.") }),
+    a.jsx("button", { type: "button", "data-ow": "std-comfort-retry", className: "ow-tap min-h-[44px] w-full rounded-xl py-3 text-[14px] font-bold", style: { ...ON, marginTop: 10 }, onClick: () => { setSt("load"); setTick((x) => x + 1); }, children: T(lang, "Try again", "Reintentar") }),
+  ] });
   const dirty = !saved || v.t !== saved.t || v.m !== saved.m || v.k !== saved.k;
   const save = async () => {
     if (lock.current || !dirty) return;
@@ -112,7 +129,7 @@ function DriverComfort({ ride, lang }) {
   const [d, setD] = m.useState(undefined);
   m.useEffect(() => {
     let dead = false; setD(undefined);
-    Promise.resolve(OWSB.from("ride_requests").select("comfort_temp,comfort_music,comfort_talk").eq("id", id).maybeSingle())
+    withTO(OWSB.from("ride_requests").select("comfort_temp,comfort_music,comfort_talk").eq("id", id).maybeSingle())
       .then((r) => { if (!dead) setD(r.error || !r.data ? null : { t: r.data.comfort_temp || "any", m: r.data.comfort_music || "any", k: r.data.comfort_talk || "any" }); }, () => { if (!dead) setD(null); });
     return () => { dead = true; };
   }, [id, ride.status]);
@@ -148,7 +165,7 @@ function Review({ ride, lang }) {
   m.useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
   m.useEffect(() => {
     let dead = false; setSt("load");
-    Promise.resolve(OWSB.from("ride_trip_reviews").select("clean,temp_ok,driving,talk_ok").eq("request_id", id).maybeSingle())
+    withTO(OWSB.from("ride_trip_reviews").select("clean,temp_ok,driving,talk_ok").eq("request_id", id).maybeSingle())
       .then((x) => {
         if (dead) return;
         if (x.error) { setSt(isMissing(x.error) ? "hidden" : "form"); return; }
@@ -167,11 +184,11 @@ function Review({ ride, lang }) {
     if (lock.current || !ready) return;
     lock.current = true; setBusy(true); setMsg(null);
     try {
-      const x = await OWSB.rpc("ride_trip_review_submit", { p_request: id, p_clean: r.clean, p_temp: r.temp, p_driving: r.driving, p_talk: r.talk });
+      const x = await withTO(OWSB.rpc("ride_trip_review_submit", { p_request: id, p_clean: r.clean, p_temp: r.temp, p_driving: r.driving, p_talk: r.talk }));
       if (x.error) throw x.error;
       if (live.current) setSt("done");
     } catch (e) {
-      if (live.current) setMsg(isMissing(e) ? "na" : /not.?completed|55000/i.test(errText(e)) ? "early" : "err");
+      if (live.current) setMsg(isTimeout(e) ? "err" : isMissing(e) ? "na" : /not.?completed|55000/i.test(errText(e)) ? "early" : /rating_required|22023/i.test(errText(e) + " " + String((e && e.code) || "")) ? "rate" : "err");
     } finally { lock.current = false; if (live.current) setBusy(false); }
   };
   return a.jsxs("section", { className: BOX, style: BOXS, "data-ow": "std-review", "aria-label": T(lang, "Rate your ride", "Califica tu viaje"), children: [
@@ -191,6 +208,7 @@ function Review({ ride, lang }) {
     msg && a.jsx("p", { role: "status", "data-ow": "std-review-msg", style: NOTE, children:
       msg === "na" ? T(lang, "Reviews aren't available yet.", "Las reseñas aún no están disponibles.")
       : msg === "early" ? T(lang, "You can review once the ride is finished.", "Podrás calificar cuando termine el viaje.")
+      : msg === "rate" ? T(lang, "Pick a rating from 1 to 5 on every line, then tap Send.", "Elige una calificación de 1 a 5 en cada línea y toca Enviar.")
       : T(lang, "Couldn't send. Your ratings are kept. Tap Send again.", "No se pudo enviar. Tus calificaciones se conservan. Toca Enviar otra vez.") }),
   ] });
 }
