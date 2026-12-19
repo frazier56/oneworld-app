@@ -1,0 +1,130 @@
+PASS en390 R1 panel title
+PASS en390 R1 no-fee line
+PASS en390 R1 five methods
+PASS en390 R1 two open links (PayPal, Wise)
+PASS en390 R1 COP paypal link no amount, https
+PASS en390 R1 links open new tab safely
+PASS en390 R1 original direct section still there
+PASS en390 R1 no payment-received button for rider
+PASS en390 R1 copy shows Copied
+PASS en390 R1 clipboard has nequi number
+PASS en390 R1 no horizontal scroll
+PASS en390 D1 record panel
+PASS en390 D1 button label
+PASS en390 D1 disabled until method picked
+PASS en390 D1 seven method chips
+PASS en390 D1 enabled after pick
+PASS en390 D1 double/triple tap sends ONE record
+PASS en390 D1 busy while in flight
+PASS en390 D1 shows Paid after record
+PASS en390 D1 record panel gone
+PASS en390 D1 after reload still Paid (no second record)
+PASS en390 D1 no horizontal scroll
+PASS en390 R-PAID before: panel
+FAIL en390 R-PAID after focus: Paid chip :: 
+PASS en390 R-PAID methods panel gone
+PASS en390 R-PAID original Pay-directly section gone
+PASS en390 R-PAID no horizontal scroll
+PASS en320 R1 panel title
+PASS en320 R1 no-fee line
+PASS en320 R1 five methods
+PASS en320 R1 two open links (PayPal, Wise)
+PASS en320 R1 COP paypal link no amount, https
+PASS en320 R1 links open new tab safely
+PASS en320 R1 original direct section still there
+PASS en320 R1 no payment-received button for rider
+PASS en320 R1 copy shows Copied
+PASS en320 R1 clipboard has nequi number
+PASS en320 R1 no horizontal scroll
+PASS en320 D1 record panel
+PASS en320 D1 button label
+PASS en320 D1 disabled until method picked
+PASS en320 D1 seven method chips
+PASS en320 D1 enabled after pick
+PASS en320 D1 double/triple tap sends ONE record
+PASS en320 D1 busy while in flight
+PASS en320 D1 shows Paid after record
+PASS en320 D1 record panel gone
+PASS en320 D1 after reload still Paid (no second record)
+PASS en320 D1 no horizontal scroll
+PASS en320 R-PAID before: panel
+FAIL en320 R-PAID after focus: Paid chip :: 
+PASS en320 R-PAID methods panel gone
+PASS en320 R-PAID original Pay-directly section gone
+PASS en320 R-PAID no horizontal scroll
+PASS es390 R1 panel title
+PASS es390 R1 no-fee line
+PASS es390 R1 five methods
+PASS es390 R1 two open links (PayPal, Wise)
+PASS es390 R1 COP paypal link no amount, https
+PASS es390 R1 links open new tab safely
+PASS es390 R1 original direct section still there
+PASS es390 R1 no payment-received button for rider
+PASS es390 R1 copy shows Copied
+PASS es390 R1 clipboard has nequi number
+PASS es390 R1 no horizontal scroll
+PASS es390 D1 record panel
+PASS es390 D1 button label
+PASS es390 D1 disabled until method picked
+PASS es390 D1 seven method chips
+PASS es390 D1 enabled after pick
+PASS es390 D1 double/triple tap sends ONE record
+PASS es390 D1 busy while in flight
+PASS es390 D1 shows Paid after record
+PASS es390 D1 record panel gone
+PASS es390 D1 after reload still Paid (no second record)
+PASS es390 D1 no horizontal scroll
+PASS es390 R-PAID before: panel
+PASS es390 R-PAID after focus: Paid chip
+PASS es390 R-PAID methods panel gone
+PASS es390 R-PAID original Pay-directly section gone
+PASS es390 R-PAID no horizontal scroll
+PASS es320 R1 panel title
+PASS es320 R1 no-fee line
+PASS es320 R1 five methods
+PASS es320 R1 two open links (PayPal, Wise)
+PASS es320 R1 COP paypal link no amount, https
+PASS es320 R1 links open new tab safely
+PASS es320 R1 original direct section still there
+PASS es320 R1 no payment-received button for rider
+PASS es320 R1 copy shows Copied
+PASS es320 R1 clipboard has nequi number
+PASS es320 R1 no horizontal scroll
+PASS es320 D1 record panel
+PASS es320 D1 button label
+PASS es320 D1 disabled until method picked
+PASS es320 D1 seven method chips
+PASS es320 D1 enabled after pick
+PASS es320 D1 double/triple tap sends ONE record
+PASS es320 D1 busy while in flight
+PASS es320 D1 shows Paid after record
+PASS es320 D1 record panel gone
+PASS es320 D1 after reload still Paid (no second record)
+PASS es320 D1 no horizontal scroll
+PASS es320 R-PAID before: panel
+FAIL es320 R-PAID after focus: Paid chip :: neRide
+VIAJES PRIVADOS, PRECIO ACORDADO
+ES
+Toque para ver ideas
+Cargando
+PASS es320 R-PAID methods panel gone
+PASS es320 R-PAID original Pay-directly section gone
+PASS es320 R-PAID no horizontal scroll
+PASS en390 R-USD paypal link carries 20USD
+PASS en390 R-EVIL hostile PayPal/Wise handles never rendered
+PASS en390 R-EVIL valid zelle still shown
+PASS en390 R-NONE message
+PASS es390 R-NONE message
+PASS en390 D-FAIL error shown, still unpaid
+PASS en390 D-FAIL button usable again, choice kept
+PASS en390 D-FAIL retry works
+PASS en390 D-LOSE response lost: not claimed saved by the client unless the read confirms
+PASS en390 D-LOSE ends Paid with the FIRST method (server keeps first)
+PASS en390 D-LOSE exactly one stored record
+PASS en390 D-BOOKED no record panel before start
+PASS en390 ABSENT server without functions: nothing new shown
+PASS en390 ABSENT server without functions: nothing new shown
+PASS en390 CANCELLED nothing shown
+PASS en390 NON-DIRECT (card/wompi) ride untouched
+RESULT 121 / 124
+finished

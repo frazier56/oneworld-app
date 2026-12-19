@@ -1,0 +1,36 @@
+PASS en390 P1 ride payout offers all five
+PASS en390 P1 optional/no-fee note
+PASS en390 P1 no horizontal scroll
+PASS en390 P2 bad Nequi number: Save disabled
+PASS en390 P2 good Nequi number enables Save
+PASS en390 P2 saved as nequi 3001234567
+PASS en390 P3 hostile PayPal link rejected (Save disabled)
+PASS en390 P3 paypal.me name accepted
+PASS en320 P1 ride payout offers all five
+PASS en320 P1 optional/no-fee note
+PASS en320 P1 no horizontal scroll
+PASS en320 P2 bad Nequi number: Save disabled
+PASS en320 P2 good Nequi number enables Save
+PASS en320 P2 saved as nequi 3001234567
+PASS en320 P3 hostile PayPal link rejected (Save disabled)
+PASS en320 P3 paypal.me name accepted
+PASS es390 P1 ride payout offers all five
+PASS es390 P1 optional/no-fee note
+PASS es390 P1 no horizontal scroll
+PASS es390 P2 bad Nequi number: Save disabled
+PASS es390 P2 good Nequi number enables Save
+PASS es390 P2 saved as nequi 3001234567
+PASS es390 P3 hostile PayPal link rejected (Save disabled)
+PASS es390 P3 paypal.me name accepted
+PASS es320 P1 ride payout offers all five
+PASS es320 P1 optional/no-fee note
+PASS es320 P1 no horizontal scroll
+PASS es320 P2 bad Nequi number: Save disabled
+PASS es320 P2 good Nequi number enables Save
+PASS es320 P2 saved as nequi 3001234567
+PASS es320 P3 hostile PayPal link rejected (Save disabled)
+PASS es320 P3 paypal.me name accepted
+PASS en390 P4 events payout unchanged: no PayPal/Wise/Nequi add buttons
+PASS en390 P4 events payout unchanged: no PayPal/Wise/Nequi add buttons
+PASS en390 P5 saved PayPal shows name + Remove
+RESULT 35 / 35
