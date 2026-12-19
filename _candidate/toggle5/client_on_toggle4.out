@@ -1,17 +1,34 @@
-node:fs:440
-    return binding.readFileUtf8(path, stringToFlags(options.flag));
-                   ^
-
-Error: ENOENT: no such file or directory, open '../Wallet-G5E1eQwF-pc4-tp4.js'
-    at Object.readFileSync (node:fs:440:20)
-    at file:///home/claude/t5/app/_candidate/toggle5/client_test.mjs:4:14
-    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '../Wallet-G5E1eQwF-pc4-tp4.js'
-}
-
-Node.js v22.23.5
+FAIL Q1 storage quota: zero wallet_set_method_role dispatch  -- writes=1
+FAIL Q1 storage quota: returns "storage" (localized recovery path)  -- ok
+FAIL Q1 no server mutation
+FAIL Q2 silent write drop (setItem no-ops): zero dispatch  -- ok writes=1
+FAIL Q3 storage unreadable: zero dispatch  -- ok
+PASS L1 lost ACK -> unknown, durable record kept  -- unknown
+PASS L1 reload retry reuses SAME op id (no second ID)  -- ops=ed7c,ed7c
+PASS L1 replay side-effect free (applied once)  -- ok applied=1
+PASS L1 record cleared after definite outcome
+FAIL E 40P01 is retryable: "unknown" and durable record kept  -- rejected
+FAIL E 40001 is retryable: "unknown" and durable record kept  -- rejected
+FAIL E 55P03 is retryable: "unknown" and durable record kept  -- rejected
+FAIL E 57014 is retryable: "unknown" and durable record kept  -- rejected
+FAIL E 53300 is retryable: "unknown" and durable record kept  -- rejected
+FAIL E 08006 is retryable: "unknown" and durable record kept  -- rejected
+PASS E 22023 definite rejection still "rejected", record cleared  -- rejected
+FAIL B1 busy x2 then applied: result ok  -- unknown
+FAIL B1 all dispatches reuse the same op id and revision  -- 1
+PASS B2 busy persists: "unknown" with durable record (Retry reachable)  -- unknown
+PASS N1 snapshot 503: unknown, zero write, no record  -- unknown
+FAIL V1 record stamped for another account never dispatched  -- 1111
+PASS V2 corrupt record replaced by a verified new intent, one dispatch  -- ok
+PASS V3 invalid-shape record (bad op id) never dispatched as-is  -- ok
+FAIL V4 corrupt record + storage cannot save: zero dispatch  -- ok
+FAIL X1 expired intent + status check 503: unknown, record kept, zero write, no second id  -- ok
+FAIL X2 expired same-switch intent verified, cleared, NOT re-sent ("conflict": choose again), zero write  -- ok
+PASS X3 expired other-switch intent verified+cleared, new deliberate toggle proceeds with a new op  -- ok
+PASS K1 applied, cleanup fails: result ok, one apply  -- ok
+FAIL K2 deliberate re-toggle after failed cleanup uses a NEW op (not a stale replay)  -- applied=1 r=ok
+PASS K3 after reload with undeleted completed record, Retry replays side-effect-free  -- ok applied=1
+FAIL P1 selected set (primary/secondary) sent for server-side validation
+PASS P2 older server without p_expected: retried same op without it, applies once  -- ok
+PASS P3 promote to primary still works  -- ok
+== TOGGLE4-chunk: 14 passed, 19 failed of 33
