@@ -1,0 +1,5 @@
+# CarFlow6 (on main 4bf77666, payoutclean2 + drvqr1)
+Only the Car5 changes, re-applied on current main. Host swaps Home-ColorUs.js -> Home-Car6.js and Vehicle-YEEyl0E6.js -> Vehicle-Car6.js (2 places each) plus build stamp 20261218999500-carflow6. All previously issued lazy files kept.
+Issue 1 (Vehicle-Car6 send): both entry points (sendPackage, sendDraft) capture displayed files + signature + read revision (revR) into the op; send() hands that revision to owAttSet instead of the stale owDraftRev memo; on "stale" the visible snapshot is refreshed with pull() before retry ("nodraft" keeps the message and the display).
+Issue 2 (owSaveCar): a positive receipt is judged by a separate canonical owner read: same id -> ok (Saved); other row -> other (latest car, note, no Saved); empty -> absent (Add enabled); read failed -> unconfirmed (writes held behind read-only Check again, form inert; Check again resolves to Saved / other car / Add).
+Tests: tests/ (t9 = issue 2, t10 = issue 1, t1-t8 = Car5 regressions, chunks.py = GET status). Run with a server on OWPORT serving the tree (serve_cf6.py PORT TREE).
