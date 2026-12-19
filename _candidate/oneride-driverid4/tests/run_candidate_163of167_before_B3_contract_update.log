@@ -1,0 +1,204 @@
+PASS 1a gate off: no card, no status read, car page ok gate=1 stat=0
+PASS 1b gate read 503: card hidden, no status read 
+PASS 1c guest en: no card, no gate read, no status request, no ID error text gate=0 stat=0 url=http://127.0.0.1:8743/rides/vehicle
+PASS 1c guest es: no card, no gate read, no status request, no ID error text gate=0 stat=0 url=http://127.0.0.1:8743/rides/vehicle
+PASS 2 en start (None) 'photo of your id and a selfie\n\nconfirm who you are with a photo of you'
+PASS 2 en incomplete (created) "finish your id check\n\nyou started but didn't finish. pick up where you"
+PASS 2 en pending (submitted) "in review\nwe're checking your id\n\nyou sent it. we're waiting for the d"
+PASS 2 en pending (review) "in review\nwe're checking your id\n\nyou sent it. we're waiting for the d"
+PASS 2 en pending (approved) "in review\nwe're checking your id\n\nyou sent it. we're waiting for the d"
+PASS 2 en declined (declined) "the id check didn't pass\n\nwe couldn't confirm your id from that attemp"
+PASS 2 en retry (resubmission_requested) "please do the id check again\n\nthe photos weren't clear or the session "
+PASS 2 en retry (expired) "please do the id check again\n\nthe photos weren't clear or the session "
+PASS 2 en retry (abandoned) "please do the id check again\n\nthe photos weren't clear or the session "
+PASS 2 en verified (approved) 'id verified\nyour id is verified\n\nnothing more to do here. next, add yo'
+PASS 2 es start (None) 'foto de su documento y una selfie\n\nconfirme quién es con una foto de s'
+PASS 2 es incomplete (created) 'termine su verificación\n\nempezó pero no terminó. continúe donde se que'
+PASS 2 es pending (submitted) 'en revisión\nestamos revisando su identificación\n\nya la envió. esperamo'
+PASS 2 es pending (review) 'en revisión\nestamos revisando su identificación\n\nya la envió. esperamo'
+PASS 2 es pending (approved) 'en revisión\nestamos revisando su identificación\n\nya la envió. esperamo'
+PASS 2 es declined (declined) 'la verificación no pasó\n\nno pudimos confirmar su identificación con es'
+PASS 2 es retry (resubmission_requested) 'haga la verificación otra vez\n\nlas fotos no se veían bien o la sesión '
+PASS 2 es retry (expired) 'haga la verificación otra vez\n\nlas fotos no se veían bien o la sesión '
+PASS 2 es retry (abandoned) 'haga la verificación otra vez\n\nlas fotos no se veían bien o la sesión '
+PASS 2 es verified (approved) 'identificación verificada\nsu identificación está verificada\n\nno tiene '
+PASS 2w es w320 dark=False start no overflow, theme 
+PASS 2w es w320 dark=False declined no overflow, theme 
+PASS 2w es w320 dark=False pending no overflow, theme 
+PASS 2w es w320 dark=False verified no overflow, theme 
+PASS 2w en w320 dark=True start no overflow, theme 
+PASS 2w en w320 dark=True declined no overflow, theme 
+PASS 2w en w320 dark=True pending no overflow, theme 
+PASS 2w en w320 dark=True verified no overflow, theme 
+PASS 2w es w390 dark=True start no overflow, theme 
+PASS 2w es w390 dark=True declined no overflow, theme 
+PASS 2w es w390 dark=True pending no overflow, theme 
+PASS 2w es w390 dark=True verified no overflow, theme 
+PASS 3a en first read 503: error state, no Verified 
+PASS 3b en retry 503 again: still error, focus kept in card on a control {'tag': 'BUTTON', 'ow': 'driver-id-retry', 'inCard': True, 'isCard': False}
+PASS 3c en retry ok -> verified, focus not dropped to body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 3a es first read 503: error state, no Verified 
+PASS 3b es retry 503 again: still error, focus kept in card on a control {'tag': 'BUTTON', 'ow': 'driver-id-retry', 'inCard': True, 'isCard': False}
+PASS 3c es retry ok -> verified, focus not dropped to body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 4a en pending: failed refresh keeps status, shows stale notice ('pending', True)
+PASS 4b en pending: focus stays on Check again {'tag': 'BUTTON', 'ow': 'driver-id-refresh', 'inCard': True, 'isCard': False}
+PASS 4c en pending: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-refresh', 'inCard': True, 'isCard': False}
+PASS 4d en pending: retry ok -> notice gone, status kept, focus not on body {'tag': 'BUTTON', 'ow': 'driver-id-refresh', 'inCard': True, 'isCard': False}
+PASS 4a en verified: failed refresh keeps status, shows stale notice ('verified', True)
+PASS 4c en verified: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-stale-retry', 'inCard': True, 'isCard': False}
+PASS 4d en verified: retry ok -> notice gone, status kept, focus not on body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 4a en declined: failed refresh keeps status, shows stale notice ('declined', True)
+PASS 4c en declined: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-stale-retry', 'inCard': True, 'isCard': False}
+PASS 4d en declined: retry ok -> notice gone, status kept, focus not on body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 4a en start: failed refresh keeps status, shows stale notice ('start', True)
+PASS 4c en start: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-stale-retry', 'inCard': True, 'isCard': False}
+PASS 4d en start: retry ok -> notice gone, status kept, focus not on body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 4a es pending: failed refresh keeps status, shows stale notice ('pending', True)
+PASS 4b es pending: focus stays on Check again {'tag': 'BUTTON', 'ow': 'driver-id-refresh', 'inCard': True, 'isCard': False}
+PASS 4c es pending: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-refresh', 'inCard': True, 'isCard': False}
+PASS 4d es pending: retry ok -> notice gone, status kept, focus not on body {'tag': 'BUTTON', 'ow': 'driver-id-refresh', 'inCard': True, 'isCard': False}
+PASS 4a es verified: failed refresh keeps status, shows stale notice ('verified', True)
+PASS 4c es verified: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-stale-retry', 'inCard': True, 'isCard': False}
+PASS 4d es verified: retry ok -> notice gone, status kept, focus not on body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 4a es declined: failed refresh keeps status, shows stale notice ('declined', True)
+PASS 4c es declined: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-stale-retry', 'inCard': True, 'isCard': False}
+PASS 4d es declined: retry ok -> notice gone, status kept, focus not on body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 4a es start: failed refresh keeps status, shows stale notice ('start', True)
+PASS 4c es start: retry still failing -> status kept, focus still in card {'tag': 'BUTTON', 'ow': 'driver-id-stale-retry', 'inCard': True, 'isCard': False}
+PASS 4d es start: retry ok -> notice gone, status kept, focus not on body {'tag': 'SECTION', 'ow': 'ride-driver-id', 'inCard': True, 'isCard': True}
+PASS 5a held read: loading, not Verified 
+PASS 5b held read lands -> verified 
+PASS 5c read hung past 12s: error, not Verified error
+INFO owner switch observed in status requests: False {'11111111-2222-3333-4444-555555555555'}
+INFO: broadcast owner switch not honoured by client in harness; falling back to sign-out check
+PASS 6c signed out: card gone None
+Task was destroyed but it is pending!
+task: <Task pending name='Task-7705' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+PASS 7a en 200 malformed url: localized retryable message, no throw, no navigation ('The identity check could not be opened. Try again.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en malformed url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a en 200 missing link: localized retryable message, no throw, no navigation ('The identity check could not be opened. Try again.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en missing link: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a en 200 non-string url: localized retryable message, no throw, no navigation ('The identity check could not be opened. Try again.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en non-string url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a en 200 javascript: url: localized retryable message, no throw, no navigation ('The identity check could not be opened. Try again.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en javascript: url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a en 200 empty url: localized retryable message, no throw, no navigation ('The identity check could not be opened. Try again.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b en empty url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7c en transport failure: message, no throw, button usable again ('The identity check could not be opened. Try again.', [])
+PASS 7a es 200 malformed url: localized retryable message, no throw, no navigation ('No se pudo abrir la verificación. Inténtelo de nuevo.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es malformed url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a es 200 missing link: localized retryable message, no throw, no navigation ('No se pudo abrir la verificación. Inténtelo de nuevo.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es missing link: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a es 200 non-string url: localized retryable message, no throw, no navigation ('No se pudo abrir la verificación. Inténtelo de nuevo.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es non-string url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a es 200 javascript: url: localized retryable message, no throw, no navigation ('No se pudo abrir la verificación. Inténtelo de nuevo.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es javascript: url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7a es 200 empty url: localized retryable message, no throw, no navigation ('No se pudo abrir la verificación. Inténtelo de nuevo.', [], [])
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS 7b es empty url: deliberate retry works (consent kept, 2 calls, vendor opened) (2, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS 7c es transport failure: message, no throw, button usable again ('No se pudo abrir la verificación. Inténtelo de nuevo.', [])
+PASS 7d verified outcome: no vendor navigation, status re-read -> verified ([], 'verified')
+PASS 7e double tap: one identity-start while in flight 1
+PASS 7f desktop valid reply: handoff panel (not a navigation) (1, [])
+PASS 8 Back link (unmount): request is held 
+PASS 8 Back link (unmount): late reply never navigates or opens the handoff ([], 'http://127.0.0.1:8743/rides', [])
+PASS 8 browser back: request is held 
+PASS 8 browser back: late reply never navigates or opens the handoff ([], 'http://127.0.0.1:8743/rides/vehicle', [])
+PASS 8 hash route change: request is held 
+PASS 8 hash route change: late reply never navigates or opens the handoff ([], 'http://127.0.0.1:8743/rides/vehicle?x=1', [])
+PASS 8 sign-out: request is held 
+PASS 8 sign-out: late reply never navigates or opens the handoff ([], 'http://127.0.0.1:8743/rides/vehicle', [])
+PASS 8 desktop Back: request is held 
+PASS 8 desktop Back: late reply never navigates or opens the handoff ([], 'http://127.0.0.1:8743/rides', [])
+PASS 9a en verified: send enabled 
+PASS 9b en verified: exactly one car submit and one app submit, sent text (1, 1, 'Sent. Your car and ride apps are being reviewed together.')
+PASS 9c en verified: ID card state untouched by the Send, identity-start never called ('verified', 'verified', 0)
+PASS 9a en start: send enabled 
+PASS 9b en start: exactly one car submit and one app submit, sent text (1, 1, 'Sent. Your car and ride apps are being reviewed together.')
+PASS 9c en start: ID card state untouched by the Send, identity-start never called ('start', 'start', 0)
+PASS 9a en declined: send enabled 
+PASS 9b en declined: exactly one car submit and one app submit, sent text (1, 1, 'Sent. Your car and ride apps are being reviewed together.')
+PASS 9c en declined: ID card state untouched by the Send, identity-start never called ('declined', 'declined', 0)
+PASS 9a es start: send enabled 
+PASS 9b es start: exactly one car submit and one app submit, sent text (1, 1, 'Enviado. Su carro y sus apps de viajes se revisan juntos.')
+PASS 9c es start: ID card state untouched by the Send, identity-start never called ('start', 'start', 0)
+PASS 9d gate off: no card, one car + one app submit, same Sent text ('Sent. Your car and ride apps are being reviewed together.',)
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS B1a en pending loaded 
+PASS B1b en press -> busy, one request ('true', 1)
+PASS B1c en held beyond 12s with ticks: settles to stale notice, button released (True, 'false', 'pending')
+PASS B1d en ticks did not stack requests (<=3 in window) 1
+PASS B1e en real Enter past the deadline starts a new check (2, 3)
+PASS B1f en immediate 503: stale kept, released 
+PASS B1g en later success clears notice 
+PASS B1a es pending loaded 
+PASS B1b es press -> busy, one request ('true', 1)
+PASS B1c es held beyond 12s with ticks: settles to stale notice, button released (True, 'false', 'pending')
+PASS B1d es ticks did not stack requests (<=3 in window) 1
+PASS B1e es real Enter past the deadline starts a new check (2, 3)
+PASS B1f es immediate 503: stale kept, released 
+PASS B1g es later success clears notice 
+PASS B1h newer reply -> declined declined
+PASS B1i late reply of the timed-out flight never shows Verified or overwrites declined declined
+PASS B1j first read held >12s: error, not Verified 
+PASS B1k Retry after the deadline recovers to verified (1, 'verified')
+Task was destroyed but it is pending!
+task: <Task pending name='Task-13878' coro=<BrowserContext._on_route() running at /usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py:267> wait_for=<Future pending cb=[Task.task_wakeup()]> cb=[Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542]>
+PASS B2 en start: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 en declined: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 en incomplete: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 en retry: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es start: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es declined: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es incomplete: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es retry: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B3a en preview + gate OFF: real card shows under Step 1, before car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3b en preview: no gate read, a "preview" note, consent + start present (0,)
+FAIL B3c en preview: old dashed placeholder gone 
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS B3d en preview: Start opens the provider link once (identity-start called once, vendor navigated) (1, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+FAIL B3e en no flag + gate OFF: nothing about ID shown, nothing read 
+PASS B3f en gate ON no flag: Step 1 is the ID card, then Step 2 car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3a es preview + gate OFF: real card shows under Step 1, before car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3b es preview: no gate read, a "preview" note, consent + start present (0,)
+FAIL B3c es preview: old dashed placeholder gone 
+PAGEERROR Failed to read the 'localStorage' property from 'Window': Access is denied for this document.
+PASS B3d es preview: Start opens the provider link once (identity-start called once, vendor navigated) (1, ['https://vendor.invalid/s/1'])
+FAIL B3e es no flag + gate OFF: nothing about ID shown, nothing read 
+PASS B3f es gate ON no flag: Step 1 is the ID card, then Step 2 car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3g guest + preview flag: no card, no status request 
+PASS B4 apply script: good input applies (0, 'ok 20261219114000-driverid4\n', {'OwDriverId-Id4.js', 'Vehicle-Id4.js'})
+PASS B4 apply script: combined Send missing -> refused, no files (1, 'APPLY_ID4 REFUSED (nothing written): anchor combined Send (must be exactly one in the input Vehicle chunk) found 0 times', set())
+PASS B4 apply script: two combined Sends -> refused, no files (1, 'APPLY_ID4 REFUSED (nothing written): anchor combined Send (must be exactly one in the input Vehicle chunk) found 2 times', set())
+PASS B4 apply script: host points at a different Vehicle chunk -> refused, no files (1, 'APPLY_ID4 REFUSED (nothing written): host references Vehicle-Car10.js 0 times (need exactly 2): host does not point at t', set())
+PASS B4 apply script: host references the chunk only once -> refused, no files (1, 'APPLY_ID4 REFUSED (nothing written): host references Vehicle-Car10.js 1 times (need exactly 2): host does not point at t', set())
+PASS B4 apply script: slot anchor missing -> refused, no files (1, 'APPLY_ID4 REFUSED (nothing written): anchor slot found 0 times (need exactly 1)\n', set())
+PASS B4 apply script: shell Q0 anchor missing -> refused, no files (1, 'APPLY_ID4 REFUSED (nothing written): anchor q0-effect found 0 times (need exactly 1)\n', set())
+PASS B4 apply script: absent input chunk name -> refused, no files (1, 'APPLY_ID4 REFUSED (nothing written): cannot read /tmp/id4t_2907l6ml/Vehicle-Nope.js: [Errno 2] No such file or directory', set())
+SUMMARY 163 / 167

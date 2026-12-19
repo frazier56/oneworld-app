@@ -1,0 +1,14 @@
+PASS B3a en preview + gate OFF: real card shows under Step 1, before car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3b en preview: no gate read, a "preview" note, consent + start present (0,)
+PASS B3c en preview: MYCAR3 "not open yet" placeholder hidden, one Step 1 heading 
+PASS B3d en preview: Start opens the provider link once (identity-start called once, vendor navigated) (1, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS B3e en no flag + gate OFF: no ID card, nothing read, MYCAR3 placeholder shown once under one Step 1 heading 
+PASS B3f en gate ON no flag: Step 1 is the ID card, then Step 2 car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3a es preview + gate OFF: real card shows under Step 1, before car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3b es preview: no gate read, a "preview" note, consent + start present (0,)
+PASS B3c es preview: MYCAR3 "not open yet" placeholder hidden, one Step 1 heading 
+PASS B3d es preview: Start opens the provider link once (identity-start called once, vendor navigated) (1, ['https://vendor.invalid/s/1', 'https://vendor.invalid/s/1'])
+PASS B3e es no flag + gate OFF: no ID card, nothing read, MYCAR3 placeholder shown once under one Step 1 heading 
+PASS B3f es gate ON no flag: Step 1 is the ID card, then Step 2 car photos ['ride-step-1', 'ride-driver-id', 'ride-step-2', 'ride-apply']
+PASS B3g guest + preview flag: no card, no status request 
+SUMMARY B3 13 / 13

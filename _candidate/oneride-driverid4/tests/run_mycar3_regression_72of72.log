@@ -1,0 +1,79 @@
+PASS A en w390 light: page title 
+PASS A en w390 light: no "My car" title 
+PASS B en w390 light: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B en w390 light: step1 placeholder honest, no card, gate off 
+PASS C en w390 light: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.055) 42%, rgba(255, 255, 255, 0) 62%), linear-gradient(140deg, rgb(92, 79, 68), rgb(56, 48, 40) 55%, rgb(32, 27, 22))|1px
+PASS G en w390 light: no horizontal overflow 
+PASS A en w390 dark: page title 
+PASS A en w390 dark: no "My car" title 
+PASS B en w390 dark: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B en w390 dark: step1 placeholder honest, no card, gate off 
+PASS C en w390 dark: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 64%), linear-gradient(140deg, rgb(201, 205, 211) 0%, color(srgb 0.514039 0.523765 0.538353) 100%)|1px
+PASS G en w390 dark: no horizontal overflow 
+PASS A en w320 light: page title 
+PASS A en w320 light: no "My car" title 
+PASS B en w320 light: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B en w320 light: step1 placeholder honest, no card, gate off 
+PASS C en w320 light: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.055) 42%, rgba(255, 255, 255, 0) 62%), linear-gradient(140deg, rgb(92, 79, 68), rgb(56, 48, 40) 55%, rgb(32, 27, 22))|1px
+PASS G en w320 light: no horizontal overflow 
+PASS A en w320 dark: page title 
+PASS A en w320 dark: no "My car" title 
+PASS B en w320 dark: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B en w320 dark: step1 placeholder honest, no card, gate off 
+PASS C en w320 dark: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 64%), linear-gradient(140deg, rgb(201, 205, 211) 0%, color(srgb 0.514039 0.523765 0.538353) 100%)|1px
+PASS G en w320 dark: no horizontal overflow 
+PASS C en: payout set -> status row with Edit, no add button payout ready
+
+bancolombia
+
+edit
+get approved
+verify your ide
+PASS F en: one different-car-type control + Edit car 
+PASS E en: counter 0 of 4 with no apps ['0 of 4 added']
+PASS D en: Add my screenshots is a real button >=44px ('BUTTON', 44)
+PASS H en: no "Add your photos" prompt on car page 
+PASS E en: counter counts a sent app ['1 of 4 added']
+PASS I en preview flag, gate off: real card in Step 1 slot, placeholder hidden, one Step 1 heading 1
+PASS I en preview flag, gate off: card sits between Step 1 and Step 2 
+PASS I en preview flag, gate off: no overflow 
+PASS I en gate on: real card in Step 1 slot, placeholder hidden, one Step 1 heading 1
+PASS I en gate on: card sits between Step 1 and Step 2 
+PASS I en gate on: no overflow 
+PASS A es w390 light: page title 
+PASS A es w390 light: no "My car" title 
+PASS B es w390 light: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B es w390 light: step1 placeholder honest, no card, gate off 
+PASS C es w390 light: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.055) 42%, rgba(255, 255, 255, 0) 62%), linear-gradient(140deg, rgb(92, 79, 68), rgb(56, 48, 40) 55%, rgb(32, 27, 22))|1px
+PASS G es w390 light: no horizontal overflow 
+PASS A es w390 dark: page title 
+PASS A es w390 dark: no "My car" title 
+PASS B es w390 dark: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B es w390 dark: step1 placeholder honest, no card, gate off 
+PASS C es w390 dark: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 64%), linear-gradient(140deg, rgb(201, 205, 211) 0%, color(srgb 0.514039 0.523765 0.538353) 100%)|1px
+PASS G es w390 dark: no horizontal overflow 
+PASS A es w320 light: page title 
+PASS A es w320 light: no "My car" title 
+PASS B es w320 light: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B es w320 light: step1 placeholder honest, no card, gate off 
+PASS C es w320 light: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.055) 42%, rgba(255, 255, 255, 0) 62%), linear-gradient(140deg, rgb(92, 79, 68), rgb(56, 48, 40) 55%, rgb(32, 27, 22))|1px
+PASS G es w320 light: no horizontal overflow 
+PASS A es w320 dark: page title 
+PASS A es w320 dark: no "My car" title 
+PASS B es w320 dark: steps 1,2,3 each once in order ['ride-step-1', 'ride-step-2', 'ride-step-3']
+PASS B es w320 dark: step1 placeholder honest, no card, gate off 
+PASS C es w320 dark: Get paid is a solid button (no payout) rgba(0, 0, 0, 0)|linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 64%), linear-gradient(140deg, rgb(201, 205, 211) 0%, color(srgb 0.514039 0.523765 0.538353) 100%)|1px
+PASS G es w320 dark: no horizontal overflow 
+PASS C es: payout set -> status row with Edit, no add button 
+PASS F es: one different-car-type control + Edit car 
+PASS E es: counter 0 of 4 with no apps []
+PASS D es: Add my screenshots is a real button >=44px ('BUTTON', 44)
+PASS H es: no "Add your photos" prompt on car page 
+PASS E es: counter counts a sent app []
+PASS I es preview flag, gate off: real card in Step 1 slot, placeholder hidden, one Step 1 heading 1
+PASS I es preview flag, gate off: card sits between Step 1 and Step 2 
+PASS I es preview flag, gate off: no overflow 
+PASS I es gate on: real card in Step 1 slot, placeholder hidden, one Step 1 heading 1
+PASS I es gate on: card sits between Step 1 and Step 2 
+PASS I es gate on: no overflow 
+SUMMARY 72 / 72
