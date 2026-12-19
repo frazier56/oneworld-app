@@ -1,0 +1,13 @@
+PASS en390 AMT-4 precondition: failed state with Retry
+PASS en390 AMT-5 reconnect (online event) refetches by itself and shows the amount
+PASS en390 AMT-6 rider receipt never shows a Retry or a You-received row
+PASS en320 AMT-4 precondition: failed state with Retry
+PASS en320 AMT-5 reconnect (online event) refetches by itself and shows the amount
+PASS en320 AMT-6 rider receipt never shows a Retry or a You-received row
+PASS es390 AMT-4 precondition: failed state with Retry
+PASS es390 AMT-5 reconnect (online event) refetches by itself and shows the amount
+PASS es390 AMT-6 rider receipt never shows a Retry or a You-received row
+PASS es320 AMT-4 precondition: failed state with Retry
+PASS es320 AMT-5 reconnect (online event) refetches by itself and shows the amount
+PASS es320 AMT-6 rider receipt never shows a Retry or a You-received row
+RESULT 12 / 12
