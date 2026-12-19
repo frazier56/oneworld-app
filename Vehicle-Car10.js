@@ -255,7 +255,13 @@ async function owCheck(ph, out, fk) {
   owSub = { sig: "", key: "" };
   return d;
 }
-function OwType({ e, r, MK, c }) {
+/* My car polish: puts the compact Edit button on the same row as the car type. */
+function OwRow(act, info) {
+  return act
+    ? a.jsxs("div", { className: "flex items-center gap-2", children: [info, act] })
+    : info;
+}
+function OwType({ e, r, MK, c, act, after }) {
   const [pv, setPv] = l.useState(null),
     sq = l.useRef(0),
     y = Number(r.year),
@@ -336,10 +342,10 @@ function OwType({ e, r, MK, c }) {
       }),
       a.jsx("div", {
         "data-ow": "ride-car-class-auto",
-        className: "ow-edge rounded-2xl border-2 px-3 py-3",
+        className: "ow-edge rounded-2xl border-2 px-3 " + (act ? "py-2" : "py-3"),
         children: cls
-          ? a.jsxs("div", {
-              className: "flex flex-wrap items-center gap-2",
+          ? OwRow(act, a.jsxs("div", {
+              className: act ? "flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1" : "flex flex-wrap items-center gap-2",
               children: [
                 a.jsx("span", {
                   className: "text-[15px] font-extrabold",
@@ -371,7 +377,7 @@ function OwType({ e, r, MK, c }) {
                       })
                     : null,
               ],
-            })
+            }))
           : a.jsx("span", {
               "data-ow": wait ? "ride-car-class-wait" : void 0,
               "aria-live": "polite",
@@ -401,6 +407,7 @@ function OwType({ e, r, MK, c }) {
                 "Se asigna según el año, la marca y el modelo. A los pasajeros se les cobra según este tipo. ¿Cree que es otro? Pida un cambio abajo después de guardar.",
               ),
       }),
+      after || null,
     ],
   });
 }
@@ -439,7 +446,7 @@ function owPmSet(o, v, m) {
   const k = owSId(o, v);
   k && owSPut(OWPMK, k, m);
 }
-function OwReq({ e, c, o }) {
+function OwReq({ e, c, o, inline }) {
   const vid = c.id,
     dr = owDraftGet(o, vid) || {},
     [open, setOpen] = l.useState(!!dr.open),
@@ -716,22 +723,26 @@ function OwReq({ e, c, o }) {
         ? t(e, "Checking…", "Revisando…")
         : t(e, "Try again", "Intentar de nuevo"),
     });
-  return a.jsxs("section", {
-    className: "card mt-3 !p-4",
+  return a.jsxs(inline ? "div" : "section", {
+    className: inline ? "mt-2" : "card mt-3 !p-4",
     "data-ow": "ride-car-class-request",
     children: [
-      a.jsx("h2", {
-        className: "text-[15px] font-extrabold",
-        children: t(e, "Car type change", "Cambio de tipo de carro"),
-      }),
-      a.jsx("p", {
-        className: "mt-1 text-[13px] leading-snug opacity-70",
-        children: t(
-          e,
-          "Your car type is set from your car. If it is wrong, ask One World to change it. It changes only when we approve.",
-          "El tipo de su carro se asigna según su carro. Si está mal, pida a One World que lo cambie. Cambia solo cuando lo aprobamos.",
-        ),
-      }),
+      inline
+        ? null
+        : a.jsx("h2", {
+            className: "text-[15px] font-extrabold",
+            children: t(e, "Car type change", "Cambio de tipo de carro"),
+          }),
+      inline
+        ? null
+        : a.jsx("p", {
+            className: "mt-1 text-[13px] leading-snug opacity-70",
+            children: t(
+              e,
+              "Your car type is set from your car. If it is wrong, ask One World to change it. It changes only when we approve.",
+              "El tipo de su carro se asigna según su carro. Si está mal, pida a One World que lo cambie. Cambia solo cuando lo aprobamos.",
+            ),
+          }),
       req === void 0 && !le
         ? a.jsx("div", { className: "card ow-shimmer mt-3 h-12" })
         : null,
@@ -1568,7 +1579,40 @@ function OwHoldBox({ locked, children }) {
     children: children,
   });
 }
-function OwSummary({ e, c, MK, N, onEdit, locked }) {
+/* Get approved: Step 1 Verify your identity (Driver ID card, gate oneride_receive, currently OFF),
+   Step 2 Your car photos, Step 3 Driving history. OWID_ON flips to true when the Driver ID card ships. */
+const OWID_ON = !1;
+function owIdPreview() {
+  try {
+    return new URLSearchParams(window.location.search).get("preview") === "driverid";
+  } catch (x) {
+    return !1;
+  }
+}
+/* Step numbers are CSS counters, so a step that is hidden (no photos block, Driver ID off) never leaves a gap. */
+const OWSTEP_CSS =
+  '[data-ow="ride-get-approved"]{counter-reset:owstep}' +
+  '.ow-stepnum{counter-increment:owstep}.ow-stepnum::before{content:counter(owstep)}' +
+  '.ow-steptxt::before{content:attr(data-w) " " counter(owstep) ": "}' +
+  '[data-ow="ride-step2-wrap"]:not(:has([data-ow="ride-car-photos"])){display:none}';
+function OwStep({ e, n, en, es }) {
+  return a.jsxs("div", {
+    className: "mt-5 flex items-center gap-2",
+    "data-ow": "ride-step-" + n,
+    children: [
+      a.jsx("span", {
+        className: "ow-stepnum grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-teal text-[13px] font-extrabold",
+        "aria-hidden": "true",
+      }),
+      a.jsx("span", {
+        className: "ow-steptxt text-[13px] font-extrabold uppercase tracking-wide opacity-70",
+        "data-w": t(e, "Step", "Paso"),
+        children: t(e, en, es),
+      }),
+    ],
+  });
+}
+function OwSummary({ e, c, MK, N, onEdit, locked, reqSlot }) {
   return a.jsxs("section", {
     className: "card mt-4 !p-4",
     "data-ow": "ride-car-summary",
@@ -1618,17 +1662,26 @@ function OwSummary({ e, c, MK, N, onEdit, locked }) {
         : null,
       a.jsx("div", {
         className: "mt-3",
-        children: a.jsx(OwType, { e: e, r: k(c), MK: MK, c: c }),
+        children: a.jsx(OwType, {
+          e: e,
+          r: k(c),
+          MK: MK,
+          c: c,
+          act: a.jsx("button", {
+            type: "button",
+            "data-ow": "ride-car-edit",
+            disabled: !!locked,
+            onClick: onEdit,
+            className: "ow-tap ow-edge min-h-[44px] shrink-0 rounded-xl border px-4 text-[14px] font-bold disabled:opacity-50",
+            children: t(e, "Edit car", "Editar carro"),
+          }),
+          after: reqSlot,
+        }),
       }),
+      /* The default "Add your photos / Your car is saved" prompt is hidden here (photos live lower on the page).
+         Pending, approved and rejected messages still show. */
+      a.jsx("style", { children: '[data-ow="ride-car-summary-status"][data-state="none"]{display:none}' }),
       a.jsx(OWCS, { lang: e, vehicle: c, here: !0, dataOw: "ride-car-summary-status" }),
-      a.jsx("button", {
-        type: "button",
-        "data-ow": "ride-car-edit",
-        disabled: !!locked,
-        onClick: onEdit,
-        className: "ow-tap ow-edge mt-3 min-h-[44px] w-full rounded-xl border text-[14px] font-bold",
-        children: t(e, "Edit car", "Editar carro"),
-      }),
     ],
   });
 }
@@ -2701,7 +2754,7 @@ function ie() {
             label: t(e, "Back", "Atrás"),
           }),
         }),
-        a.jsx(D, { children: t(e, "My car", "Mi carro") }),
+        a.jsx(D, { children: t(e, "Driver profile setup", "Configuración del perfil de conductor") }),
         owUnk && !w && (c || svHold.current)
           ? a.jsxs("div", {
               role: "alert",
@@ -2762,6 +2815,9 @@ function ie() {
                 MK: MK,
                 N: N,
                 locked: owUnk,
+                reqSlot: owUnk
+                  ? a.jsx("div", { inert: "", "aria-disabled": "true", "data-ow": "ride-req-locked", style: { opacity: 0.5 }, children: a.jsx(OwReq, { e: e, c: c, o: o, inline: !0 }, o + "|" + c.id) })
+                  : a.jsx(OwReq, { e: e, c: c, o: o, inline: !0 }, o + "|" + c.id),
                 onEdit: () => {
                   if (owUnk) return;
                   (p(k(c)), setOWED(!0), d(null), h(!1));
@@ -2937,50 +2993,91 @@ function ie() {
                 }),
               ],
             }),
-        c && a.jsx("div", owUnk ? { inert: "", "aria-disabled": "true", "data-ow": "ride-req-locked", style: { opacity: 0.5 }, children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) } : { children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) }, "ow-req"),
+        c && OWED && a.jsx("div", owUnk ? { inert: "", "aria-disabled": "true", "data-ow": "ride-req-locked", style: { opacity: 0.5 }, children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) } : { children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) }, "ow-req"),
+        c &&
+          a.jsx("div", {
+            className: "mt-3 flex justify-center",
+            "data-ow": "ride-payout-prompt",
+            children: a.jsxs(LK, {
+              to: PP("oneride", "/payout"),
+              "data-ow": "ride-payout-button",
+              className:
+                "ow-tap ow-edge block min-h-[44px] rounded-xl border-2 border-teal px-3 py-2 text-center",
+              style: { width: "80%" },
+              children: [
+                a.jsx("span", {
+                  className: "block text-[15px] font-extrabold leading-tight",
+                  children: t(e, "Get paid", "Cobre sus viajes"),
+                }),
+                a.jsx("span", {
+                  className: "mt-0.5 block text-[12px] leading-snug opacity-70",
+                  children: t(
+                    e,
+                    "Set up payout account. You cannot be paid until it is set.",
+                    "Configure su cuenta de cobro. No podrá cobrar hasta configurarla.",
+                  ),
+                }),
+              ],
+            }),
+          }),
+        c && a.jsx("style", { children: OWSTEP_CSS }),
         c &&
           a.jsxs("section", {
-            className: "card mt-3 !p-4",
-            "data-ow": "ride-payout-prompt",
+            "data-ow": "ride-get-approved",
+            className: "mt-5",
             children: [
               a.jsx("h2", {
-                className: "text-[15px] font-extrabold",
-                children: t(e, "Get paid", "Cobre sus viajes"),
+                className: "text-[19px] font-extrabold leading-tight",
+                children: t(e, "Get approved", "Obtenga su aprobación"),
               }),
-              a.jsx("p", {
-                className: "mt-1 text-[13px] leading-snug opacity-70",
-                children: t(
-                  e,
-                  "Add the bank account or wallet where your earnings go. Riders can book you without it, but you cannot be paid until it is set.",
-                  "Agregue la cuenta bancaria o billetera donde recibe sus ganancias. Los pasajeros pueden reservarle sin ella, pero no podrá cobrar hasta configurarla.",
-                ),
-              }),
-              a.jsx(LK, {
-                to: PP("oneride", "/payout"),
-                className:
-                  "ow-tap mt-3 flex min-h-12 items-center justify-center rounded-full bg-teal px-5 text-[15px] font-bold text-white",
-                children: t(
-                  e,
-                  "Set up payout account",
-                  "Configurar cuenta de cobro",
-                ),
+              (OWID_ON || owIdPreview()) &&
+                a.jsx(OwStep, { e: e, n: 1, en: "Verify your identity", es: "Verifique su identidad" }),
+              /* DRIVER-ID-SLOT: the Driver ID card (Vehicle-Id1 / OwDriverId-Id1) inserts its one node here. Hidden while gate oneride_receive is OFF. */
+              a.jsx("div", { "data-ow": "ride-driver-id-slot", className: "empty:hidden" }),
+              !OWID_ON &&
+                owIdPreview() &&
+                a.jsxs("div", {
+                  "data-ow": "ride-driver-id-preview",
+                  className: "card mt-2 !p-4",
+                  style: { borderStyle: "dashed" },
+                  children: [
+                    a.jsx("p", {
+                      className: "text-[14px] font-extrabold",
+                      children: t(e, "Verify your identity", "Verifique su identidad"),
+                    }),
+                    a.jsx("p", {
+                      className: "mt-1 text-[13px] leading-snug opacity-70",
+                      children: t(
+                        e,
+                        "PREVIEW ONLY. Not active yet. Drivers cannot see this step today.",
+                        "SOLO VISTA PREVIA. Aún no está activo. Hoy los conductores no ven este paso.",
+                      ),
+                    }),
+                  ],
+                }),
+            ],
+          }),
+        c &&
+          !c.verified_at &&
+          a.jsxs("div", {
+            "data-ow": "ride-step2-wrap",
+            children: [
+              a.jsx(OwStep, { e: e, n: 2, en: "Your car photos", es: "Las fotos de su carro" }),
+              a.jsx(ee, {
+                key: "ee" + c.id,
+                held: owUnk,
+                car: c,
+                lang: e,
+                onApproved: () =>
+                  o &&
+                  void E(o).then((s) => {
+                    s && (m(s), p(k(s)));
+                  }),
               }),
             ],
           }),
+        c && a.jsx(OwStep, { e: e, n: 3, en: "Driving history", es: "Historial de manejo" }),
         c && a.jsx(OwHoldBox, { locked: owUnk, children: a.jsx(OWX2, { lang: e, uid: o, vid: c.id }) }, "x2" + c.id),
-        c &&
-          !c.verified_at &&
-          a.jsx(ee, {
-            key: "ee" + c.id,
-            held: owUnk,
-            car: c,
-            lang: e,
-            onApproved: () =>
-              o &&
-              void E(o).then((s) => {
-                s && (m(s), p(k(s)));
-              }),
-          }),
         c && a.jsx(OwHoldBox, { locked: owUnk, children: a.jsx(OwApply, { e: e, c: c, uid: o }) }, "ow-apply"),
         c &&
           !w &&
@@ -4010,7 +4107,7 @@ function OWX2({ lang: e, uid: o, vid: vidP }) {
         return a.jsxs(
           "div",
           {
-            className: "mt-2 rounded-xl border p-3 ow-edge",
+            className: "mt-1.5 rounded-xl border px-3 py-1.5 ow-edge",
             "data-ow": "platform-" + k,
             "data-state": v
               ? "verified"
