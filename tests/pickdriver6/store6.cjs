@@ -226,5 +226,12 @@ process.on('exit',c=>{if(!finished){const bad=T.filter(t=>!t.p);console.log(T.ma
    g.release();const r=await settle(p);ck('H9 landed ride returned even though the page may be gone (store never drops it)',r.v==='REQ-0'&&!stored(W),{r:r.v});
  }
 
+ // ---- H10 an op older than the receipt retention is never abandoned or replayed automatically (its receipt may be gone)
+ { const W=server();W.createMode='lost';const T1=W.tab();await go(W,T1,draft(W),sel(W,'refA'));W.now+=15*DAY;const T2=W.tab();const n0=W.calls.length;W.createMode='ok';
+   const r=await settle(T2.api.pdmReserve(U,sel(W,'refB'),draft(W,{note:'second'}),'regular',false));
+   const a=T2.api.pdmAbandon?await settle(T2.api.pdmAbandon(U)):{e:{owPdmPending:1}};
+   ck('H10 aged op: pending "reconcile", no abandon, no create, record kept',r.e&&r.e.owPdmPending&&a.e&&a.e.owPdmPending&&W.calls.slice(n0).every(c=>c.n==='ride_request_op_receipt'||false)&&!!stored(W)&&W.refused.size===0,{calls:W.calls.slice(n0).map(c=>c.n)});
+ }
+
  finished=true;const bad=T.filter(t=>!t.p);console.log(T.map(t=>(t.p?'PASS ':'FAIL ')+t.n+(t.p?'':' '+JSON.stringify(t.d))).join('\n'));console.log('SUMMARY',file.split('/').pop(),'pass='+(T.length-bad.length),'fail='+bad.length);process.exit(bad.length?1:0);
 })().catch(e=>{console.error('HARNESS ERROR',e);process.exit(2)});

@@ -445,6 +445,7 @@ export async function pdmAbandon(uid) {
   if (r.unavailable) throw pend("storage");
   if (r.malformed) throw pend("recovery");
   if (!r.rec) return { state: "clear" };
+  if (r.beyond) throw pend("reconcile"); // the server no longer keeps its receipt: abandoning could hide a committed ride
   return abandonOp(uid, r.rec);
 }
 // Resolve an unresolved operation through the server receipt contract (ride_request_op_receipt), then by replaying the
@@ -487,8 +488,8 @@ export async function pdmResolve(uid, opt) {
   }
   if (!d || d.outcome !== "none") throw pend("lookup"); // unknown shape is not an answer
   if (opt && opt.replay === false) return { state: "pending" }; // look-only (screen entry): never sends anything
+  if (r.beyond) throw pend("reconcile"); // older than the server keeps receipts: no automatic replay or abandon, the person reconciles
   if (opt && opt.abandon) return abandonOp(uid, rec); // WEB6: a different intent is coming; the old op must never commit later
-  if (r.beyond) throw pend("reconcile"); // older than the server keeps receipts: no automatic replay, the person reconciles
   // "none" can also mean "still in flight": replay the original binding; the server serialises per (rider, op).
   try {
     const x = await dispatch(uid, rec);
