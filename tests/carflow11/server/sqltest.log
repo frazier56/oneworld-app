@@ -1,0 +1,16 @@
+PASS g3 direct DML denied: update public.ride_car_class
+PASS g3 direct DML denied: delete from public.ride_car_
+PASS g4 anon cannot execute v2
+PASS g5 authenticated cannot prune
+PASS g6 no uid -> 42501
+PASS k1 second writer is blocked while the first holds the lock
+PASS k1 after commit second gets conflict, exactly one applied
+PASS k2 v2 writer waits for a legacy writer
+PASS k2 v2 writer then conflicts and legacy edit survives
+PASS k3 double-sent op id: one applied, other replay, one revision bump
+PASS m1 legacy create unchanged
+PASS r1 rollback removes v2 functions
+PASS r1 rollback removes receipts table
+PASS r2 legacy create still works after rollback
+PASS i1 migration re-applies cleanly
+TOTAL 40 pass 40 fail 0

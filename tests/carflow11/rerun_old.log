@@ -1,0 +1,15 @@
+PASS en/light/v2/h2 no extra mutation
+PASS en/light/v2/h2 receipt settles it: form closed, draft+marker cleared, no choice needed
+PASS en/light/legacy/h2 no extra mutation
+FAIL en/light/legacy/h2 legacy server cannot attribute it: draft kept and choice shown :: ('Waiting for One World\n\nYou asked for Comfort. We will tell you when we answer.\n\nReplace request\nCancel request', None)
+FAIL en/light/v2/h10 receipt unreadable after the send: nothing concluded, text kept :: (None, None)
+PASS en/light/v2/h10 still no conclusion and no extra mutation after reload
+PASS en/light/v2/h10 once receipts read it settles from the receipt
+PASS es/light/v2/h2 no extra mutation
+PASS es/light/v2/h2 receipt settles it: form closed, draft+marker cleared, no choice needed
+PASS es/light/legacy/h2 no extra mutation
+FAIL es/light/legacy/h2 legacy server cannot attribute it: draft kept and choice shown :: ('Esperando a One World\n\nUsted pidió Confort. Le avisaremos cuando respondamos.\n\nCambiar solicitud\nCancelar solicitud', None)
+FAIL es/light/v2/h10 receipt unreadable after the send: nothing concluded, text kept :: (None, None)
+PASS es/light/v2/h10 still no conclusion and no extra mutation after reload
+PASS es/light/v2/h10 once receipts read it settles from the receipt
+TOTAL 14 pass 10 fail 4

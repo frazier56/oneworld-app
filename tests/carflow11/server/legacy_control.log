@@ -1,0 +1,4 @@
+FAIL L1 stale edit must not overwrite the independent edit :: my stale edit
+FAIL L2 a retry of an already-applied edit must not bump the revision again :: (3, 4)
+FAIL L3 a request meant for car A must not be written for car B :: [('696f3f7a-26ac-48eb-9f3c-f022d060c86c', 1, 'meant for car A', 'van', 'pending')]
+LEGACY CONTROL: 3 of 3 checks fail (expected: all 3)

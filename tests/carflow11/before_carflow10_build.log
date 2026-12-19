@@ -1,0 +1,205 @@
+PASS en/light/v2/h1 no second mutation while unknown
+FAIL en/light/v2/h1 draft kept (not cleared as if saved) :: None
+FAIL en/light/v2/h1 unresolved choice shown, not a false confirmation :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+PASS en/light/v2/h1 Send is disabled until the member chooses
+PASS en/light/v2/h1 canonical row is still the independent edit
+PASS en/light/v2/h1 no console errors
+PASS en/light/legacy/h1 no second mutation while unknown
+FAIL en/light/legacy/h1 draft kept (not cleared as if saved) :: None
+FAIL en/light/legacy/h1 unresolved choice shown, not a false confirmation :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+PASS en/light/legacy/h1 Send is disabled until the member chooses
+PASS en/light/legacy/h1 canonical row is still the independent edit
+PASS en/light/legacy/h1 no console errors
+FAIL en/light/v2/h1b unresolved panel present :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+FAIL en/light/legacy/h1b unresolved panel present :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+PASS en/light/v2/h2 no extra mutation
+PASS en/light/v2/h2 receipt settles it: form closed, draft+marker cleared, no choice needed
+PASS en/light/legacy/h2 no extra mutation
+FAIL en/light/legacy/h2 legacy server cannot attribute it: draft kept and choice shown :: ('Waiting for One World\n\nYou asked for Comfort. We will tell you when we answer.\n\nReplace request\nCancel request', None)
+PASS en/light/v2/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS en/light/v2/h2b exactly one mutation
+PASS en/light/legacy/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS en/light/legacy/h2b exactly one mutation
+FAIL en/light/v2/h3 unresolved choice shown, draft kept :: ('Waiting for One World\n\nYou asked for Comfort. We will tell you when we answer.\n\nReplace request\nCancel request\nRegular(now)\nComfort\n\nA roomier, quieter car with more legroom and a smoother ride. For l', '{"v":2,"m":{"11111111-1111-4111-8111-11111111
+FAIL en/light/v2/h3 Replace/Cancel disabled while unresolved :: 1
+FAIL en/light/legacy/h3 unresolved choice shown, draft kept :: ('Waiting for One World\n\nYou asked for Comfort. We will tell you when we answer.\n\nReplace request\nCancel request\nRegular(now)\nComfort\n\nA roomier, quieter car with more legroom and a smoother ride. For l', '{"v":2,"m":{"11111111-1111-4111-8111-11111111
+FAIL en/light/legacy/h3 Replace/Cancel disabled while unresolved :: 1
+FAIL en/light/v2/h4 car B request untouched :: {'id': 'req-2', 'rev': 2, 'owner_id': '11111111-1111-4111-8111-111111111111', 'vehicle_id': 'bbbbbbbb-0000-4000-8000-00000000000b', 'to_class': 'comfort', 'to_luxury': None, 'status': 'pending', 'reason': 'meant for car A', 'decision_note': None, 'created_at':
+PASS en/light/v2/h4 car A request untouched
+FAIL en/light/v2/h4 text kept under car A :: None
+FAIL en/light/v2/h4 says the car changed :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+PASS en/light/legacy/h5 created once through the legacy function
+PASS en/light/legacy/h5 draft and marker cleared
+FAIL en/light/legacy/h5 cancel also legacy, v2 probed only once per page :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'legacy server reason'}, 200), ('cancel', None, 200)]
+PASS en/light/legacy/h5 request cancelled
+FAIL en/light/v2/h6 zero mutations :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'mine'}, 200)]
+FAIL en/light/v2/h6 localized message :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+FAIL en/light/v2/h6 EXC :: TimeoutError('Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("#ride-req-why")\n')
+FAIL en/light/legacy/h6 zero mutations :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'mine'}, 200)]
+FAIL en/light/legacy/h6 localized message :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+FAIL en/light/legacy/h6 EXC :: TimeoutError('Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("#ride-req-why")\n')
+FAIL en/light/v2/h7 one create-v2, bound to the vehicle with no expected request :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'healthy  reason\nwith spacing'}, 200)]
+FAIL en/light/v2/h7 reason normalised, draft+marker cleared, receipt exists :: ([{'id': 'req-1', 'rev': 1, 'owner_id': '11111111-1111-4111-8111-111111111111', 'vehicle_id': 'aaaaaaaa-0000-4000-8000-00000000000a', 'to_class': 'comfort', 'to_luxury': False, 'status': 'pending', 'reason': 'healthy  reason\nwith spacing', 'decision_note': No
+FAIL en/light/v2/h7 cancel-v2 carries vehicle, expected request and rev :: ('cancel', None, 200)
+FAIL en/light/v2/h7 cancelled, two receipts
+PASS en/light/v2/h8 committed cancel settles from the receipt
+FAIL en/light/v2/h8b cancel that never landed: choice without Keep my text :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+FAIL en/light/v2/h8b EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("[data-ow=\\"ride-car-class-usesaved\\"]").first\n')
+FAIL en/light/v2/h9 server refused: the winner is untouched :: [{'id': 'req-1', 'rev': 3, 'owner_id': '11111111-1111-4111-8111-111111111111', 'vehicle_id': 'aaaaaaaa-0000-4000-8000-00000000000a', 'to_class': 'comfort', 'to_luxury': None, 'status': 'pending', 'reason': 'mine', 'decision_note': None, 'created_at': '2026-12-
+FAIL en/light/v2/h9 EXC :: TimeoutError('Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("#ride-req-why")\n')
+FAIL en/light/v2/h10 while receipts are unreadable nothing is concluded :: ('Waiting for One World\n\nYou asked for Comfort. We will tell you when we answer.\n\nReplace request\nCancel request', None)
+PASS en/light/v2/h10 once receipts read it settles from the receipt
+PASS en/dark/v2/h1 no second mutation while unknown
+FAIL en/dark/v2/h1 draft kept (not cleared as if saved) :: None
+FAIL en/dark/v2/h1 unresolved choice shown, not a false confirmation :: Waiting for One World
+
+You asked for Comfort. We will tell you when we answer.
+
+Replace request
+Cancel request
+PASS en/dark/v2/h1 Send is disabled until the member chooses
+PASS en/dark/v2/h1 canonical row is still the independent edit
+PASS en/dark/v2/h1 no console errors
+PASS es/light/v2/h1 no second mutation while unknown
+FAIL es/light/v2/h1 draft kept (not cleared as if saved) :: None
+FAIL es/light/v2/h1 unresolved choice shown, not a false confirmation :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+PASS es/light/v2/h1 Send is disabled until the member chooses
+PASS es/light/v2/h1 canonical row is still the independent edit
+PASS es/light/v2/h1 no console errors
+PASS es/light/legacy/h1 no second mutation while unknown
+FAIL es/light/legacy/h1 draft kept (not cleared as if saved) :: None
+FAIL es/light/legacy/h1 unresolved choice shown, not a false confirmation :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+PASS es/light/legacy/h1 Send is disabled until the member chooses
+PASS es/light/legacy/h1 canonical row is still the independent edit
+PASS es/light/legacy/h1 no console errors
+FAIL es/light/v2/h1b unresolved panel present :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+FAIL es/light/legacy/h1b unresolved panel present :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+PASS es/light/v2/h2 no extra mutation
+PASS es/light/v2/h2 receipt settles it: form closed, draft+marker cleared, no choice needed
+PASS es/light/legacy/h2 no extra mutation
+FAIL es/light/legacy/h2 legacy server cannot attribute it: draft kept and choice shown :: ('Esperando a One World\n\nUsted pidió Confort. Le avisaremos cuando respondamos.\n\nCambiar solicitud\nCancelar solicitud', None)
+PASS es/light/v2/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS es/light/v2/h2b exactly one mutation
+PASS es/light/legacy/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS es/light/legacy/h2b exactly one mutation
+FAIL es/light/v2/h3 unresolved choice shown, draft kept :: ('Esperando a One World\n\nUsted pidió Confort. Le avisaremos cuando respondamos.\n\nCambiar solicitud\nCancelar solicitud\nEstándar(ahora)\nConfort\n\nUn carro más amplio y silencioso, con más espacio para las ', '{"v":2,"m":{"11111111-1111-4111-8111-11111111
+FAIL es/light/v2/h3 Replace/Cancel disabled while unresolved :: 1
+FAIL es/light/legacy/h3 unresolved choice shown, draft kept :: ('Esperando a One World\n\nUsted pidió Confort. Le avisaremos cuando respondamos.\n\nCambiar solicitud\nCancelar solicitud\nEstándar(ahora)\nConfort\n\nUn carro más amplio y silencioso, con más espacio para las ', '{"v":2,"m":{"11111111-1111-4111-8111-11111111
+FAIL es/light/legacy/h3 Replace/Cancel disabled while unresolved :: 1
+FAIL es/light/v2/h4 car B request untouched :: {'id': 'req-2', 'rev': 2, 'owner_id': '11111111-1111-4111-8111-111111111111', 'vehicle_id': 'bbbbbbbb-0000-4000-8000-00000000000b', 'to_class': 'comfort', 'to_luxury': None, 'status': 'pending', 'reason': 'meant for car A', 'decision_note': None, 'created_at':
+PASS es/light/v2/h4 car A request untouched
+FAIL es/light/v2/h4 text kept under car A :: None
+FAIL es/light/v2/h4 says the car changed :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+PASS es/light/legacy/h5 created once through the legacy function
+PASS es/light/legacy/h5 draft and marker cleared
+FAIL es/light/legacy/h5 cancel also legacy, v2 probed only once per page :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'legacy server reason'}, 200), ('cancel', None, 200)]
+PASS es/light/legacy/h5 request cancelled
+FAIL es/light/v2/h6 zero mutations :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'mine'}, 200)]
+FAIL es/light/v2/h6 localized message :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+FAIL es/light/v2/h6 EXC :: TimeoutError('Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("#ride-req-why")\n')
+FAIL es/light/legacy/h6 zero mutations :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'mine'}, 200)]
+FAIL es/light/legacy/h6 localized message :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+FAIL es/light/legacy/h6 EXC :: TimeoutError('Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("#ride-req-why")\n')
+FAIL es/light/v2/h7 one create-v2, bound to the vehicle with no expected request :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'healthy  reason\nwith spacing'}, 200)]
+FAIL es/light/v2/h7 reason normalised, draft+marker cleared, receipt exists :: ([{'id': 'req-1', 'rev': 1, 'owner_id': '11111111-1111-4111-8111-111111111111', 'vehicle_id': 'aaaaaaaa-0000-4000-8000-00000000000a', 'to_class': 'comfort', 'to_luxury': False, 'status': 'pending', 'reason': 'healthy  reason\nwith spacing', 'decision_note': No
+FAIL es/light/v2/h7 cancel-v2 carries vehicle, expected request and rev :: ('cancel', None, 200)
+FAIL es/light/v2/h7 cancelled, two receipts
+PASS es/light/v2/h8 committed cancel settles from the receipt
+FAIL es/light/v2/h8b cancel that never landed: choice without Keep my text :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+FAIL es/light/v2/h8b EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("[data-ow=\\"ride-car-class-usesaved\\"]").first\n')
+FAIL es/light/v2/h9 server refused: the winner is untouched :: [{'id': 'req-1', 'rev': 3, 'owner_id': '11111111-1111-4111-8111-111111111111', 'vehicle_id': 'aaaaaaaa-0000-4000-8000-00000000000a', 'to_class': 'comfort', 'to_luxury': None, 'status': 'pending', 'reason': 'mine', 'decision_note': None, 'created_at': '2026-12-
+FAIL es/light/v2/h9 EXC :: TimeoutError('Locator.input_value: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("#ride-req-why")\n')
+FAIL es/light/v2/h10 while receipts are unreadable nothing is concluded :: ('Esperando a One World\n\nUsted pidió Confort. Le avisaremos cuando respondamos.\n\nCambiar solicitud\nCancelar solicitud', None)
+PASS es/light/v2/h10 once receipts read it settles from the receipt
+PASS es/dark/v2/h1 no second mutation while unknown
+FAIL es/dark/v2/h1 draft kept (not cleared as if saved) :: None
+FAIL es/dark/v2/h1 unresolved choice shown, not a false confirmation :: Esperando a One World
+
+Usted pidió Confort. Le avisaremos cuando respondamos.
+
+Cambiar solicitud
+Cancelar solicitud
+PASS es/dark/v2/h1 Send is disabled until the member chooses
+PASS es/dark/v2/h1 canonical row is still the independent edit
+PASS es/dark/v2/h1 no console errors
+TOTAL 114 pass 50 fail 64

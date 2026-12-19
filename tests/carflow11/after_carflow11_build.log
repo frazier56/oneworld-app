@@ -1,0 +1,143 @@
+PASS en/light/v2/h1 no second mutation while unknown
+PASS en/light/v2/h1 draft kept (not cleared as if saved)
+PASS en/light/v2/h1 unresolved choice shown, not a false confirmation
+PASS en/light/v2/h1 Send is disabled until the member chooses
+PASS en/light/v2/h1 canonical row is still the independent edit
+PASS en/light/v2/h1 Keep my text reopens the form with the text
+PASS en/light/v2/h1 resend commits exactly the member text once
+PASS en/light/v2/h1 no console errors
+PASS en/light/legacy/h1 no second mutation while unknown
+PASS en/light/legacy/h1 draft kept (not cleared as if saved)
+PASS en/light/legacy/h1 unresolved choice shown, not a false confirmation
+PASS en/light/legacy/h1 Send is disabled until the member chooses
+PASS en/light/legacy/h1 canonical row is still the independent edit
+PASS en/light/legacy/h1 Keep my text reopens the form with the text
+PASS en/light/legacy/h1 resend commits exactly the member text once
+PASS en/light/legacy/h1 no console errors
+PASS en/light/v2/h1b Use saved version: draft and marker cleared, form closed
+PASS en/light/v2/h1b saved version untouched
+PASS en/light/legacy/h1b Use saved version: draft and marker cleared, form closed
+PASS en/light/legacy/h1b saved version untouched
+PASS en/light/v2/h2 no extra mutation
+PASS en/light/v2/h2 receipt settles it: form closed, draft+marker cleared, no choice needed
+PASS en/light/legacy/h2 no extra mutation
+FAIL en/light/legacy/h2 legacy server cannot attribute it: draft kept and choice shown :: ('Waiting for One World\n\nYou asked for Comfort. We will tell you when we answer.\n\nReplace request\nCancel request', None)
+PASS en/light/v2/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS en/light/v2/h2b exactly one mutation
+PASS en/light/legacy/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS en/light/legacy/h2b exactly one mutation
+PASS en/light/v2/h3 unresolved choice shown, draft kept
+PASS en/light/v2/h3 Replace/Cancel disabled while unresolved
+PASS en/light/v2/h3 resend commits once with a NEW operation
+PASS en/light/v2/h3 the two attempts used different operation ids
+PASS en/light/legacy/h3 unresolved choice shown, draft kept
+PASS en/light/legacy/h3 Replace/Cancel disabled while unresolved
+PASS en/light/legacy/h3 resend commits once with a NEW operation
+PASS en/light/v2/h4 car B request untouched
+PASS en/light/v2/h4 car A request untouched
+PASS en/light/v2/h4 text kept under car A
+PASS en/light/v2/h4 says the car changed
+PASS en/light/legacy/h5 created once through the legacy function
+PASS en/light/legacy/h5 draft and marker cleared
+PASS en/light/legacy/h5 cancel also legacy, v2 probed only once per page
+PASS en/light/legacy/h5 request cancelled
+PASS en/light/v2/h6 zero mutations
+PASS en/light/v2/h6 localized message
+PASS en/light/v2/h6 text kept
+PASS en/light/v2/h6 works after storage recovers, one mutation
+PASS en/light/legacy/h6 zero mutations
+PASS en/light/legacy/h6 localized message
+PASS en/light/legacy/h6 text kept
+PASS en/light/legacy/h6 works after storage recovers, one mutation
+PASS en/light/v2/h7 one create-v2, bound to the vehicle with no expected request
+PASS en/light/v2/h7 reason normalised, draft+marker cleared, receipt exists
+PASS en/light/v2/h7 cancel-v2 carries vehicle, expected request and rev
+PASS en/light/v2/h7 cancelled, two receipts
+PASS en/light/v2/h8 committed cancel settles from the receipt
+PASS en/light/v2/h8b cancel that never landed: choice without Keep my text
+PASS en/light/v2/h8b Close clears the marker, pending request stays
+PASS en/light/v2/h9 server refused: the winner is untouched
+PASS en/light/v2/h9 text kept, marker cleared, message shown
+PASS en/light/v2/h9 after seeing the new row the member can resend; one mutation
+FAIL en/light/v2/h10 while receipts are unreadable nothing is concluded :: ('Waiting for One World\n\nYou asked for Comfort. We will tell you when we answer.\n\nReplace request\nCancel request', None)
+PASS en/light/v2/h10 once receipts read it settles from the receipt
+PASS en/dark/v2/h1 no second mutation while unknown
+PASS en/dark/v2/h1 draft kept (not cleared as if saved)
+PASS en/dark/v2/h1 unresolved choice shown, not a false confirmation
+PASS en/dark/v2/h1 Send is disabled until the member chooses
+PASS en/dark/v2/h1 canonical row is still the independent edit
+PASS en/dark/v2/h1 Keep my text reopens the form with the text
+PASS en/dark/v2/h1 resend commits exactly the member text once
+PASS en/dark/v2/h1 no console errors
+PASS es/light/v2/h1 no second mutation while unknown
+PASS es/light/v2/h1 draft kept (not cleared as if saved)
+PASS es/light/v2/h1 unresolved choice shown, not a false confirmation
+PASS es/light/v2/h1 Send is disabled until the member chooses
+PASS es/light/v2/h1 canonical row is still the independent edit
+PASS es/light/v2/h1 Keep my text reopens the form with the text
+PASS es/light/v2/h1 resend commits exactly the member text once
+PASS es/light/v2/h1 no console errors
+PASS es/light/legacy/h1 no second mutation while unknown
+PASS es/light/legacy/h1 draft kept (not cleared as if saved)
+PASS es/light/legacy/h1 unresolved choice shown, not a false confirmation
+PASS es/light/legacy/h1 Send is disabled until the member chooses
+PASS es/light/legacy/h1 canonical row is still the independent edit
+PASS es/light/legacy/h1 Keep my text reopens the form with the text
+PASS es/light/legacy/h1 resend commits exactly the member text once
+PASS es/light/legacy/h1 no console errors
+PASS es/light/v2/h1b Use saved version: draft and marker cleared, form closed
+PASS es/light/v2/h1b saved version untouched
+PASS es/light/legacy/h1b Use saved version: draft and marker cleared, form closed
+PASS es/light/legacy/h1b saved version untouched
+PASS es/light/v2/h2 no extra mutation
+PASS es/light/v2/h2 receipt settles it: form closed, draft+marker cleared, no choice needed
+PASS es/light/legacy/h2 no extra mutation
+FAIL es/light/legacy/h2 legacy server cannot attribute it: draft kept and choice shown :: ('Esperando a One World\n\nUsted pidió Confort. Le avisaremos cuando respondamos.\n\nCambiar solicitud\nCancelar solicitud', None)
+PASS es/light/v2/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS es/light/v2/h2b exactly one mutation
+PASS es/light/legacy/h2b committed edit confirmed: form closed, draft+marker cleared
+PASS es/light/legacy/h2b exactly one mutation
+PASS es/light/v2/h3 unresolved choice shown, draft kept
+PASS es/light/v2/h3 Replace/Cancel disabled while unresolved
+PASS es/light/v2/h3 resend commits once with a NEW operation
+PASS es/light/v2/h3 the two attempts used different operation ids
+PASS es/light/legacy/h3 unresolved choice shown, draft kept
+PASS es/light/legacy/h3 Replace/Cancel disabled while unresolved
+PASS es/light/legacy/h3 resend commits once with a NEW operation
+PASS es/light/v2/h4 car B request untouched
+PASS es/light/v2/h4 car A request untouched
+PASS es/light/v2/h4 text kept under car A
+PASS es/light/v2/h4 says the car changed
+PASS es/light/legacy/h5 created once through the legacy function
+PASS es/light/legacy/h5 draft and marker cleared
+PASS es/light/legacy/h5 cancel also legacy, v2 probed only once per page
+PASS es/light/legacy/h5 request cancelled
+PASS es/light/v2/h6 zero mutations
+PASS es/light/v2/h6 localized message
+PASS es/light/v2/h6 text kept
+PASS es/light/v2/h6 works after storage recovers, one mutation
+PASS es/light/legacy/h6 zero mutations
+PASS es/light/legacy/h6 localized message
+PASS es/light/legacy/h6 text kept
+PASS es/light/legacy/h6 works after storage recovers, one mutation
+PASS es/light/v2/h7 one create-v2, bound to the vehicle with no expected request
+PASS es/light/v2/h7 reason normalised, draft+marker cleared, receipt exists
+PASS es/light/v2/h7 cancel-v2 carries vehicle, expected request and rev
+PASS es/light/v2/h7 cancelled, two receipts
+PASS es/light/v2/h8 committed cancel settles from the receipt
+PASS es/light/v2/h8b cancel that never landed: choice without Keep my text
+PASS es/light/v2/h8b Close clears the marker, pending request stays
+PASS es/light/v2/h9 server refused: the winner is untouched
+PASS es/light/v2/h9 text kept, marker cleared, message shown
+PASS es/light/v2/h9 after seeing the new row the member can resend; one mutation
+FAIL es/light/v2/h10 while receipts are unreadable nothing is concluded :: ('Esperando a One World\n\nUsted pidió Confort. Le avisaremos cuando respondamos.\n\nCambiar solicitud\nCancelar solicitud', None)
+PASS es/light/v2/h10 once receipts read it settles from the receipt
+PASS es/dark/v2/h1 no second mutation while unknown
+PASS es/dark/v2/h1 draft kept (not cleared as if saved)
+PASS es/dark/v2/h1 unresolved choice shown, not a false confirmation
+PASS es/dark/v2/h1 Send is disabled until the member chooses
+PASS es/dark/v2/h1 canonical row is still the independent edit
+PASS es/dark/v2/h1 Keep my text reopens the form with the text
+PASS es/dark/v2/h1 resend commits exactly the member text once
+PASS es/dark/v2/h1 no console errors
+TOTAL 142 pass 138 fail 4

@@ -1,0 +1,71 @@
+PASS en/light/t1 pending shown
+PASS en/light/t1 edit still in form after lost reply
+PASS en/light/t1 after reload+503 form keeps edit
+PASS en/light/t1 retry on unchanged row keeps edited reason + form open
+PASS en/light/t1 no false confirmation (still old row pending)
+PASS en/light/t1 draft still stored
+FAIL en/light/t1 EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("[data-ow=\\"ride-car-class-form\\"] button.btn-primary")\n    - locator resolved to <button disabled type="button" aria-busy="false" class="btn-primary h-10 flex-[2] text-[13.5px] disabled:opacity-50">Replace
+FAIL en/light/t1b committed edit confirmed, form closed, marker cleared :: ('This request was changed by another edit.\n\nYour text is still here. Choose what to do.\n\nCheck again\nKeep my text\nUse saved version\n\nWaiting for One World\n\nYou asked for Comfort. We will tell you when ', '{"v":2,"m":{"11111111-1111-4111-8111-111111111111|aaaaaaaa-0000-4000-8000-00000000000a":{"k":"c","op":"6c61ba6e-822b-42ca-b6bc-5a9017ad4d09","to":"comfort","lx":false,"rs":"new reason edited","b":{"id":"req-1","rev":1}}}}')
+PASS en/light/t1b pending shows new reason in rows
+PASS en/light/t2 A marker stored
+PASS en/light/t2 A marker not applied to B
+PASS en/light/t2 B shows its own pending, A draft not in form
+PASS en/light/t2 A marker NOT cleared by B row (A entry persists in storage)
+PASS en/light/t2 A draft persists only under A
+PASS en/light/t2 B replace form seeded from B
+PASS en/light/t3 draft saved for A
+PASS en/light/t3 B form closed, empty
+PASS en/light/t3 B textarea empty
+PASS en/light/t3 B no class pre-selected
+PASS en/light/t3b legacy draft not shown
+FAIL en/light/t4 cancel committed + lost reply settles :: ('We could not confirm your last change.\n\nIt may not have been saved. Your text is still here.\n\nCheck again\nClose\nAsk for a different car type', '{"v":2,"m":{"11111111-1111-4111-8111-111111111111|aaaaaaaa-0000-4000-8000-00000000000a":{"k":"x","op":"e91e2528-eb1e-49a2-9b59-8674e6b36deb","b":{"id":"req-1","rev":1}}}}')
+PASS en/light/t5 account B does not show A request
+PASS en/light/t6 no create sent when shown request is stale
+PASS en/light/t6 edit kept
+PASS en/dark/t1 pending shown
+PASS en/dark/t1 edit still in form after lost reply
+PASS en/dark/t1 after reload+503 form keeps edit
+PASS en/dark/t1 retry on unchanged row keeps edited reason + form open
+PASS en/dark/t1 no false confirmation (still old row pending)
+PASS en/dark/t1 draft still stored
+FAIL en/dark/t1 EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("[data-ow=\\"ride-car-class-form\\"] button.btn-primary")\n    - locator resolved to <button disabled type="button" aria-busy="false" class="btn-primary h-10 flex-[2] text-[13.5px] disabled:opacity-50">Replace
+PASS en/dark/t3 draft saved for A
+PASS en/dark/t3 B form closed, empty
+PASS en/dark/t3 B textarea empty
+PASS en/dark/t3 B no class pre-selected
+PASS es/light/t1 pending shown
+PASS es/light/t1 edit still in form after lost reply
+PASS es/light/t1 after reload+503 form keeps edit
+PASS es/light/t1 retry on unchanged row keeps edited reason + form open
+PASS es/light/t1 no false confirmation (still old row pending)
+PASS es/light/t1 draft still stored
+FAIL es/light/t1 EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("[data-ow=\\"ride-car-class-form\\"] button.btn-primary")\n    - locator resolved to <button disabled type="button" aria-busy="false" class="btn-primary h-10 flex-[2] text-[13.5px] disabled:opacity-50">Cambiar
+FAIL es/light/t1b committed edit confirmed, form closed, marker cleared :: ('Esta solicitud fue cambiada por otra edición.\n\nSu texto sigue aquí. Elija qué hacer.\n\nRevisar de nuevo\nConservar mi texto\nUsar la versión guardada\n\nEsperando a One World\n\nUsted pidió Confort. Le avisa', '{"v":2,"m":{"11111111-1111-4111-8111-111111111111|aaaaaaaa-0000-4000-8000-00000000000a":{"k":"c","op":"5cd30e1d-c8e2-43b6-93d8-c58c4683c868","to":"comfort","lx":false,"rs":"new reason edited","b":{"id":"req-1","rev":1}}}}')
+PASS es/light/t1b pending shows new reason in rows
+PASS es/light/t2 A marker stored
+PASS es/light/t2 A marker not applied to B
+PASS es/light/t2 B shows its own pending, A draft not in form
+PASS es/light/t2 A marker NOT cleared by B row (A entry persists in storage)
+PASS es/light/t2 A draft persists only under A
+PASS es/light/t2 B replace form seeded from B
+PASS es/light/t3 draft saved for A
+PASS es/light/t3 B form closed, empty
+PASS es/light/t3 B textarea empty
+PASS es/light/t3 B no class pre-selected
+PASS es/light/t3b legacy draft not shown
+FAIL es/light/t4 cancel committed + lost reply settles :: ('No pudimos confirmar su último cambio.\n\nPuede que no se haya guardado. Su texto sigue aquí.\n\nRevisar de nuevo\nCerrar\nPedir otro tipo de carro', '{"v":2,"m":{"11111111-1111-4111-8111-111111111111|aaaaaaaa-0000-4000-8000-00000000000a":{"k":"x","op":"194ccee2-6877-4655-8b57-37e4adb51729","b":{"id":"req-1","rev":1}}}}')
+PASS es/light/t5 account B does not show A request
+PASS es/light/t6 no create sent when shown request is stale
+PASS es/light/t6 edit kept
+PASS es/dark/t1 pending shown
+PASS es/dark/t1 edit still in form after lost reply
+PASS es/dark/t1 after reload+503 form keeps edit
+PASS es/dark/t1 retry on unchanged row keeps edited reason + form open
+PASS es/dark/t1 no false confirmation (still old row pending)
+PASS es/dark/t1 draft still stored
+FAIL es/dark/t1 EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("[data-ow=\\"ride-car-class-form\\"] button.btn-primary")\n    - locator resolved to <button disabled type="button" aria-busy="false" class="btn-primary h-10 flex-[2] text-[13.5px] disabled:opacity-50">Cambiar
+PASS es/dark/t3 draft saved for A
+PASS es/dark/t3 B form closed, empty
+PASS es/dark/t3 B textarea empty
+PASS es/dark/t3 B no class pre-selected
+TOTAL 70 pass 62 fail 8
