@@ -67,12 +67,13 @@ def W04_lost_reply_committed_then_note_edit_opens_existing(pw):
     addnote(e,'dos editada'); send(e); u=e.pg.url; done(e)
     return ok(first==1 and len(ops(e))==1 and e.committed and '/rides/r/REQ-1' in u and len(e.committed)==1,f"ops={len(ops(e))} committed={e.committed} url={u}")
 @reg
-def W05_uncommitted_503_then_edit_replays_original_payload(pw):
+def W05_uncommitted_503_then_edit_abandons_old_and_sends_the_edit(pw):  # WEB6 (was: replays original): a changed draft is a new intent
     e=wenv(pw,'503'); e.create_raise='503'; fill(e,note='uno'); send(e); e.create_raise=None; e.mode='ok'
     def reply(b):
         e.committed.setdefault(b['p_op'],'REQ-9'); return {"ok":True,"request_id":e.committed[b['p_op']]}
     e.create_reply=reply; addnote(e,'dos editada'); send(e); notes=[c[1]['p_note'] for c in pc(e)]; u=e.pg.url; done(e)
-    return ok(len(ops(e))==1 and all('dos' not in n for n in notes) and '/rides/r/REQ-9' in u,f"ops={len(ops(e))} notes={notes} url={u}")
+    first=[c[1]['p_op'] for c in pc(e)][0]
+    return ok(len(ops(e))==2 and notes[-1]=='dos editada' and first in e.refused and first not in e.committed and len(e.committed)==1 and '/rides/r/REQ-9' in u,f"ops={len(ops(e))} notes={notes} old_abandoned={first in e.refused} committed={len(e.committed)} url={u}")
 @reg
 def W06_receipt_lookup_error_blocks_replacement(pw):
     e=wenv(pw,'lost'); fill(e,note='uno'); send(e); e.receipt_mode='error'; n0=len(pc(e))
