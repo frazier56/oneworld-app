@@ -1,0 +1,123 @@
+# PICKDRIVER-WEB3 hostile browser cases. usage: python3 web3.py <rev> [prefix...]   (needs REV with run3.py helpers)
+import sys
+from run3 import *
+import run3
+_sup=P.sup
+def sup(s,route):
+    u=route.request.url
+    if '/rest/v1/rpc/ride_request_op_receipt' in u and route.request.method=='POST':
+        b=json.loads(route.request.post_data or '{}'); s.calls.append(('ride_request_op_receipt',b,time.time()))
+        if getattr(s,'receipt_mode','ok')=='error': return route.fulfill(status=503,content_type='application/json',headers=H,body='{"message":"down"}')
+        c=getattr(s,'committed',{}).get(b.get('p_op'))
+        return s.js(route,[{"outcome":"created","request_id":c}] if c else [{"outcome":"none"}])
+    return _sup(s,route)
+P.sup=sup
+def wenv(pw,mode,lang='en',dark=False,w=390,ms=80000):
+    e=reqenv(pw,lang,dark,w,ms=ms); e.committed={}; e.receipt_mode='ok'
+    def reply(b):
+        op=b['p_op']
+        if op in e.committed: return {"ok":True,"request_id":e.committed[op],"replayed":True}
+        if mode in('lost','ok'): e.committed[op]='REQ-%d'%(len(e.committed)+1)
+        if mode=='ok': return {"ok":True,"request_id":e.committed[op]}
+        return {"__err":"LOST","st":503}
+    e.create_reply=reply; e.mode=mode; return e
+def addnote(e,t):
+    e.pg.locator('[data-ow=ride-notes-toggle]').first.evaluate('x=>x.click()') if e.pg.locator('textarea').count()==0 else None
+    e.pg.wait_for_timeout(200); e.pg.locator('textarea').first.fill(t); e.pg.wait_for_timeout(300)
+def pc(e): return [c for c in e.calls if c[0]=='ride_request_create_preferred']
+def ops(e): return {c[1]['p_op'] for c in pc(e)}
+def body(e): return e.pg.inner_text('body')
+
+@reg
+def W01_released_wording_kept(pw):
+    bad=[]
+    for lang,want,no in (('en','Driver profile setup','My car'),('es','Configuración del perfil de conductor','Mi carro')):
+        e=P(REV,lang,False,390,flag=False); e.start(pw,'/rides',clock=False); t=body(e); done(e)
+        if want not in t or no in t: bad.append((lang,want in t,no in t))
+    return ok(not bad,f"bad={bad}")
+@reg
+def W02_selection_write_dropped_stays_on_card(pw):
+    e=openmap(pw,clock=False); e.pg.wait_for_timeout(500); pickcar(e)
+    e.pg.evaluate("()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===sessionStorage&&String(k).indexOf('ow-pdm-')===0)return;return o.call(this,k,v)}}")
+    e.pg.locator('[data-ow=pdm-reserve-open]').evaluate('x=>x.click()'); e.pg.wait_for_timeout(1500)
+    url=e.pg.url; t=body(e); n=len(pc(e))+e.cnt('ride_request_create'); done(e)
+    return ok(url.endswith('/rides/map') and ('Could not keep your choice' in t) and n==0,f"url={url} msg={'Could not keep' in t} creates={n}")
+@reg
+def W03_intent_without_selection_recoverable_no_ordinary_send(pw):
+    e=wenv(pw,'ok'); fill(e)
+    e.pg.evaluate("([u])=>{sessionStorage.removeItem('ow-pdm-sel:'+u);sessionStorage.setItem('ow-pdm-intent:'+u,JSON.stringify({u:u,at:Date.now(),name:'Maria'}));window.dispatchEvent(new Event('ow-pdm-sel'))}",[UID]); e.pg.wait_for_timeout(500)
+    g=e.pg.locator('[data-ow=ride-pdm-gone]').count(); send(e); n=len(pc(e))+e.cnt('ride_request_create'); u=e.pg.url
+    e.pg.reload(); e.pg.wait_for_timeout(3000); g2=e.pg.locator('[data-ow=ride-pdm-gone]').count()
+    e.pg.locator('[data-ow=ride-pdm-any]').first.evaluate('x=>x.click()'); e.pg.wait_for_timeout(400); g3=e.pg.locator('[data-ow=ride-pdm-gone]').count(); it=e.pg.evaluate("sessionStorage.getItem('ow-pdm-intent:%s')"%UID); done(e)
+    return ok(g==1 and n==0 and g2==1 and g3==0 and it is None,f"notice={g} creates={n} after_reload={g2} after_list_choice={g3} intent={it}")
+@reg
+def W04_lost_reply_committed_then_note_edit_opens_existing(pw):
+    e=wenv(pw,'lost'); fill(e,note='uno'); send(e); first=len(pc(e))
+    addnote(e,'dos editada'); send(e); u=e.pg.url; done(e)
+    return ok(first==1 and len(ops(e))==1 and e.committed and '/rides/r/REQ-1' in u and len(e.committed)==1,f"ops={len(ops(e))} committed={e.committed} url={u}")
+@reg
+def W05_uncommitted_503_then_edit_replays_original_payload(pw):
+    e=wenv(pw,'503'); e.create_raise='503'; fill(e,note='uno'); send(e); e.create_raise=None; e.mode='ok'
+    def reply(b):
+        e.committed.setdefault(b['p_op'],'REQ-9'); return {"ok":True,"request_id":e.committed[b['p_op']]}
+    e.create_reply=reply; addnote(e,'dos editada'); send(e); notes=[c[1]['p_note'] for c in pc(e)]; u=e.pg.url; done(e)
+    return ok(len(ops(e))==1 and all('dos' not in n for n in notes) and '/rides/r/REQ-9' in u,f"ops={len(ops(e))} notes={notes} url={u}")
+@reg
+def W06_receipt_lookup_error_blocks_replacement(pw):
+    e=wenv(pw,'lost'); fill(e,note='uno'); send(e); e.receipt_mode='error'; n0=len(pc(e))
+    addnote(e,'dos'); send(e); t=body(e); n1=len(pc(e)); rec=e.pg.evaluate("localStorage.getItem('ow-pdm-op:%s')"%UID); done(e)
+    return ok(n1==n0 and 'still confirming' in t and rec,f"creates {n0}->{n1} msg={'still confirming' in t} rec={bool(rec)}")
+@reg
+def W07_storage_throw_sends_nothing_with_message(pw):
+    e=wenv(pw,'ok'); fill(e)
+    e.pg.evaluate("()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&String(k).indexOf('ow-pdm-op:')===0)throw new Error('quota');return o.call(this,k,v)}}")
+    send(e); t=body(e); n=len(pc(e))+e.cnt('ride_request_create'); u=e.pg.url; send(e); n2=len(pc(e))+e.cnt('ride_request_create'); d=e.pg.locator('input[aria-label=Drop-off]').input_value(); done(e)
+    return ok(n==0 and n2==0 and 'Nothing was sent' in t and 'Aeropuerto' in d and '/rides/request' in u,f"creates={n},{n2} msg={'Nothing was sent' in t} drop={bool(d)}")
+@reg
+def W08_storage_silent_drop_sends_nothing(pw):
+    e=wenv(pw,'ok'); fill(e)
+    e.pg.evaluate("()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(this===localStorage&&String(k).indexOf('ow-pdm-op:')===0)return;return o.call(this,k,v)}}")
+    send(e); n=len(pc(e))+e.cnt('ride_request_create'); t=body(e); done(e)
+    return ok(n==0 and 'Nothing was sent' in t,f"creates={n}")
+@reg
+def W09_expiry_keeps_unresolved_op_and_notice(pw):
+    e=wenv(pw,'lost',ms=45000); fill(e,note='uno'); send(e); un=e.pg.evaluate("JSON.parse(sessionStorage.getItem('ow-pdm-sel:%s')||'null')"%UID)
+    e.pg.wait_for_timeout(max(0,int(un['until']-e.pg.evaluate('Date.now()'))+2500) if un else 100)
+    rec=e.pg.evaluate("localStorage.getItem('ow-pdm-op:%s')"%UID); g=e.pg.locator('[data-ow=ride-pdm-gone]').count(); done(e)
+    return ok(rec and len(ops(e))==1 and g==1,f"rec={bool(rec)} notice={g} ops={len(ops(e))}")
+@reg
+def W10_reload_after_lost_reply_opens_existing_ride_without_new_send(pw):
+    e=wenv(pw,'lost'); fill(e,note='uno'); send(e); n0=len(pc(e)); e.pg.reload(); e.pg.wait_for_timeout(4000); u=e.pg.url; n1=len(pc(e)); done(e)
+    return ok(n0==1 and n1==1 and '/rides/r/REQ-1' in u,f"creates {n0}->{n1} url={u}")
+@reg
+def W11_double_tap_one_create(pw):
+    e=wenv(pw,'ok'); fill(e); b=e.pg.get_by_text('Send request').last
+    b.evaluate('x=>{x.click();x.click()}'); e.pg.wait_for_timeout(2500); n=len(pc(e)); done(e)
+    return ok(n==1 and len(ops(e))==1,f"creates={n}")
+@reg
+def W12_account_switch_isolation(pw):
+    e=wenv(pw,'lost'); fill(e,note='uno'); send(e)
+    ak=e.pg.evaluate("Object.keys(localStorage).filter(k=>k.indexOf('ow-pdm-op:')===0)"); done(e)
+    return ok(ak==['ow-pdm-op:'+UID],f"keys={ak}")
+@reg
+def W13_es_and_matrix_messages_fit(pw):
+    bad=[]
+    for lang in ('en','es'):
+        for dark in (False,True):
+            for w in (320,390):
+                e=wenv(pw,'lost',lang,dark,w); fill(e,note='uno'); send(e); e.receipt_mode='error'; addnote(e,'dos'); send(e)
+                t=body(e); o=overflow(e); want='Seguimos confirmando' if lang=='es' else 'still confirming'
+                e.pg.screenshot(path=f'/tmp/pd_shots/w3_pending_{lang}_{"d" if dark else "l"}_{w}.png'); done(e)
+                if want not in t or o>0: bad.append((lang,dark,w,want in t,o))
+    return ok(not bad,f"bad={bad}")
+
+if __name__=='__main__':
+    res={}
+    with sync_playwright() as pw:
+        for k,fn in run3.R.items():
+            if ONLY and not any(k.startswith(x) for x in ONLY): continue
+            t=time.time()
+            try: r=fn(pw)
+            except Exception as ex: r=(False,'EXC '+type(ex).__name__+': '+str(ex).split('\n')[0][:160])
+            res[k]=r; print(('PASS ' if r[0] else 'FAIL ')+k+' | '+r[1]+' | %.0fs'%(time.time()-t),flush=True)
+    p=sum(1 for v in res.values() if v[0]); print(f"SUMMARY rev={REV} pass={p} fail={len(res)-p} total={len(res)}")
