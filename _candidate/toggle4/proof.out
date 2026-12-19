@@ -1,0 +1,142 @@
+CREATE SCHEMA
+CREATE FUNCTION
+CREATE ROLE
+CREATE ROLE
+CREATE TABLE
+CREATE INDEX
+CREATE INDEX
+INSERT 0 4
+CREATE TABLE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+REVOKE
+CREATE FUNCTION
+psql:wallet_role_receipts.sql:19: NOTICE:  trigger "wallet_role_bump_t" for relation "public.payment_methods" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE FUNCTION
+CREATE FUNCTION
+psql:wallet_role_receipts.sql:31: NOTICE:  function public.wallet_set_method_role(uuid,text,pg_catalog.bool,uuid) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION
+REVOKE
+GRANT
+REVOKE
+GRANT
+SET
+CREATE FUNCTION
+== initial snapshot
+                                 wallet_role_snapshot                                  
+---------------------------------------------------------------------------------------
+ {"primary": "00000000-0000-0000-0000-00000000000a", "revision": 0, "secondary": null}
+(1 row)
+
+== MAX FAILURE ORDER: A=backup b with op1 at rev0 commits (ACK lost)
+    a    
+---------
+ applied
+(1 row)
+
+   st    
+---------
+ aP,bS,c
+(1 row)
+
+== B=backup c with op2 at current rev commits
+    b    
+---------
+ applied
+(1 row)
+
+   st    
+---------
+ aP,b,cS
+(1 row)
+
+SELECT 1
+SELECT 1
+== A retried (same op, same intent) -> must replay, zero mutations, canonical stays C
+                                                                                                   replay_a                                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ {"op": "a0000000-0000-0000-0000-000000000001", "status": "applied", "primary": "00000000-0000-0000-0000-00000000000a", "replayed": true, "revision": 1, "secondary": "00000000-0000-0000-0000-00000000000b"}
+(1 row)
+
+   st    
+---------
+ aP,b,cS
+(1 row)
+
+ zero_mutation | rev_unchanged 
+---------------+---------------
+ t             | t
+(1 row)
+
+== same op different intent -> reject
+psql:proof.sql:27: ERROR:  operation id reused for a different intent
+CONTEXT:  PL/pgSQL function wallet_set_method_role(uuid,text,boolean,uuid,bigint) line 11 at RAISE
+== stale expected revision on first execution -> conflict, zero mutation
+  stale   
+----------
+ conflict
+(1 row)
+
+   st    
+---------
+ aP,b,cS
+(1 row)
+
+== missing op / missing rev -> reject
+psql:proof.sql:31: ERROR:  operation id and expected revision required
+CONTEXT:  PL/pgSQL function wallet_set_method_role(uuid,text,boolean,uuid,bigint) line 5 at RAISE
+psql:proof.sql:32: ERROR:  operation id and expected revision required
+CONTEXT:  PL/pgSQL function wallet_set_method_role(uuid,text,boolean,uuid,bigint) line 5 at RAISE
+== removing selected backup bumps revision
+ r0 
+----
+ 3
+(1 row)
+
+DELETE 1
+ r1 |  st  
+----+------
+ 4  | aP,b
+(1 row)
+
+== other user method / primary-off / backup-on-primary rejected
+psql:proof.sql:38: ERROR:  method not found
+CONTEXT:  PL/pgSQL function wallet_set_method_role(uuid,text,boolean,uuid,bigint) line 24 at RAISE
+psql:proof.sql:39: ERROR:  primary cannot be switched off, choose another primary
+CONTEXT:  PL/pgSQL function wallet_set_method_role(uuid,text,boolean,uuid,bigint) line 30 at RAISE
+psql:proof.sql:40: ERROR:  primary cannot also be the backup
+CONTEXT:  PL/pgSQL function wallet_set_method_role(uuid,text,boolean,uuid,bigint) line 34 at RAISE
+== rejected op leaves no receipt (rolled back) and state intact
+ receipts 
+----------
+        3
+(1 row)
+
+  st  
+------
+ aP,b
+(1 row)
+
+== cross-account: user 2 cannot replay user 1 op
+SET
+ wallet_role_op_status 
+-----------------------
+ null
+(1 row)
+
+== unauth
+RESET
+                wallet_role_snapshot                 
+-----------------------------------------------------
+ {"primary": null, "revision": 0, "secondary": null}
+(1 row)
+
+psql:proof.sql:48: ERROR:  not signed in
+CONTEXT:  PL/pgSQL function wallet_set_method_role(uuid,text,boolean,uuid,bigint) line 4 at RAISE
+== direct table access denied
+SET
+psql:proof.sql:50: ERROR:  permission denied for table wallet_role_ops
