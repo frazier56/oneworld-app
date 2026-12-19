@@ -1,0 +1,73 @@
+PASS en390l near: slide shown
+PASS en390l near: plain Complete ride hidden
+PASS en390l label Slide to complete
+PASS en390l thumb 44px
+PASS en390l no h-scroll
+PASS en390l label one line
+PASS en390l slide in viewport
+PASS es390l near: slide shown
+PASS es390l near: plain Complete ride hidden
+PASS es390l label Deslice para terminar
+PASS es390l thumb 44px
+PASS es390l no h-scroll
+PASS es390l label one line
+PASS es390l slide in viewport
+PASS en320l near: slide shown
+PASS en320l near: plain Complete ride hidden
+PASS en320l label Slide to complete
+PASS en320l thumb 44px
+PASS en320l no h-scroll
+PASS en320l label one line
+PASS en320l slide in viewport
+PASS es320l near: slide shown
+PASS es320l near: plain Complete ride hidden
+PASS es320l label Deslice para terminar
+PASS es320l thumb 44px
+PASS es320l no h-scroll
+PASS es320l label one line
+PASS es320l slide in viewport
+PASS en390d near: slide shown
+PASS en390d near: plain Complete ride hidden
+PASS en390d label Slide to complete
+PASS en390d thumb 44px
+PASS en390d no h-scroll
+PASS en390d label one line
+PASS en390d slide in viewport
+PASS en320d near: slide shown
+PASS en320d near: plain Complete ride hidden
+PASS en320d label Slide to complete
+PASS en320d thumb 44px
+PASS en320d no h-scroll
+PASS en320d label one line
+PASS en320d slide in viewport
+PASS partial drag 60% does not complete
+PASS thumb sprang back
+PASS full slide one ride_mark completed
+PASS shows completed state
+PASS double slide still one call
+PASS keyboard Enter completes once
+PASS far: no slide
+PASS far: plain Complete ride shown
+PASS far: plain button still completes
+PASS denied: no slide
+PASS denied: plain button
+PASS denied: no permission prompt was triggered (no geo)
+PASS no position: plain button
+PASS poor accuracy: no slide
+PASS 503: one call
+PASS 503: not shown as complete
+PASS 503: slide re-armed
+PASS 503: thumb back at start
+PASS lost reply: server re-read shows completed (no slide, no duplicate)
+PASS slow: busy label and one call
+PASS slow: released -> completed no slide
+PASS reload after complete: no slide, one call
+PASS rider: slide to confirm shown
+PASS rider: Not completed still there
+PASS rider: slide calls confirm_completed once
+PASS rider: slide to confirm shown
+PASS rider: Not completed still there
+PASS rider: slide calls confirm_completed once
+PASS held: no rider slide
+PASS rider role without due: no slide
+TOTAL 72 / 72
