@@ -1594,7 +1594,64 @@ const OWSTEP_CSS =
   '[data-ow="ride-get-approved"]{counter-reset:owstep}' +
   '.ow-stepnum{counter-increment:owstep}.ow-stepnum::before{content:counter(owstep)}' +
   '.ow-steptxt::before{content:attr(data-w) " " counter(owstep) ": "}' +
+  '[data-ow="ride-driver-id-slot"]:not(:empty)~[data-ow="ride-driver-id-preview"]{display:none}' +
   '[data-ow="ride-step2-wrap"]:not(:has([data-ow="ride-car-photos"])){display:none}';
+/* Get paid: solid button until payout info exists, then a calm status row with Edit. Fails safe to the button. */
+function OwPayout({ e }) {
+  const [row, setRow] = l.useState(void 0);
+  l.useEffect(() => {
+    let live = !0;
+    try {
+      Promise.resolve(OWSB.rpc("my_local_payout"))
+        .then((r) => {
+          if (!live) return;
+          const d = r && r.data;
+          setRow(Array.isArray(d) ? d[0] || null : d || null);
+        })
+        .catch(() => live && setRow(null));
+    } catch (x) {
+      setRow(null);
+    }
+    return () => {
+      live = !1;
+    };
+  }, []);
+  const to = PP("oneride", "/payout");
+  if (row && (row.last4 || row.bank_name || row.kind)) {
+    const nm = row.kind === "nequi" ? "Nequi" : row.bank_name || t(e, "Bank account", "Cuenta bancaria");
+    return a.jsxs("div", {
+      className: "card mt-3 flex items-center gap-3 !p-3",
+      "data-ow": "ride-payout-prompt",
+      "data-state": "set",
+      children: [
+        a.jsx("span", { className: "grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-teal text-[14px] font-extrabold", "aria-hidden": "true", children: "\u2713" }),
+        a.jsxs("div", {
+          className: "min-w-0 flex-1",
+          children: [
+            a.jsx("p", { className: "text-[14px] font-extrabold leading-tight", children: t(e, "Payout ready", "Cobro listo") }),
+            a.jsx("p", { className: "truncate text-[12px] opacity-70", children: nm + (row.last4 ? " \u2022\u2022\u2022\u2022 " + row.last4 : "") }),
+          ],
+        }),
+        a.jsx(LK, { to: to, "data-ow": "ride-payout-edit", className: "ow-tap ow-edge text-[13px] font-bold underline", children: t(e, "Edit", "Editar") }),
+      ],
+    });
+  }
+  return a.jsxs("div", {
+    className: "mt-3 flex flex-col items-center",
+    "data-ow": "ride-payout-prompt",
+    "data-state": row === void 0 ? "loading" : "missing",
+    children: [
+      a.jsx(LK, {
+        to: to,
+        "data-ow": "ride-payout-button",
+        className: "btn-primary ow-tap ow-edge min-h-[48px] text-center text-[16px]",
+        style: { width: "80%" },
+        children: t(e, "Add bank info", "Agregar cuenta bancaria"),
+      }),
+      a.jsx("p", { className: "mt-1.5 text-center text-[12px] leading-snug opacity-70", children: t(e, "Or Nequi. You cannot be paid until this is set.", "O Nequi. No podrá cobrar hasta configurarlo.") }),
+    ],
+  });
+}
 function OwStep({ e, n, en, es }) {
   return a.jsxs("div", {
     className: "mt-5 flex items-center gap-2",
@@ -2994,32 +3051,7 @@ function ie() {
               ],
             }),
         c && OWED && a.jsx("div", owUnk ? { inert: "", "aria-disabled": "true", "data-ow": "ride-req-locked", style: { opacity: 0.5 }, children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) } : { children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) }, "ow-req"),
-        c &&
-          a.jsx("div", {
-            className: "mt-3 flex justify-center",
-            "data-ow": "ride-payout-prompt",
-            children: a.jsxs(LK, {
-              to: PP("oneride", "/payout"),
-              "data-ow": "ride-payout-button",
-              className:
-                "ow-tap ow-edge block min-h-[44px] rounded-xl border-2 border-teal px-3 py-2 text-center",
-              style: { width: "80%" },
-              children: [
-                a.jsx("span", {
-                  className: "block text-[15px] font-extrabold leading-tight",
-                  children: t(e, "Get paid", "Cobre sus viajes"),
-                }),
-                a.jsx("span", {
-                  className: "mt-0.5 block text-[12px] leading-snug opacity-70",
-                  children: t(
-                    e,
-                    "Set up payout account. You cannot be paid until it is set.",
-                    "Configure su cuenta de cobro. No podrá cobrar hasta configurarla.",
-                  ),
-                }),
-              ],
-            }),
-          }),
+        c && a.jsx(OwPayout, { e: e }),
         c && a.jsx("style", { children: OWSTEP_CSS }),
         c &&
           a.jsxs("section", {
@@ -3030,27 +3062,30 @@ function ie() {
                 className: "text-[19px] font-extrabold leading-tight",
                 children: t(e, "Get approved", "Obtenga su aprobación"),
               }),
-              (OWID_ON || owIdPreview()) &&
-                a.jsx(OwStep, { e: e, n: 1, en: "Verify your identity", es: "Verifique su identidad" }),
+              a.jsx(OwStep, { e: e, n: 1, en: "Verify your identity", es: "Verifique su identidad" }),
               /* DRIVER-ID-SLOT: the Driver ID card (Vehicle-Id1 / OwDriverId-Id1) inserts its one node here. Hidden while gate oneride_receive is OFF. */
               a.jsx("div", { "data-ow": "ride-driver-id-slot", className: "empty:hidden" }),
               !OWID_ON &&
-                owIdPreview() &&
                 a.jsxs("div", {
                   "data-ow": "ride-driver-id-preview",
                   className: "card mt-2 !p-4",
-                  style: { borderStyle: "dashed" },
                   children: [
-                    a.jsx("p", {
-                      className: "text-[14px] font-extrabold",
-                      children: t(e, "Verify your identity", "Verifique su identidad"),
+                    a.jsxs("p", {
+                      className: "flex items-center gap-2 text-[15px] font-extrabold",
+                      children: [
+                        t(e, "ID photo and selfie", "Foto de su ID y selfie"),
+                        a.jsx("span", {
+                          className: "rounded-full border border-teal px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
+                          children: t(e, "Coming soon", "Muy pronto"),
+                        }),
+                      ],
                     }),
                     a.jsx("p", {
                       className: "mt-1 text-[13px] leading-snug opacity-70",
                       children: t(
                         e,
-                        "PREVIEW ONLY. Not active yet. Drivers cannot see this step today.",
-                        "SOLO VISTA PREVIA. Aún no está activo. Hoy los conductores no ven este paso.",
+                        "You will scan your ID and take a selfie, then come straight back here. Nothing to do yet. Finish the steps below.",
+                        "Escaneará su ID y se tomará una selfie, y volverá aquí de inmediato. Aún no hay nada que hacer. Complete los pasos de abajo.",
                       ),
                     }),
                   ],
