@@ -1,0 +1,32 @@
+PASS S13a pass1 at limit 1: discovers the OLDEST approval only and fails it once
+PASS S13a pass2: the failing row is NOT rediscovered (it no longer occupies the scan budget): the NEXT approval is discovered; first row exhausts with ONE alert
+PASS S13a pass3: the later approval is ingested AND linked: ledger 1, alert 1, request 1 (this is the refund Max found missing)
+PASS S13a the exhausted one stays exhausted: ledger 0, no request, never retried again
+PASS S13a further passes: nothing new, no extra alerts, exhausted row untouched
+PASS S13a steady progress: each limit-1 pass discovers, ingests and links exactly one more approval (3 passes, 3 approvals) with an exhausted row in the queue
+PASS S13b enqueue(nk1) + scan of the stored " nk1 " = ONE retry row, key trimmed
+PASS S13b one ledger row (trimmed), one alert, one request
+PASS S13b a failing transaction known under two spellings: ONE retry row and ONE exhaustion alert (not two)
+PASS S13c limit-1 passes ingest in approval-time order, ties by identity
+PASS S13d recovery(limit 1) with two+ available links links EXACTLY ONE (the oldest)
+PASS S13d steady progress: next calls link the next oldest, then nothing
+PASS S13d one link per ledger row, one request per ride, no leftover diagnostics
+PASS S13d sweep_bounded(2) links two, in FIFO order
+PASS S13d the zero-argument sweep (manual / DIRECTPAY5 callers) is still unbounded and unambiguous
+PASS S13e ride X (slot busy, second approval waiting) does not block ride Y at limit 1; X keeps waiting without error
+PASS S13f while caller 1 holds ride 1 (uncommitted), caller 2 does NOT wait: it completes and links ride 2
+PASS S13f after commit: both rides have exactly one request, each ledger row linked once
+PASS S13g six concurrent limit-1 callers, repeated: no error, no deadlock, every ride exactly one request, total reported links = 6
+PASS S13h three concurrent callers over queued intake rows spanning shared rides: no deadlock or error, all 12 rows done, one ledger row each
+PASS S13h each ride has at most one open request (live one-open slot respected), the rest wait
+PASS S13i callback replay racing the recovery worker: no error, ONE ledger row, ONE alert, ONE request
+PASS S13j limit 2: at most 2 discovered, at most 2 intake attempts, at most 2 links
+PASS S13k paused: recovery is a harmless no-op (a scheduled job keeps working), nothing discovered or linked
+PASS S13k paused: callback intake and Edge enqueue still work (nothing is lost while paused)
+PASS S13k re-enabled: recovery resumes and processes the queued row
+PASS S13k exhausted: attempts at max, exactly one alert
+PASS S13k an exhausted row stays untouched until support acts
+PASS S13k support requeue is explicit, returns true once
+PASS S13k after requeue the row is ingested and linked once (ledger 1, request 1), still ONE exhaustion alert
+PASS S13k every new entry point is closed to app roles (authenticated and anon)
+S13 RESULT 31/31

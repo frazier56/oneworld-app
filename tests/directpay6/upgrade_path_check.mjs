@@ -1,0 +1,12 @@
+import pg from '/home/claude/dp6/pgnode/node_modules/pg/lib/index.js'; import fs from 'fs';
+const cfg=d=>({host:'/tmp/dp6pg',port:55433,user:'postgres',database:d});
+const r=new pg.Client(cfg('postgres')); await r.connect(); await r.query('create database upg6'); await r.end();
+const c=new pg.Client(cfg('upg6')); await c.connect();
+await c.query(fs.readFileSync('stubs6.sql','utf8')); await c.query(fs.readFileSync('DIRECTPAY5_migration.sql','utf8'));
+const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
+const rid=(await c.query(`insert into public.ride_requests(rider_id,booked_driver_id,status,payment_rail,agreed_amount,currency) values('${B}','${A}','in_progress','direct',30000,'COP') returning id`)).rows[0].id;
+await c.query(`insert into public.ride_late_intake_retry(ride_id,provider_ref,amount_minor) values('${rid}','u1',1000),('${rid}',' u1 ',1000),('${rid}','u2',1000)`);
+await c.query(fs.readFileSync('DIRECTPAY6_migration.sql','utf8'));
+const rows=(await c.query(`select provider_ref from public.ride_late_intake_retry order by provider_ref`)).rows.map(x=>x.provider_ref);
+console.log('UPGRADE', JSON.stringify(rows), rows.join()==='u1,u2'?'PASS':'FAIL');
+await c.end(); const d=new pg.Client(cfg('postgres')); await d.connect(); await d.query('drop database upg6 with (force)'); await d.end();

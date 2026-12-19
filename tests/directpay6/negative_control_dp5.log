@@ -1,0 +1,42 @@
+PASS S13a pass1 at limit 1: discovers the OLDEST approval only and fails it once
+FAIL S13a pass2: the failing row is NOT rediscovered (it no longer occupies the scan budget): the NEXT approval is discovered; first row exhausts with ONE alert :: {"p2":{"linked":0,"scanned":0,"intake_done":0,"intake_failed":1}}
+FAIL S13a pass3: the later approval is ingested AND linked: ledger 1, alert 1, request 1 (this is the refund Max found missing) :: {"p3":{"linked":0,"scanned":0,"intake_done":0,"intake_failed":0},"L2":[]}
+PASS S13a the exhausted one stays exhausted: ledger 0, no request, never retried again
+PASS S13a further passes: nothing new, no extra alerts, exhausted row untouched
+FAIL S13a steady progress: each limit-1 pass discovers, ingests and links exactly one more approval (3 passes, 3 approvals) with an exhausted row in the queue :: {"got":["1/1/0","0/0/0","0/0/0"],"n":1}
+FAIL S13b enqueue(nk1) + scan of the stored " nk1 " = ONE retry row, key trimmed :: [{"provider_ref":"nk1"},{"provider_ref":" nk1 "}]
+PASS S13b one ledger row (trimmed), one alert, one request
+FAIL S13b a failing transaction known under two spellings: ONE retry row and ONE exhaustion alert (not two) :: {"rows":[{"provider_ref":"nk2","attempts":2},{"provider_ref":" nk2 ","attempts":2}]}
+FAIL S13c limit-1 passes ingest in approval-time order, ties by identity :: {"got":["o2b","o3","o2","o1"],"exp":["o1","o2","o2b","o3"]}
+FAIL S13d recovery(limit 1) with two+ available links links EXACTLY ONE (the oldest) :: {"linked":3,"scanned":0,"intake_done":0,"intake_failed":0}
+FAIL S13d steady progress: next calls link the next oldest, then nothing :: {"b":{"linked":0,"scanned":0,"intake_done":0,"intake_failed":0},"c":{"linked":0,"scanned":0,"intake_done":0,"intake_failed":0},"d":{"linked":0,"scanned":0,"intake_done":0,"intake_failed":0},"b2":false,"c2":true}
+PASS S13d one link per ledger row, one request per ride, no leftover diagnostics
+/home/claude/dp6/pgnode/node_modules/pg/lib/client.js:694
+          Error.captureStackTrace(err)
+                ^
+
+error: function public.oneride_late_payments_sweep_bounded(integer) does not exist
+    at /home/claude/dp6/pgnode/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async q (file:///home/claude/dp6/work/proof6_s13.mjs:14:46)
+    at async file:///home/claude/dp6/work/proof6_s13.mjs:80:56 {
+  length: 243,
+  severity: 'ERROR',
+  code: '42883',
+  detail: undefined,
+  hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+  position: '8',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_func.c',
+  line: '629',
+  routine: 'ParseFuncOrColumn'
+}
+
+Node.js v22.23.5
