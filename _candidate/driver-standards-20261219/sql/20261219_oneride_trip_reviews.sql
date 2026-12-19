@@ -44,12 +44,12 @@ begin
   end if;
   select * into r from public.ride_requests where id = p_request for update;
   if not found or r.rider_id <> auth.uid() then raise exception 'not_found' using errcode = 'P0002'; end if;
-  if r.status <> 'completed' or r.driver_id is null then raise exception 'not_completed' using errcode = '55000'; end if;
+  if r.status <> 'completed' or r.booked_driver_id is null then raise exception 'not_completed' using errcode = '55000'; end if;
   insert into public.ride_trip_reviews (request_id, rider_id, driver_id, clean, temp_ok, driving, talk_ok)
-  values (p_request, r.rider_id, r.driver_id, p_clean, p_temp, p_driving, p_talk)
+  values (p_request, r.rider_id, r.booked_driver_id, p_clean, p_temp, p_driving, p_talk)
   on conflict (request_id) do nothing;
   if not found then return jsonb_build_object('replay', true); end if;
-  perform public._ride_clean_strike_check(r.driver_id);
+  perform public._ride_clean_strike_check(r.booked_driver_id);
   return jsonb_build_object('ok', true);
 end $f$;
 revoke all on function public.ride_trip_review_submit(uuid, int, int, int, int) from public, anon;

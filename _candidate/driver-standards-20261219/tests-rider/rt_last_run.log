@@ -1,0 +1,243 @@
+PASS H1 flag off: no std UI 
+PASS H1 flag off: RiderStd chunk never fetched 
+PASS H1 flag off: no comfort read 
+PASS H1b flag on: chunk fetched once 
+PASS H2 503: error shown Couldn't save. Check your connection and tap Save again.
+PASS H2 503: selection kept 
+PASS H2 503: save button usable again 
+PASS H2 retry saved exact values {'comfort_temp': 'cooler', 'comfort_music': 'no', 'comfort_talk': 'no'}
+PASS H2 save disabled when nothing changed 
+PASS H3 double tap: exactly one RPC 1
+PASS H4 lost reply: shows retry message 
+PASS H4 reload: committed value is shown 
+PASS H4 reload: nothing to save 
+PASS H5 reload mid-edit: back to saved (no phantom) 
+PASS H6 EN copy 
+PASS H6 ES copy after switch 
+PASS H6 selection survived the switch 
+PASS H7 too late message 
+PASS H7 rpc missing message 
+PASS H7 columns missing: picker hidden, page fine 
+PASS H8 gating rider open ['std-comfort']
+PASS H8 gating rider booked ['std-comfort']
+PASS H8 gating rider in_progress []
+PASS H8 gating rider completed ['std-review']
+PASS H8 gating rider cancelled []
+PASS H8 gating driver booked ['std-driver-comfort']
+PASS H8 gating driver in_progress ['std-driver-comfort']
+PASS H8 gating driver completed []
+PASS H9 driver sees cooler + quiet, not music "Rider's comfort\nCooler\nQuiet ride"
+PASS H9 driver card has no buttons 
+PASS H9 driver cannot read row: card hidden 
+PASS H9 all-any shows no special requests 
+PASS R0 send disabled until all four rated 
+PASS R0 send enabled after all four 
+PASS R0 submit payload exact [{'p_request': 'aaaaaaaa-0000-0000-0000-000000000001', 'p_clean': 5, 'p_temp': 4, 'p_driving': 3, 'p_talk': 2}]
+PASS R0 reload after submit: done, not form 
+PASS R1 503: ratings kept + message 
+PASS R1 retry succeeds with same ratings 
+PASS R2 lost reply then retry: replay handled, still ONE review, original ratings [{'p_request': 'aaaaaaaa-0000-0000-0000-000000000001', 'p_clean': 5, 'p_temp': 4, 'p_driving': 3, 'p_talk': 2}, {'p_request': 'aaaaaaaa-0000-0000-0000-000000000001', 'p_clean': 5, 'p_temp': 4, 'p_driving': 3, 'p_talk': 2}]
+PASS R2b lost reply then reload: shows done, no resubmit 
+PASS R3 double tap: exactly one submit 1
+PASS R4 table missing: review hidden, page fine 
+PASS R5 rpc missing message 
+PASS R6 not-completed message 
+PASS R7 changing a rating replaces it 
+PASS R7 language switch keeps ratings 
+PASS M en light 390 std-comfort theme really light 
+PASS M en light 390 std-comfort copy Your ride, your way
+
+Your driver sees th
+PASS M en light 390 std-comfort text contrast 5.47
+PASS M en light 390 std-comfort no horizontal overflow 
+PASS M en light 390 std-comfort card inside viewport [16, 374, 390]
+PASS M en light 390 std-comfort 44px targets []
+PASS M en light 390 std-driver-comfort theme really light 
+PASS M en light 390 std-driver-comfort copy Rider's comfort
+Cooler
+Music on
+Quiet ri
+PASS M en light 390 std-driver-comfort text contrast 14.28
+PASS M en light 390 std-driver-comfort no horizontal overflow 
+PASS M en light 390 std-driver-comfort card inside viewport [16, 374, 390]
+PASS M en light 390 std-driver-comfort 44px targets []
+PASS M en light 390 std-review theme really light 
+PASS M en light 390 std-review copy How was your ride?
+
+1 = poor, 5 = great.
+PASS M en light 390 std-review text contrast 14.28
+PASS M en light 390 std-review no horizontal overflow 
+PASS M en light 390 std-review card inside viewport [16, 374, 390]
+PASS M en light 390 std-review 44px targets []
+PASS M en light 320 std-comfort theme really light 
+PASS M en light 320 std-comfort copy Your ride, your way
+
+Your driver sees th
+PASS M en light 320 std-comfort text contrast 5.47
+PASS M en light 320 std-comfort no horizontal overflow 
+PASS M en light 320 std-comfort card inside viewport [16, 304, 320]
+PASS M en light 320 std-comfort 44px targets []
+PASS M en light 320 std-driver-comfort theme really light 
+PASS M en light 320 std-driver-comfort copy Rider's comfort
+Cooler
+Music on
+Quiet ri
+PASS M en light 320 std-driver-comfort text contrast 14.28
+PASS M en light 320 std-driver-comfort no horizontal overflow 
+PASS M en light 320 std-driver-comfort card inside viewport [16, 304, 320]
+PASS M en light 320 std-driver-comfort 44px targets []
+PASS M en light 320 std-review theme really light 
+PASS M en light 320 std-review copy How was your ride?
+
+1 = poor, 5 = great.
+PASS M en light 320 std-review text contrast 14.28
+PASS M en light 320 std-review no horizontal overflow 
+PASS M en light 320 std-review card inside viewport [16, 304, 320]
+PASS M en light 320 std-review 44px targets []
+PASS M en dark 390 std-comfort theme really dark 
+PASS M en dark 390 std-comfort copy Your ride, your way
+
+Your driver sees th
+PASS M en dark 390 std-comfort text contrast 5.47
+PASS M en dark 390 std-comfort no horizontal overflow 
+PASS M en dark 390 std-comfort card inside viewport [16, 374, 390]
+PASS M en dark 390 std-comfort 44px targets []
+PASS M en dark 390 std-driver-comfort theme really dark 
+PASS M en dark 390 std-driver-comfort copy Rider's comfort
+Cooler
+Music on
+Quiet ri
+PASS M en dark 390 std-driver-comfort text contrast 18.1
+PASS M en dark 390 std-driver-comfort no horizontal overflow 
+PASS M en dark 390 std-driver-comfort card inside viewport [16, 374, 390]
+PASS M en dark 390 std-driver-comfort 44px targets []
+PASS M en dark 390 std-review theme really dark 
+PASS M en dark 390 std-review copy How was your ride?
+
+1 = poor, 5 = great.
+PASS M en dark 390 std-review text contrast 18.1
+PASS M en dark 390 std-review no horizontal overflow 
+PASS M en dark 390 std-review card inside viewport [16, 374, 390]
+PASS M en dark 390 std-review 44px targets []
+PASS M en dark 320 std-comfort theme really dark 
+PASS M en dark 320 std-comfort copy Your ride, your way
+
+Your driver sees th
+PASS M en dark 320 std-comfort text contrast 5.47
+PASS M en dark 320 std-comfort no horizontal overflow 
+PASS M en dark 320 std-comfort card inside viewport [16, 304, 320]
+PASS M en dark 320 std-comfort 44px targets []
+PASS M en dark 320 std-driver-comfort theme really dark 
+PASS M en dark 320 std-driver-comfort copy Rider's comfort
+Cooler
+Music on
+Quiet ri
+PASS M en dark 320 std-driver-comfort text contrast 18.1
+PASS M en dark 320 std-driver-comfort no horizontal overflow 
+PASS M en dark 320 std-driver-comfort card inside viewport [16, 304, 320]
+PASS M en dark 320 std-driver-comfort 44px targets []
+PASS M en dark 320 std-review theme really dark 
+PASS M en dark 320 std-review copy How was your ride?
+
+1 = poor, 5 = great.
+PASS M en dark 320 std-review text contrast 18.1
+PASS M en dark 320 std-review no horizontal overflow 
+PASS M en dark 320 std-review card inside viewport [16, 304, 320]
+PASS M en dark 320 std-review 44px targets []
+PASS M es light 390 std-comfort theme really light 
+PASS M es light 390 std-comfort copy Tu viaje, a tu manera
+
+Tu conductor lo v
+PASS M es light 390 std-comfort text contrast 5.47
+PASS M es light 390 std-comfort no horizontal overflow 
+PASS M es light 390 std-comfort card inside viewport [16, 374, 390]
+PASS M es light 390 std-comfort 44px targets []
+PASS M es light 390 std-driver-comfort theme really light 
+PASS M es light 390 std-driver-comfort copy Comodidad del pasajero
+Más fresco
+Con mú
+PASS M es light 390 std-driver-comfort text contrast 14.28
+PASS M es light 390 std-driver-comfort no horizontal overflow 
+PASS M es light 390 std-driver-comfort card inside viewport [16, 374, 390]
+PASS M es light 390 std-driver-comfort 44px targets []
+PASS M es light 390 std-review theme really light 
+PASS M es light 390 std-review copy ¿Cómo estuvo tu viaje?
+
+1 = mal, 5 = exc
+PASS M es light 390 std-review text contrast 14.28
+PASS M es light 390 std-review no horizontal overflow 
+PASS M es light 390 std-review card inside viewport [16, 374, 390]
+PASS M es light 390 std-review 44px targets []
+PASS M es light 320 std-comfort theme really light 
+PASS M es light 320 std-comfort copy Tu viaje, a tu manera
+
+Tu conductor lo v
+PASS M es light 320 std-comfort text contrast 5.47
+PASS M es light 320 std-comfort no horizontal overflow 
+PASS M es light 320 std-comfort card inside viewport [16, 304, 320]
+PASS M es light 320 std-comfort 44px targets []
+PASS M es light 320 std-driver-comfort theme really light 
+PASS M es light 320 std-driver-comfort copy Comodidad del pasajero
+Más fresco
+Con mú
+PASS M es light 320 std-driver-comfort text contrast 14.28
+PASS M es light 320 std-driver-comfort no horizontal overflow 
+PASS M es light 320 std-driver-comfort card inside viewport [16, 304, 320]
+PASS M es light 320 std-driver-comfort 44px targets []
+PASS M es light 320 std-review theme really light 
+PASS M es light 320 std-review copy ¿Cómo estuvo tu viaje?
+
+1 = mal, 5 = exc
+PASS M es light 320 std-review text contrast 14.28
+PASS M es light 320 std-review no horizontal overflow 
+PASS M es light 320 std-review card inside viewport [16, 304, 320]
+PASS M es light 320 std-review 44px targets []
+PASS M es dark 390 std-comfort theme really dark 
+PASS M es dark 390 std-comfort copy Tu viaje, a tu manera
+
+Tu conductor lo v
+PASS M es dark 390 std-comfort text contrast 5.47
+PASS M es dark 390 std-comfort no horizontal overflow 
+PASS M es dark 390 std-comfort card inside viewport [16, 374, 390]
+PASS M es dark 390 std-comfort 44px targets []
+PASS M es dark 390 std-driver-comfort theme really dark 
+PASS M es dark 390 std-driver-comfort copy Comodidad del pasajero
+Más fresco
+Con mú
+PASS M es dark 390 std-driver-comfort text contrast 18.1
+PASS M es dark 390 std-driver-comfort no horizontal overflow 
+PASS M es dark 390 std-driver-comfort card inside viewport [16, 374, 390]
+PASS M es dark 390 std-driver-comfort 44px targets []
+PASS M es dark 390 std-review theme really dark 
+PASS M es dark 390 std-review copy ¿Cómo estuvo tu viaje?
+
+1 = mal, 5 = exc
+PASS M es dark 390 std-review text contrast 18.1
+PASS M es dark 390 std-review no horizontal overflow 
+PASS M es dark 390 std-review card inside viewport [16, 374, 390]
+PASS M es dark 390 std-review 44px targets []
+PASS M es dark 320 std-comfort theme really dark 
+PASS M es dark 320 std-comfort copy Tu viaje, a tu manera
+
+Tu conductor lo v
+PASS M es dark 320 std-comfort text contrast 5.47
+PASS M es dark 320 std-comfort no horizontal overflow 
+PASS M es dark 320 std-comfort card inside viewport [16, 304, 320]
+PASS M es dark 320 std-comfort 44px targets []
+PASS M es dark 320 std-driver-comfort theme really dark 
+PASS M es dark 320 std-driver-comfort copy Comodidad del pasajero
+Más fresco
+Con mú
+PASS M es dark 320 std-driver-comfort text contrast 18.1
+PASS M es dark 320 std-driver-comfort no horizontal overflow 
+PASS M es dark 320 std-driver-comfort card inside viewport [16, 304, 320]
+PASS M es dark 320 std-driver-comfort 44px targets []
+PASS M es dark 320 std-review theme really dark 
+PASS M es dark 320 std-review copy ¿Cómo estuvo tu viaje?
+
+1 = mal, 5 = exc
+PASS M es dark 320 std-review text contrast 18.1
+PASS M es dark 320 std-review no horizontal overflow 
+PASS M es dark 320 std-review card inside viewport [16, 304, 320]
+PASS M es dark 320 std-review 44px targets []
+TOTAL 190 PASS 190 FAIL 0
