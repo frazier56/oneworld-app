@@ -1,5 +1,22 @@
 import sys,os,json,time,subprocess,re,traceback
 from pdlib import *
+import json as _j, time as _t
+_sup0=P.sup
+def _sup6(s,route):
+    u=route.request.url
+    if route.request.method=='POST' and '/rest/v1/rpc/ride_request_op_receipt' in u:
+        b=_j.loads(route.request.post_data or '{}'); s.calls.append(('ride_request_op_receipt',b,_t.time()))
+        c=getattr(s,'committed',{}).get(b.get('p_op')); rf=getattr(s,'refused',{})
+        return s.js(route,[{"outcome":"created","request_id":c} if c else ({"outcome":"refused","reason":rf[b.get('p_op')]} if b.get('p_op') in rf else {"outcome":"none"})])
+    if route.request.method=='POST' and '/rest/v1/rpc/ride_request_op_abandon' in u:
+        b=_j.loads(route.request.post_data or '{}'); s.calls.append(('ride_request_op_abandon',b,_t.time()))
+        c=getattr(s,'committed',{}).get(b.get('p_op'))
+        if c: return s.js(route,{"outcome":"created","request_id":c})
+        if not hasattr(s,'refused'): s.refused={}
+        s.refused[b.get('p_op')]='abandoned'
+        return s.js(route,{"outcome":"abandoned","reason":"abandoned"})
+    return _sup0(s,route)
+P.sup=_sup6
 REV=sys.argv[1]; ONLY=sys.argv[2:]
 OLD='f04b4ba7'; CF10='3d5d72dd'; MAIN='b505b551'
 R={}
@@ -185,7 +202,9 @@ def R11_same_op_lost_reply(pw):
     e.create_raise=None; send(e); c=cr(e)
     opk=e.pg.evaluate("localStorage.getItem('ow-pdm-op:%s')"%UID); done(e)
     ops={x[1]['p_op'] for x in c}
-    return ok(len(c)==2 and len(ops)==1 and c[1][1]['p_ref']==REF1,f"calls={len(c)} distinct_ops={len(ops)}")
+    ab=[x for x in e.calls if x[0]=='ride_request_op_abandon']; seq=[x[0] for x in e.calls]
+    # WEB6: 'Send' again after an unconfirmed attempt first FINALISES the old op (receipt, then abandon), then sends once; never two live ops
+    return ok(len(c)==2 and len(ops)==2 and len(ab)==1 and ab[0][1]['p_op']==c[0][1]['p_op'] and seq.index('ride_request_op_abandon')<len(seq)-1-seq[::-1].index('ride_request_create_preferred') and c[1][1]['p_ref']==REF1,f"calls={len(c)} distinct_ops={len(ops)} abandons={len(ab)}")
 @reg
 def R12_op_store_is_account_scoped_binding_in_localstorage_only(pw):
     e=reqenv(pw); fill(e,note='nota secreta'); e.create_raise='503'; send(e)
@@ -324,9 +343,9 @@ def B06_hard_block_files_untouched(pw):
 @reg
 def B07_mixed_cache_old_host_new_chunks(pw):
     e=P(REV,flag=False); e.host_rev=CF10
-    e.start(pw,'/rides/request',clock=False); a=e.pg.inner_text('body')[:400]; e.pg.goto('http://localhost:8765/rides/drivers'); e.pg.wait_for_timeout(3000); b=e.pg.inner_text('body')[:300]
+    e.start(pw,'/rides/request',clock=False); e.pg.wait_for_timeout(3000); a=e.pg.inner_text('body')[:400]; e.pg.goto('http://localhost:8765/rides/drivers'); e.pg.wait_for_timeout(3000); b=e.pg.inner_text('body')[:300]
     e.pg.goto('http://localhost:8765/rides'); e.pg.wait_for_timeout(3000); c=e.pg.inner_text('body')[:300]; er=list(e.errs); done(e)
-    return ok('Request a ride' in a and 'Drivers' in b and 'Rides' in c and not er,f"errs={er[:2]}")
+    return ok('Request a ride' in a and 'Drivers' in b and 'Rides' in c and not er,f"errs={er[:2]} a={'Request a ride' in a} b={'Drivers' in b} c={'Rides' in c} a0={a[:60]!r} b0={b[:60]!r}")
 @reg
 def B08_flag_off_default_untouched(pw):
     e=P(REV,flag=False); e.start(pw,'/rides',clock=False); entry=e.pg.locator('[data-ow=pdm-entry]').count(); e.pg.goto('http://localhost:8765/rides/drivers'); e.pg.wait_for_timeout(3000)
