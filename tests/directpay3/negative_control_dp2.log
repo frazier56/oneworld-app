@@ -1,0 +1,47 @@
+PASS migration applies on the live-shaped schema
+PASS migration idempotent (2nd run)
+PASS core renamed once, wrapper present
+PASS S1 receipt recorded, canonical status projected
+PASS S1 payout fields untouched (driver_amount/payout_status NULL) and zero payout rows
+PASS S1 retry returns same receipt (first wins), one row
+PASS S2 rider cannot record
+PASS S2 participants read receipt, stranger gets null
+PASS S2 receipts are immutable
+PASS S3 provider-first settles on wompi (live core path unchanged)
+PASS S3 direct confirm then refused, no receipt
+FAIL S4 pending provider attempt blocks direct confirm :: ""
+FAIL S4 AGED (3h) unresolved attempt STILL blocks direct confirm (was released after 2h in DIRECTPAY2) :: ""
+FAIL S4 AGED (30h) unresolved attempt still blocks, nothing recorded :: ""
+FAIL S4 aged CREATED card checkout (no provider id yet) blocks too :: ""
+PASS S4 once the service releases it (ERROR checkout_closed / DECLINED / VOIDED) direct confirm works
+PASS S5 late approved provider outcome does NOT settle: ride stays direct+paid, no payout
+/home/claude/dp3/pgnode/node_modules/pg/lib/client.js:694
+          Error.captureStackTrace(err)
+                ^
+
+error: relation "public.ride_provider_late_payments" does not exist
+    at /home/claude/dp3/pgnode/node_modules/pg/lib/client.js:694:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async q (file:///home/claude/dp3/dp2/tests/directpay3/proof3.mjs:11:19)
+    at async led (file:///home/claude/dp3/dp2/tests/directpay3/proof3.mjs:51:21)
+    at async file:///home/claude/dp3/dp2/tests/directpay3/proof3.mjs:52:76 {
+  length: 133,
+  severity: 'ERROR',
+  code: '42P01',
+  detail: undefined,
+  hint: undefined,
+  position: '85',
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'parse_relation.c',
+  line: '1428',
+  routine: 'parserOpenTable'
+}
+
+Node.js v22.23.5

@@ -1,0 +1,156 @@
+FAIL en390 OFF recording disabled: neutral message, still unpaid :: neRide
+PRIVATE RIDES, AGREED PRICE
+EN
+Ride
+Tap for insights
+
+Sat, Dec 19, 10:00 AM
+
+IN PROGRESS
+A
+Parque Lleras
+B
+Aeropuerto JMC
+
+Price agreed
+
+Requested by Member
+
+Finding the route…
+
+Choose your map
+
+Google Maps
+Waze
+Paid
+Cash · Dec 19, 11:00 AM
+
+Member paid you $ 20.000 directly.
+
+Paid outside the app. One World charged no fee.
+
+Accepted
+done
+On the way
+done
+Arrived
+done
+Started
+done
+Completed
+not yet
+
+On the way to the destination.
+
+Complete ride
+Emergency
+Navigate
+Google Maps
+Share trip
+
+Qu
+PASS en390 PROV provider payment in progress: clear message, still unpaid
+PASS en390 OFF recording disabled: neutral message, still unpaid
+PASS es390 PROV provider payment in progress: clear message, still unpaid
+PASS es390 OFF recording disabled: neutral message, still unpaid
+PASS en390 ED-OFF disabled server: editor hidden
+PASS en390 ED-OFF disabled server: editor hidden
+PASS en390 EV events payout has NO Ride editor and no Ride add buttons
+PASS en390 EV events payout controls identical to released (no [data-add-rail] added)
+PASS en390 EV-RM events screen shows its own saved rows (populated data)
+PASS en390 EV-RM trusted Events Remove never touches the Ride handle store
+PASS en390 EV events payout has NO Ride editor and no Ride add buttons
+PASS en390 EV events payout controls identical to released (no [data-add-rail] added)
+PASS en390 EV-RM events screen shows its own saved rows (populated data)
+PASS en390 EV-RM trusted Events Remove never touches the Ride handle store
+PASS en390 UPD same build: no update banner and no auto-reload trigger after >15s
+PASS es390 UPD same build: no update banner and no auto-reload trigger after >15s
+PASS en390 UPD-CTRL negative control: a different manifest id IS detected (banner or auto-reload trigger)
+PASS en390 R-USD paypal link carries 20USD
+PASS en390 R-EVIL hostile PayPal/Wise handles never rendered
+PASS en390 R-EVIL valid zelle still shown
+PASS en390 R-NONE message
+PASS en390 D-FAIL error shown, still unpaid
+PASS en390 D-FAIL button usable again, choice kept
+PASS en390 D-FAIL retry works
+PASS en390 D-LOSE response lost: not claimed saved by the client unless the read confirms
+PASS en390 D-LOSE ends Paid with the FIRST method (server keeps first)
+PASS en390 D-LOSE exactly one stored record
+PASS en390 D-BOOKED no record panel before start
+PASS en390 ABSENT server without functions: nothing new shown
+PASS en390 ABSENT server without functions: nothing new shown
+PASS en390 CANCELLED nothing shown
+PASS en390 NON-DIRECT (card/wompi) ride untouched
+PASS en[absent]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[absent]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[absent]390 RCPT-D no horizontal scroll
+PASS en[absent]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present]390 RCPT-D no horizontal scroll
+PASS en[present]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present_pa]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present_pa]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present_pa]390 RCPT-D no horizontal scroll
+PASS en[present_pa]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en390 PAUSED server off but a share exists: editor still visible with the paused note
+PASS en390 PAUSED no Add buttons, no add form
+PASS en390 PAUSED only the shared method row is listed (nothing invented)
+PASS en390 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS en390 PAUSED after the last share is removed the editor hides
+PASS en390 PAUSED no horizontal scroll
+PASS en[absent]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[absent]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[absent]320 RCPT-D no horizontal scroll
+PASS en[absent]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present]320 RCPT-D no horizontal scroll
+PASS en[present]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present_pa]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present_pa]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present_pa]320 RCPT-D no horizontal scroll
+PASS en[present_pa]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en320 PAUSED server off but a share exists: editor still visible with the paused note
+PASS en320 PAUSED no Add buttons, no add form
+PASS en320 PAUSED only the shared method row is listed (nothing invented)
+PASS en320 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS en320 PAUSED after the last share is removed the editor hides
+PASS en320 PAUSED no horizontal scroll
+PASS es[absent]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[absent]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[absent]390 RCPT-D no horizontal scroll
+PASS es[absent]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present]390 RCPT-D no horizontal scroll
+PASS es[present]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present_pa]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present_pa]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present_pa]390 RCPT-D no horizontal scroll
+PASS es[present_pa]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es390 PAUSED server off but a share exists: editor still visible with the paused note
+PASS es390 PAUSED no Add buttons, no add form
+PASS es390 PAUSED only the shared method row is listed (nothing invented)
+PASS es390 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS es390 PAUSED after the last share is removed the editor hides
+PASS es390 PAUSED no horizontal scroll
+PASS es[absent]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[absent]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[absent]320 RCPT-D no horizontal scroll
+PASS es[absent]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present]320 RCPT-D no horizontal scroll
+PASS es[present]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present_pa]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present_pa]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present_pa]320 RCPT-D no horizontal scroll
+PASS es[present_pa]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es320 PAUSED server off but a share exists: editor still visible with the paused note
+PASS es320 PAUSED no Add buttons, no add form
+PASS es320 PAUSED only the shared method row is listed (nothing invented)
+PASS es320 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS es320 PAUSED after the last share is removed the editor hides
+PASS es320 PAUSED no horizontal scroll
+RESULT 104 / 105
