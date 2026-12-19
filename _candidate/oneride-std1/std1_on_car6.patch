@@ -1,0 +1,149 @@
+--- Vehicle-Car6.js	2026-12-18 19:41:10.287165941 -0500
++++ Vehicle-Car6-std1.js	2026-12-18 19:45:42.385552603 -0500
+@@ -1477,8 +1477,15 @@
+   const [, bump] = l.useState(0),
+     [st, setSt] = l.useState(null),
+     [co, setCo] = l.useState(!1),
++    [stdY, setStdY] = l.useState(0),
++    [stdA, setStdA] = l.useState(!1),
+     inf = l.useRef(!1),
+     prev = l.useRef({ a: 0, p: 0 });
++  /* STD1: driver standards confirmation, per car; UI only */
++  l.useEffect(() => {
++    setStdY(0);
++    setStdA(!1);
++  }, [c.id]);
+   l.useEffect(() => {
+     const f = () => bump((x) => x + 1);
+     OWREG.subs.add(f);
+@@ -1497,9 +1504,11 @@
+     busyX = !!(st && st.busy) || !!(apps && apps.busy) || !!(car && car.busy),
+     rmBlk = owRmGet(uid, c.id),
+     blocked = !!(car && (car.pend || car.unk)) || rmBlk,
++    stdOk = stdY === 1 && stdA,
+     can =
+       !busyX &&
+       !blocked &&
++      stdOk &&
+       (settled || carOnlyOk) &&
+       (carReady || (carDone && nA > 0));
+   const phN = car ? car.out + car.ins : 0;
+@@ -1531,6 +1540,17 @@
+   };
+   async function run() {
+     if (inf.current) return;
++    if (!stdOk) {
++      setSt({
++        err: !0,
++        msg: t(
++          e,
++          "Confirm the driver standards and the accuracy box first. Nothing was sent.",
++          "Primero confirme los estándares del conductor y la casilla de veracidad. No se envió nada.",
++        ),
++      });
++      return;
++    }
+     if (owRmGet(uid, c.id)) {
+       setSt({
+         err: !0,
+@@ -1903,6 +1923,100 @@
+             ),
+           })
+         : null,
++      a.jsxs("div", {
++        "data-ow": "ride-standards",
++        className: "ow-edge mt-4 rounded-xl border p-3",
++        children: [
++          a.jsx("h3", {
++            className: "text-[14px] font-extrabold",
++            children: t(e, "Driver standards", "Estándares del conductor"),
++          }),
++          a.jsx("ul", {
++            "data-ow": "ride-standards-list",
++            className: "mt-2 list-disc space-y-1 pl-5 text-[13px] leading-snug",
++            children: [
++          a.jsx("li", { children: t(e, "Car is 10 years old or newer.", "Carro de 10 años o menos.") }),
++          a.jsx("li", { children: t(e, "Clean inside and out, and kept clean.", "Limpio por dentro y por fuera, y se mantiene limpio.") }),
++          a.jsx("li", { children: t(e, "No smells: no cigarette smoke, no body odor.", "Sin olores: sin humo de cigarrillo ni olor corporal.") }),
++          a.jsx("li", { children: t(e, "Air conditioning works, with the windows up.", "El aire acondicionado funciona, con las ventanas arriba.") }),
++          a.jsx("li", { children: t(e, "Temperature set to what the rider asks.", "Temperatura según lo que pida el pasajero.") }),
++          a.jsx("li", { children: t(e, "Music the rider asks for, or none.", "Música que pida el pasajero, o ninguna.") }),
++          a.jsx("li", { children: t(e, "Quiet if the rider does not want to talk.", "En silencio si el pasajero no quiere conversar.") }),
++            ],
++          }),
++          a.jsx("p", {
++            className: "mt-2 text-[12.5px] leading-snug opacity-70",
++            children: t(
++              e,
++              "A car that is old or often reported as unclean can lose access until you show it is fixed.",
++              "Un carro viejo o reportado con frecuencia como sucio puede perder el acceso hasta que muestre que lo arregló.",
++            ),
++          }),
++          a.jsx("p", {
++            id: "ow-std-q",
++            className: "mt-3 text-[13.5px] font-bold",
++            children: t(e, "Do you meet these standards?", "¿Cumple estos estándares?"),
++          }),
++          a.jsxs("div", {
++            role: "group",
++            "aria-labelledby": "ow-std-q",
++            className: "mt-2 flex gap-2",
++            children: [
++              a.jsx("button", {
++                type: "button",
++                "data-ow": "ride-standards-yes",
++                "aria-pressed": stdY === 1,
++                onClick: () => setStdY(1),
++                className:
++                  "ow-edge ow-tap min-h-11 flex-1 rounded-xl border px-3 text-[14px] font-bold " +
++                  (stdY === 1 ? "bg-brand text-white" : ""),
++                children: (stdY === 1 ? "\u2713 " : "") + t(e, "Yes", "Sí"),
++              }),
++              a.jsx("button", {
++                type: "button",
++                "data-ow": "ride-standards-no",
++                "aria-pressed": stdY === 2,
++                onClick: () => setStdY(2),
++                className:
++                  "ow-edge ow-tap min-h-11 flex-1 rounded-xl border px-3 text-[14px] font-bold " +
++                  (stdY === 2 ? "font-extrabold text-rose-600 dark:text-rose-300" : ""),
++                children: (stdY === 2 ? "\u2713 " : "") + t(e, "No", "No"),
++              }),
++            ],
++          }),
++          stdY === 2
++            ? a.jsx("p", {
++                role: "status",
++                "data-ow": "ride-standards-no-note",
++                className: "mt-2 text-[12.5px] leading-snug text-rose-600 dark:text-rose-300",
++                children: t(
++                  e,
++                  "You can send once your car meets them.",
++                  "Podrá enviar cuando su carro los cumpla.",
++                ),
++              })
++            : null,
++          a.jsxs("label", {
++            className: "mt-3 flex min-h-11 items-start gap-3 text-[13px] leading-snug",
++            children: [
++              a.jsx("input", {
++                type: "checkbox",
++                "data-ow": "ride-standards-accurate",
++                checked: stdA,
++                onChange: (ev) => setStdA(ev.target.checked),
++                className: "mt-0.5 h-5 w-5 shrink-0",
++              }),
++              a.jsx("span", {
++                children: t(
++                  e,
++                  "The information and the photos of me and my car are genuine, accurate and up to date.",
++                  "La información y las fotos mías y de mi carro son auténticas, exactas y actuales.",
++                ),
++              }),
++            ],
++          }),
++        ],
++      }),
+       a.jsx("button", {
+         type: "button",
+         "data-ow": "ride-apply-send",
