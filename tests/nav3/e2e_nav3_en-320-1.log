@@ -1,0 +1,23 @@
+PASS [en/dark/320] A flag OFF: zero arrival RPCs, no status line
+PASS [en/dark/320] A no page errors
+PASS [en/dark/320] B status fetched + report sent with server dest_rev
+PASS [en/dark/320] B status line visible, localized
+PASS [en/dark/320] B p_seq strictly increasing
+PASS [en/dark/320] B no horizontal overflow
+PASS [en/dark/320] E stale_destination -> refetch -> next report uses new dest_rev
+PASS [en/dark/320] B arrived line
+PASS [en/dark/320] F loop stops after leaving the ride screen
+PASS [en/dark/320] B/E/F no page errors
+PASS [en/dark/320] C rider: no arrival RPCs, no line
+PASS [en/dark/320] D booked ride: no arrival RPCs, no line
+PASS [en/dark/320] G permission denied -> localized recovery line, no report
+PASS [en/dark/320] H offline -> offline line, no report
+PASS [en/dark/320] H back online -> resumes reporting
+PASS [en/dark/320] I seq storage failure -> zero reports + recovery line
+PASS [en/dark/320] J[amb] ambiguous: first op sent, localized retry message
+PASS [en/dark/320] J[amb] retry reuses SAME op, one cancellation
+PASS [en/dark/320] J[amb] no page errors
+PASS [en/dark/320] J[store] storage throws: ZERO confirm RPCs, no legacy, localized message
+PASS [en/dark/320] J[store] Retry after heal sends exactly one op
+PASS [en/dark/320] J[store] no page errors
+TOTAL 22 pass 22 fail 0

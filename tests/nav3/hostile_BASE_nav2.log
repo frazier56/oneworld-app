@@ -1,0 +1,22 @@
+PASS M1 healthy storage keeps op through lost reply + reload 
+FAIL M2/3 storage throw: zero RPCs, typed storage_unavailable, heals on retry with ONE op   <- expected rejection storage_unavailable
+FAIL M2/3 storage drop: zero RPCs, typed storage_unavailable, heals on retry with ONE op   <- expected rejection storage_unavailable
+FAIL M4 changed note after ambiguous: no 2nd op, typed unresolved_original   <- code undefined
+PASS M5 arrival report maps rev/accuracy 
+FAIL H1 changed note + canonical already cancelled => done, still 1 RPC   <- lost reply
+FAIL H2 canon open: unresolved; explicit 2nd tap retries ORIGINAL op (not new)   <- expected rejection unresolved_original
+FAIL H3 unavailable canonical lookup => unresolved (canon unknown), nothing sent   <- code undefined
+FAIL H4 quote_changed typed + clears op   <- m.owCv2Pending is not a function
+FAIL H5 blocked typed + clears op   <- m.owCv2Pending is not a function
+FAIL H6 definitive PG error clears op; network error keeps it   <- m.owCv2Pending is not a function
+FAIL H7 concurrent same payload => one RPC; different payload in flight => in_flight   <- expected rejection in_flight
+FAIL H8 reload, memo gone, same args => replays stored op (never null/legacy)   <- The expression evaluated to a falsy value:
+FAIL H9 reload, memo gone, different args => unresolved (not null/legacy)   <- expected rejection unresolved_original
+FAIL H10 flag off: null, zero RPC, pending untouched   <- m.owCv2Pending is not a function
+FAIL H11 legacy_ride on confirm clears + returns null   <- m.owCv2Pending is not a function
+FAIL H12 empty reply is ambiguous: op kept   <- expected rejection undefined
+FAIL H13 abandon: open=>dropped, unknown=>refused, cancelled=>done   <- expected rejection undefined
+FAIL H14 other ride's op unaffected (scoped per ride)   <- expected rejection undefined
+FAIL H15 seq: durable+monotonic across reload; throw/drop => no RPC + storage_unavailable   <- Cannot read properties of null (reading 'reason')
+FAIL H16 preview legacy_ride clears stale pending   <- expected rejection undefined
+pass 2 fail 19

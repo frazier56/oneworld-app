@@ -1,0 +1,57 @@
+PASS [en/light/390] A flag OFF: zero arrival RPCs, no status line
+PASS [en/light/390] A no page errors
+FAIL [en/light/390] B status fetched + report sent with server dest_rev :: []
+FAIL [en/light/390] B status line visible, localized :: (None, None)
+FAIL [en/light/390] B p_seq strictly increasing :: []
+PASS [en/light/390] B no horizontal overflow
+FAIL [en/light/390] E stale_destination -> refetch -> next report uses new dest_rev :: []
+FAIL [en/light/390] B arrived line :: (None, None)
+PASS [en/light/390] F loop stops after leaving the ride screen
+PASS [en/light/390] B/E/F no page errors
+PASS [en/light/390] C rider: no arrival RPCs, no line
+PASS [en/light/390] D booked ride: no arrival RPCs, no line
+FAIL [en/light/390] G permission denied -> localized recovery line, no report :: (None, None)
+FAIL [en/light/390] H offline -> offline line, no report :: (None, None, 0)
+FAIL [en/light/390] H back online -> resumes reporting :: (0, (None, None))
+FAIL [en/light/390] I seq storage failure -> zero reports + recovery line :: (None, None, 0, 0)
+FAIL [en/light/390] J[amb] ambiguous: first op sent, localized retry message :: (['f508aff0-8cce-4056-87e7-d371dff9ff33'], 'neRide\nPRIVATE RIDES, AGREED PRICE\nEN\nRide\nTap for insights\n\nSat, Dec 19, 10:00 AM\n\nBOOKED\nA\nParque Lleras\nB\nAeropuerto JMC\n\nAgreed price: $\xa020.000\n\nFinding the route…\n\nChoose your map\n\nGoogle Maps\nWa')
+PASS [en/light/390] J[amb] retry reuses SAME op, one cancellation
+PASS [en/light/390] J[amb] no page errors
+FAIL [en/light/390] J[store] storage throws: ZERO confirm RPCs, no legacy, localized message :: (['2bf7fa11-90c6-4d06-841c-0537942314ec'], 0, 'neRide\nPRIVATE RIDES, AGREED PRICE\nEN\nRide\nTap for insights\n\nSat, Dec 19, 10:00 AM\n\nCANCELLED\nA\nParque Lleras\nB\nAeropuerto JMC\n\nAgreed price: $\xa020.000\n\nFinding the route…\n\nChoose your map\n\nGoogle Maps')
+Traceback (most recent call last):
+  File "/home/claude/nav3/t/e2e.py", line 137, in <module>
+    run(lang,dark,w)
+    ~~~^^^^^^^^^^^^^
+  File "/home/claude/nav3/t/e2e.py", line 130, in run
+    e.pg.evaluate("window.__q=0");e.pg.get_by_role('button',name=re.compile(r'^(Cancel ride|Cancelar viaje)$')).last.click();e.pg.wait_for_timeout(2500)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 18032, in click
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.click(
+        ^^^^^^^^^^^^^^^^^^^^^
+    ...<11 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 165, in click
+    return await self._frame._click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 594, in _click
+    await self._channel.send("click", self._timeout, locals_to_params(locals()))
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"^(Cancel ride|Cancelar viaje)$")).last
+
