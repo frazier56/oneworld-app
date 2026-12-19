@@ -121,6 +121,7 @@ def reqenv(pw,lang='en',dark=False,w=390,ms=80000,cls='regular',country=None,clo
     e=P(REV,lang,dark,w,flag=True)
     if country: e.country=country
     e.start(pw,'/rides',clock=False)
+    if country and country[0]=='US': e.pg.evaluate("localStorage.setItem('oneworld-ride-country','US')")
     e.pg.goto('http://localhost:8765/rides/request'); e.pg.wait_for_timeout(2500)
     seed_sel(e,ms=ms,cls=cls); e.pg.wait_for_timeout(600)
     return e
@@ -239,11 +240,11 @@ def D03_explicit_start_needs_fresh_fix(pw):
     return ok(has==1 and l==2 and gc and gc[-1].get('maximumAge')==0 and abs(last.get('p_lat',0)-6.30)<1e-6,f"startBtn={has} leases={l} gcp={gc[-1:] } lastbeat_lat={last.get('p_lat')}")
 @reg
 def D04_client_ts_is_position_timestamp(pw):
-    e=drv(pw); e.pg.evaluate("window.__geo.emit({ts:Date.now()-4000,lat:6.31})"); e.run(21000)
+    e=drv(pw); ts0=e.pg.evaluate("(()=>{const t=Date.now()-4000;window.__geo.emit({ts:t,lat:6.31});return t})()"); e.run(21000)
     bs=[c for c in e.calls if c[0]=='ride_driver_map_beat']; last=bs[-1][1] if bs else {}
     ts=last.get('p_client_ts'); import datetime
-    age=(e.now()-datetime.datetime.fromisoformat(ts.replace('Z','+00:00')).timestamp()*1000) if ts else None; done(e)
-    return ok(age is not None and 3000<age<9000 and abs(last.get('p_lat',0)-6.31)<1e-6,f"fix_age_ms={age} lat={last.get('p_lat')}")
+    got=(datetime.datetime.fromisoformat(ts.replace('Z','+00:00')).timestamp()*1000) if ts else None; done(e)
+    return ok(got is not None and abs(got-ts0)<2 and abs(last.get('p_lat',0)-6.31)<1e-6,f"sent_ts-position_ts={None if got is None else round(got-ts0)}ms lat={last.get('p_lat')}")
 @reg
 def D05_old_fix_not_sent(pw):
     e=drv(pw); b0=beats(e); e.pg.evaluate("window.__geo.emit({ts:Date.now()-120000,lat:6.33})"); e.run(21000); b1=beats(e); s=st(e)
