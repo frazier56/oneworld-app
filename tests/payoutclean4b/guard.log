@@ -1,0 +1,31 @@
+PASS one updater constant
+PASS constant == manifest
+PASS only one build ID string in host
+PASS all static+dynamic import targets resolve
+graph files 289
+PASS 14 pc4 payout importers reachable
+PASS   AgreementNew-vGTad4PM-pc4.js imports pl5 only
+PASS   Receive-dg3k7l8-praXgKH5-pc4.js imports pl5 only
+PASS   RideDetail-Qr2-pc4.js imports pl5 only
+PASS   PayoutScreen-5PidfUfQ-pc4.js imports pl5 only
+PASS   Wallet-G5E1eQwF-pc4.js imports pl5 only
+PASS   ChargePay-3F7iJ7yb-pc4.js imports pl5 only
+PASS   AgreementView-pEzfB0Fd-pc4.js imports pl5 only
+PASS   Activity-POhub19S-pc4.js imports pl5 only
+PASS   QRPay-RunxBC0s-pc4.js imports pl5 only
+PASS   Person-VMxWUjYs-pc4.js imports pl5 only
+PASS   Send-oqAWzzy4-pc4.js imports pl5 only
+PASS   MyEvents-DU08QcNx-pc4.js imports pl5 only
+PASS   InPerson-7V0Dlb8V-pc4.js imports pl5 only
+PASS   HostProfile-RGqaY9_Z-pc4.js imports pl5 only
+PASS no host ref to pc2/cf1/ts1 payout importers or pl4/pc3
+PASS alias retained Request-Sp9-pc1-ts1.js
+PASS alias retained AddCardSheet-cf1Fit01.js
+PASS alias retained Vehicle-CarSum1.js
+PASS alias retained SavedHome-Sp8.js
+PASS alias retained Home-6KR1Bef8-ts1.js
+PASS alias retained alert-dialog-D9JVrIvH-ts1.js
+PASS alias retained WorldFeed-TfFrost2-ts1.js
+PASS host refs dropped are only the 14 renamed importers
+added ['Activity-POhub19S-pc4.js', 'AgreementNew-vGTad4PM-pc4.js', 'AgreementView-pEzfB0Fd-pc4.js', 'ChargePay-3F7iJ7yb-pc4.js', 'HostProfile-RGqaY9_Z-pc4.js', 'InPerson-7V0Dlb8V-pc4.js', 'MyEvents-DU08QcNx-pc4.js', 'PayoutScreen-5PidfUfQ-pc4.js', 'Person-VMxWUjYs-pc4.js', 'QRPay-RunxBC0s-pc4.js', 'Receive-dg3k7l8-praXgKH5-pc4.js', 'RideDetail-Qr2-pc4.js', 'Send-oqAWzzy4-pc4.js', 'Wallet-G5E1eQwF-pc4.js']
+GUARD OK
