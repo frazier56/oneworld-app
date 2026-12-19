@@ -1,0 +1,36 @@
+PASS en390 PROV provider payment in progress: clear message, still unpaid
+PASS en390 OFF recording disabled: neutral message, still unpaid
+PASS es390 PROV provider payment in progress: clear message, still unpaid
+PASS es390 OFF recording disabled: neutral message, still unpaid
+PASS en390 ED-OFF disabled server: editor hidden
+PASS en390 ED-OFF disabled server: editor hidden
+PASS en390 EV events payout has NO Ride editor and no Ride add buttons
+PASS en390 EV events payout controls identical to released (no [data-add-rail] added)
+PASS en390 EV-RM events screen shows its own saved rows (populated data)
+PASS en390 EV-RM trusted Events Remove never touches the Ride handle store
+PASS en390 EV events payout has NO Ride editor and no Ride add buttons
+PASS en390 EV events payout controls identical to released (no [data-add-rail] added)
+PASS en390 EV-RM events screen shows its own saved rows (populated data)
+PASS en390 EV-RM trusted Events Remove never touches the Ride handle store
+PRIVATE RIDES, AGREED PRICE
+EN
+Ride
+Tap for insights
+
+Sat, Dec 19, 10:00 AM
+
+IN PROGRESS
+A
+Parque Lleras
+B
+Aeropuerto JMC
+
+Agreed price: $ 20.000
+
+Finding the route…
+
+Choose your map
+
+Google Ma
+RESULT 16 / 17
+(updater smoke re-run with stronger detection: same-build en/es PASS 2/2; negative control PASS 1/1)

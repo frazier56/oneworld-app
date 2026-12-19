@@ -1,17 +1,46 @@
-node:fs:440
-    return binding.readFileUtf8(path, stringToFlags(options.flag));
-                   ^
-
-Error: ENOENT: no such file or directory, open '../DIRECTPAY2_migration.sql'
-    at Object.readFileSync (node:fs:440:20)
-    at file:///home/claude/dpwork/v2/pg/proof.mjs:2:37
-    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
-  errno: -2,
-  code: 'ENOENT',
-  syscall: 'open',
-  path: '../DIRECTPAY2_migration.sql'
-}
-
-Node.js v22.23.5
+PASS migration applies
+PASS migration idempotent (2nd run)
+PASS core renamed once, wrapper present
+PASS S1 receipt recorded, canonical status projected
+PASS S1 payout fields untouched (driver_amount/payout_status NULL) and zero payout rows
+PASS S1 retry returns same receipt (first wins), one row
+PASS S2 rider cannot record
+PASS S2 participants read receipt, stranger gets null
+PASS S2 receipts are immutable
+PASS S3 provider-first settles on wompi
+PASS S3 direct confirm then refused, no receipt
+PASS S4 pending provider attempt blocks direct confirm
+PASS S4 stale attempt (>2h) no longer blocks
+PASS S5 late approved provider outcome does NOT settle: ride stays direct+paid, no payout
+PASS S5 late outcome raised alert + duplicate refund request
+PASS S5 retry of the late webhook is idempotent
+PASS S6 new provider initiation after receipt refused (direct COP in-app option)
+PASS S6 other wompi purposes unaffected
+PASS S6 guard blocks rail->wompi
+PASS S6 guard blocks status->checkout
+PASS S6 guard blocks status->refunded
+PASS S6 guard blocks rail->card
+PASS S7 non-direct ride refused
+PASS S7 not-started ride refused
+PASS S8 disabled: new recording refused
+PASS S8 disabled: history kept; repeat returns existing receipt; both participants can read
+PASS S8 disabled: guards still protect paid rides
+PASS S8 disabled: provider rail still refuses a directly-paid ride
+PASS S8 reapply while disabled keeps it disabled (no silent re-enable)
+PASS S8 receipts survive reapply
+PASS S8 re-enabled: recording works again
+PASS S9 legacy payment_methods rows are NOT exposed to a booked rider
+PASS S9 explicit Ride share exposes only that handle
+PASS S9 stranger cannot read methods
+PASS S9 other users cannot read/alter the handle row (RLS)
+PASS S9 hostile handles rejected by CHECK
+PASS S9 user cannot write another user's handle
+PASS S9 revoked share disappears from the rider immediately; legacy rows still untouched
+PASS S9 disabled hides methods from riders
+PASS S9 paid ride stops offering methods
+PASS S10 Money activity v1 excludes direct receipts both sides
+PASS S10 Money activity v2 excludes direct receipts
+PASS S10 provider-paid ride still listed (rider out + driver in)
+PASS S10 tipping disabled for direct receipt, still enabled for provider-paid
+PASS FINAL zero payout rows created by any direct receipt (only the single provider ride r3)
+RESULT 45/45
