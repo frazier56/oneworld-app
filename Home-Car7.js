@@ -17,14 +17,7 @@ import { u as S } from "./RideMoney-BpICNL92.js";
 import { g as M, m as C, i as j, owMM as OWMM } from "./data-i6rylKAl.js";
 import "./MoneyInput-D-s1-2zy.js";
 import "./MoneyHint-B3ORNHdt.js";
-import { pdmUi as OWPDMUI } from "./pdmFlag-pdm1.js";
 import { OwDate as OWD, OwCarStatus as OWCS, owToday as OWTD } from "./OwCarKit-Car7.js";
-const OwPdmConsent = OWR.lazy(() =>
-  import("./PickDriverMap-pdm1.js").then(
-    (m) => ({ default: m.PdmDriverConsent }),
-    () => ({ default: () => null }),
-  ),
-);
 function q() {
   const { lang: a } = v(),
     { userId: i } = N(),
@@ -221,15 +214,6 @@ function q() {
                             "btn-primary mt-3 block lg:mt-auto w-full text-center",
                           children: s(a, "See drivers", "Ver conductores"),
                         }),
-                        OWPDMUI() &&
-                          e.jsx(d, {
-                            to: l("oneride", "/map"),
-                            "data-ow": "pdm-entry",
-                            className:
-                              "ow-tap ow-edge block w-full rounded-full border px-3 py-3 text-center text-[14px] font-bold",
-                            style: { marginTop: 8 },
-                            children: s(a, "Pick on map", "Elegir en el mapa"),
-                          }),
                       ],
                     }),
                   n === "driver" &&
@@ -283,14 +267,6 @@ function q() {
                     i &&
                     owCar &&
                     e.jsx(OwPresence, { lang: a, userId: i }, i),
-                  n === "driver" &&
-                    i &&
-                    owCar &&
-                    OWPDMUI() &&
-                    e.jsx(OWR.Suspense, {
-                      fallback: null,
-                      children: e.jsx(OwPdmConsent, { lang: a, userId: i }),
-                    }),
                 ],
               }),
             ],
@@ -420,9 +396,6 @@ function OwPresence({ lang: a, userId: uid }) {
         p_away_until: away || null,
       });
       if (r && r.error) throw r.error;
-      try {
-        window.dispatchEvent(new Event("ow-presence-saved"));
-      } catch {}
       {
         const k = cur.current,
           same =
