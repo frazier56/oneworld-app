@@ -401,6 +401,12 @@ function OwType({ e, r, MK, c, act, after }) {
                 "We do not have this model yet. It starts as Regular while we check.",
                 "Aún no tenemos este modelo. Empieza como Estándar mientras lo revisamos.",
               )
+            : act
+              ? t(
+                  e,
+                  "Set from your year, make and model. Riders are priced by this type.",
+                  "Se asigna según el año, la marca y el modelo. A los pasajeros se les cobra según este tipo.",
+                )
             : t(
                 e,
                 "Set from your year, make and model. Riders are priced by this type. Think it is wrong? Ask for a change below after you save.",
@@ -861,11 +867,12 @@ function OwReq({ e, c, o, inline }) {
         ? a.jsx("button", {
             type: "button",
             onClick: openForm,
-            className: "btn-ghost mt-3 h-10 w-full text-[13.5px]",
+            "data-ow": "ride-car-class-open",
+            className: "ow-tap mt-1 block min-h-[44px] text-left text-[13.5px] font-bold text-teal-deep underline underline-offset-4 dark:text-teal",
             children: t(
               e,
-              "Ask for a different car type",
-              "Pedir otro tipo de carro",
+              "Think it is wrong? Ask for a different car type",
+              "\u00bfCree que es otro? Pida otro tipo de carro",
             ),
           })
         : null,
@@ -1761,6 +1768,7 @@ function OwApply({ e, c, uid }) {
     settled = scoped && !!apps.settled,
     carOnlyOk = scoped && co && apps.hyd === "unavailable" && apps.ls === "ready",
     nA = scoped && settled ? apps.ready.length : 0,
+    nSent = scoped && settled ? apps.sent || 0 : 0,
     carDone = !!c.verified_at || !!(car && car.review),
     carReady = !!(car && car.ready),
     busyX = !!(st && st.busy) || !!(apps && apps.busy) || !!(car && car.busy),
@@ -2086,8 +2094,8 @@ function OwApply({ e, c, uid }) {
             className: "text-right opacity-80",
             children: t(
               e,
-              nA + " of 4 added",
-              nA + " de 4 agregadas",
+              nA + nSent + " of 4 added",
+              nA + nSent + " de 4 agregadas",
             ),
           }),
         ],
@@ -3084,8 +3092,8 @@ function ie() {
                       className: "mt-1 text-[13px] leading-snug opacity-70",
                       children: t(
                         e,
-                        "You will scan your ID and take a selfie, then come straight back here. Nothing to do yet. Finish the steps below.",
-                        "Escaneará su ID y se tomará una selfie, y volverá aquí de inmediato. Aún no hay nada que hacer. Complete los pasos de abajo.",
+                        "You will scan your ID and take a selfie, then come straight back here. This step is not open yet, so there is nothing to do now. You can still send the steps below.",
+                        "Escaneará su ID y se tomará una selfie, y volverá aquí de inmediato. Este paso aún no está abierto, así que por ahora no hay nada que hacer. Igual puede enviar los pasos de abajo.",
                       ),
                     }),
                   ],
@@ -3984,7 +3992,7 @@ function OWX2({ lang: e, uid: o, vid: vidP }) {
           p = (px[k] || {}).p;
         return f.a && f.r && !(p && owDhOpen(p.status));
       }),
-      bk = rdy.map((x) => x[0]).join(",");
+      bk = rdy.map((x) => x[0]).join(",") + "/" + OWPL.filter(([k]) => { const c = px[k] || {}; return !!c.v || !!(c.p && owDhOpen(c.p.status)); }).length;
     const sigs = {};
     rdy.forEach(([k]) => {
       const f = fl[k] || {};
@@ -4018,6 +4026,10 @@ function OWX2({ lang: e, uid: o, vid: vidP }) {
       sigs: sigs,
       rev: (k) => revR.current[k] || "",
       busy: !!opK || busy,
+      sent: OWPL.filter(([k]) => {
+        const c = px[k] || {};
+        return !!c.v || !!(c.p && owDhOpen(c.p.status));
+      }).length,
       send: (k) => selfR.current.sendDraft(k),
       retryHyd: () => setHk((x) => x + 1),
     });
@@ -4158,18 +4170,33 @@ function OWX2({ lang: e, uid: o, vid: vidP }) {
                   "flex min-h-[44px] items-center gap-3 text-[14px] font-bold",
                 children: [
                   a.jsx("span", { children: n }),
-                  a.jsx("span", {
-                    className:
-                      "ml-auto text-right text-[11.5px] font-semibold " +
-                      (v ? "text-teal" : "opacity-60"),
-                    children: v
-                      ? T("Verified", "Verificado")
-                      : wait
-                        ? T("Sent", "Enviado")
-                        : f.a && f.r
-                          ? T("Added", "Agregado")
-                          : "",
-                  }),
+                  !wait && !isOpen && !(f.a && f.r)
+                    ? a.jsx("button", {
+                        type: "button",
+                        "data-ow": "proof-open-" + k,
+                        disabled: gb,
+                        onClick: () => {
+                          snapR.current[k] = fl[k] || null;
+                          setOpen(k);
+                        },
+                        className:
+                          "ow-tap ml-auto min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border-2 border-teal px-3 text-[13px] font-bold text-teal-deep disabled:opacity-50 dark:text-teal",
+                        children: v
+                          ? T("Update my rating", "Actualizar mi calificación")
+                          : T("Add my screenshots", "Agregar mis capturas"),
+                      })
+                    : a.jsx("span", {
+                        className:
+                          "ml-auto rounded-full px-2.5 py-0.5 text-right text-[11.5px] font-bold " +
+                          (v || wait || (f.a && f.r) ? "bg-teal/15 text-teal-deep dark:text-teal" : ""),
+                        children: v
+                          ? T("Verified", "Verificado")
+                          : wait
+                            ? T("Sent", "Enviado")
+                            : f.a && f.r
+                              ? T("Added", "Agregado")
+                              : "",
+                      }),
                 ],
               }),
               pf[k] &&
@@ -4216,6 +4243,7 @@ function OWX2({ lang: e, uid: o, vid: vidP }) {
                     .join(" · "),
                 }),
               wait &&
+                p.status !== "pending_review" &&
                 a.jsx("p", {
                   className: "text-[13px] leading-snug opacity-80",
                   "data-ow": "platform-" + k + "-wait",
@@ -4329,22 +4357,6 @@ function OWX2({ lang: e, uid: o, vid: vidP }) {
                       ],
                     }),
                   ],
-                }),
-              !wait &&
-                !isOpen &&
-                !(f.a && f.r) &&
-                a.jsx("button", {
-                  type: "button",
-                  "data-ow": "proof-open-" + k,
-                  disabled: gb,
-                  onClick: () => {
-                    snapR.current[k] = fl[k] || null;
-                    setOpen(k);
-                  },
-                  className: "btn-secondary mt-2 min-h-[44px] w-full",
-                  children: v
-                    ? T("Update my rating", "Actualizar mi calificación")
-                    : T("Add my screenshots", "Agregar mis capturas"),
                 }),
               isOpen &&
                 a.jsxs("div", {
@@ -4503,6 +4515,19 @@ function OWX2({ lang: e, uid: o, vid: vidP }) {
           k,
         );
       }),
+      OWPL.some(([k]) => {
+        const p = (px[k] || {}).p;
+        return !!p && p.status === "pending_review";
+      }) &&
+        a.jsx("p", {
+          role: "status",
+          "data-ow": "platform-review-note",
+          className: "mt-2 text-[13px] leading-snug opacity-80",
+          children: T(
+            "A person on our team is reviewing your screens. This updates here by itself.",
+            "Una persona de nuestro equipo está revisando sus pantallas. Esto se actualiza solo.",
+          ),
+        }),
     ],
   });
 }
@@ -5041,8 +5066,8 @@ function ee({ car: e, lang: o, onApproved: g, held: owHeld }) {
                       )
                     : t(
                         o,
-                        "Add at least 3 outside and 3 inside to continue.",
-                        "Agregue al menos 3 por fuera y 3 por dentro para continuar.",
+                        "Outside " + Math.min(r.length, M) + " of " + M + " \u00b7 Inside " + Math.min(owIn.length, M) + " of " + M,
+                        "Por fuera " + Math.min(r.length, M) + " de " + M + " \u00b7 Por dentro " + Math.min(owIn.length, M) + " de " + M,
                       ),
             }),
             a.jsx("p", {

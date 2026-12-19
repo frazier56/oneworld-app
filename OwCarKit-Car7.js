@@ -770,7 +770,7 @@ const REASON = (l, c) => {
 
 /* One status for the whole car review, from existing data only:
    vehicle.verified_at + latest ride_vehicle_checks row (status, reason, created_at). */
-export function OwCarStatus({ lang, vehicle, dataOw, tick, here, auth, onRetry }) {
+export function OwCarStatus({ lang, vehicle, dataOw, tick, here, auth, onRetry, hideNone }) {
   const [st, setSt] = R.useState({ s: "load" }),
     seq = R.useRef(0),
     vid = vehicle ? vehicle.id : null,
@@ -897,6 +897,7 @@ export function OwCarStatus({ lang, vehicle, dataOw, tick, here, auth, onRetry }
           : t(lang, "Open My car to send your photos again.", "Abra Mi carro para enviar sus fotos de nuevo."));
       tone = "bad";
     } else {
+      if (hideNone) return null;
       head = t(lang, "Add your photos", "Agregue sus fotos");
       sub = t(
         lang,

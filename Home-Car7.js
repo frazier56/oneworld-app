@@ -246,7 +246,7 @@ function q() {
                             e.jsx(b, { name: "keys", className: "h-4 w-4" }),
                             OWCX.u === i && OWCX.s === "empty"
                               ? s(a, "Add my car", "Agregar mi carro")
-                              : s(a, "My car", "Mi carro"),
+                              : s(a, "Driver profile setup", "Configuración del perfil de conductor"),
                           ],
                         }),
                         i &&
@@ -257,6 +257,7 @@ function q() {
                               vehicle: OWCX.u === i ? OWCX.v : null,
                               auth: OWCX.u === i ? OWCX.s : "load",
                               onRetry: () => owCxRead(i),
+                              hideNone: !0,
                               dataOw: "ride-car-status",
                             },
                             (OWCX.v && OWCX.v.id) || "none",
