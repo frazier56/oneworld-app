@@ -1,6 +1,7 @@
 // Pick-your-driver: transient selection + durable operation identity + the Reserve call.
 // Flag default OFF. Nothing here runs unless the map flag (pdmFlag-pdm2) is on AND a selection exists.
 //
+// WEB4: unresolved operations are never cleared by age, read failure or bad data.
 // Four separate things (WEB3: adds a verified preferred-flow INTENT) (Max, PICKDRIVER-WEB1 hold item 3):
 //  1. SELECTION  sessionStorage "ow-pdm-sel:<uid>"  {u, ref, until, name, cls, lux}  expires with the search (<= 90 s).
 //  2. OPERATION  localStorage  "ow-pdm-op:<uid>"    {op, fp, at}   a random id plus a one-way fingerprint of the draft.
@@ -114,48 +115,87 @@ const pt = (p) => (p ? [String(p.label || "").trim(), p.lat == null ? null : Num
 export const pdmFingerprint = (ref, d, cls, lux) =>
   h53(JSON.stringify([ref, pt(d.pickup), (d.stops || []).map(pt), pt(d.dropoff), d.pickupAt instanceof Date ? d.pickupAt.toISOString() : String(d.pickupAt), String(d.note || "").trim(), d.mode, d.mode === "offer" && d.offer != null ? Number(d.offer) : null, d.currency, String(d.text || "").trim(), cls, !!lux]));
 
-// ---- OPERATION record (WEB3) ----
+// ---- OPERATION record (WEB4) ----
 // {v:3, op, fp, at, ref, body}  body = the EXACT rpc arguments of the first dispatch (immutable binding, replayed verbatim).
 // Written to localStorage and read back BEFORE any create call. Kept until a CONCLUSIVE outcome: created (receipt or reply) or a
-// definite server refusal. Never removed by selection expiry, edits, reload or account switch (it is keyed by account).
-const OP_TTL = 7 * 864e5; // server keeps receipts 14 days
+// definite server refusal, or an explicit user reconciliation (pdmDiscard). NEVER cleared by age, read failure or bad data (WEB4).
+const RETAIN = 14 * 864e5; // the server keeps receipts this long; beyond it a replay could duplicate, so it is never automatic
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const mem = new Map(); // uid -> record written/seen on THIS page: protects against a silent or throwing storage read
+const done = new Set(); // op ids concluded on this page whose storage removal failed
 function opRead(uid) {
-  // -> {rec} | {rec:null} | {bad:true}   (bad = a record exists but cannot be understood)
+  // -> {rec, beyond?} | {rec:null} (truly absent) | {unavailable:true} | {malformed:true}
+  const m = mem.get(uid) || null;
   let raw;
   try {
     raw = localStorage.getItem(OPK(uid));
   } catch {
-    return { bad: true };
+    return m ? { rec: m, beyond: Date.now() - m.at > RETAIN } : { unavailable: true };
   }
-  if (raw == null) return { rec: null };
+  if (raw == null) return m ? { rec: m, beyond: Date.now() - m.at > RETAIN } : { rec: null };
   try {
     const v = JSON.parse(raw);
     if (v && v.v === 3 && typeof v.op === "string" && v.body && typeof v.fp === "string" && Number.isFinite(v.at)) {
-      if (Date.now() - v.at > OP_TTL) return { rec: null, stale: true };
-      return { rec: v };
+      if (done.has(v.op)) return { rec: null };
+      mem.set(uid, v);
+      return { rec: v, beyond: Date.now() - v.at > RETAIN };
     }
   } catch {}
-  return { bad: true };
+  return m ? { rec: m, beyond: Date.now() - m.at > RETAIN } : { malformed: true };
 }
+// truthy while anything unresolved (or unreadable) exists for this account. Callers only need the truthiness.
 export function pdmPending(uid) {
   if (!uid) return null;
   const r = opRead(uid);
+  if (r.unavailable) return { unreadable: "storage" };
+  if (r.malformed) return { unreadable: "recovery" };
   return r.rec || null;
+}
+// true only for a case that needs the person to reconcile by hand: unreadable record, or older than the receipt retention.
+export function pdmNeedsReconcile(uid) {
+  if (!uid) return false;
+  const r = opRead(uid);
+  return !!(r.malformed || (r.rec && r.beyond));
 }
 function opWrite(uid, rec) {
   try {
     localStorage.setItem(OPK(uid), JSON.stringify(rec));
     const b = JSON.parse(localStorage.getItem(OPK(uid)) || "null");
-    return !!(b && b.op === rec.op && b.fp === rec.fp && same(b.body, rec.body));
+    if (!!(b && b.op === rec.op && b.fp === rec.fp && same(b.body, rec.body))) {
+      mem.set(uid, rec);
+      return true;
+    }
+    return false;
   } catch {
     return false;
   }
 }
+// conclusive outcome only. If the removal fails the op is remembered as done for this page.
 export function pdmOpClear(uid) {
+  const m = mem.get(uid);
+  mem.delete(uid);
+  let ok = true;
   try {
     localStorage.removeItem(OPK(uid));
-  } catch {}
+    ok = localStorage.getItem(OPK(uid)) == null;
+  } catch {
+    ok = false;
+  }
+  if (!ok && m) done.add(m.op);
+  return ok;
+}
+// explicit reconciliation by the person (after they checked their rides). Only for the reconcile cases.
+export function pdmDiscard(uid) {
+  if (!uid || !pdmNeedsReconcile(uid)) return false;
+  const m = mem.get(uid);
+  mem.delete(uid);
+  try {
+    localStorage.removeItem(OPK(uid));
+    return localStorage.getItem(OPK(uid)) == null;
+  } catch {
+    if (m) done.add(m.op);
+    return false;
+  }
 }
 
 const first = (d) => (Array.isArray(d) ? d[0] : d) || null;
@@ -226,15 +266,8 @@ async function dispatch(uid, rec) {
 // -> {state:"created", id} | {state:"clear"} (definite non-commit, record removed)   throws pend() while inconclusive.
 export async function pdmResolve(uid, opt) {
   const r = opRead(uid);
-  if (r.bad) {
-    // unreadable garbage: no op id can be recovered. Remove it; a new binding must still be written and verified before any send.
-    try {
-      localStorage.removeItem(OPK(uid));
-    } catch {
-      throw pend("storage");
-    }
-    return { state: "clear" };
-  }
+  if (r.unavailable) throw pend("storage"); // cannot see the record: keep it, send nothing
+  if (r.malformed) throw pend("recovery"); // keep the original, never replace silently
   const rec = r.rec;
   if (!rec) return { state: "clear" };
   let rc;
@@ -251,6 +284,7 @@ export async function pdmResolve(uid, opt) {
   }
   if (!d || d.outcome !== "none") throw pend("lookup"); // unknown shape is not an answer
   if (opt && opt.replay === false) return { state: "pending" }; // look-only (screen entry): never sends anything
+  if (r.beyond) throw pend("reconcile"); // older than the server keeps receipts: no automatic replay, the person reconciles
   // "none" can also mean "still in flight": replay the original binding; the server serialises per (rider, op).
   try {
     const x = await dispatch(uid, rec);
@@ -274,13 +308,8 @@ export function pdmReserve(uid, sel, d, cls, lux) {
 }
 async function reserve(uid, sel, d, cls, lux) {
   const cur = opRead(uid);
-  if (cur.bad) {
-    try {
-      localStorage.removeItem(OPK(uid)); // unreadable: replaced below, but only after the new binding is written AND read back
-    } catch {
-      throw pend("storage");
-    }
-  }
+  if (cur.unavailable) throw pend("storage"); // WEB4: cannot tell whether an earlier op exists: send nothing, keep everything
+  if (cur.malformed) throw pend("recovery"); // WEB4: preserve the unreadable record, never replace it silently
   let rec = cur.rec || null;
   if (!rec && !sel) throw fail("expired");
   if (!rec && Date.now() >= sel.until) {
@@ -288,8 +317,8 @@ async function reserve(uid, sel, d, cls, lux) {
     throw fail("expired");
   }
   const fp = sel ? pdmFingerprint(sel.ref, d, cls, lux) : null;
-  if (rec && (!sel || rec.fp !== fp)) {
-    // an earlier operation is unresolved and this is not the same request: it must be resolved FIRST.
+  if (rec && (!sel || rec.fp !== fp || cur.beyond)) {
+    // an earlier operation is unresolved and this is not the same request (or too old to replay): resolve it FIRST.
     const x = await pdmResolve(uid);
     if (x.state === "created") return x.id; // the earlier request exists: open it, send nothing new
     rec = null;
@@ -316,8 +345,10 @@ async function reserve(uid, sel, d, cls, lux) {
     };
     rec = { v: 3, op: body.p_op, fp, at: Date.now(), ref: sel.ref, body };
     if (!opWrite(uid, rec)) {
+      mem.delete(uid);
       try {
-        localStorage.removeItem(OPK(uid));
+        const cur2 = JSON.parse(localStorage.getItem(OPK(uid)) || "null");
+        if (cur2 && cur2.op === rec.op) localStorage.removeItem(OPK(uid)); // only our own failed partial write
       } catch {}
       throw pend("storage"); // nothing sent
     }
