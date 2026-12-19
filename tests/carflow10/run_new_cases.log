@@ -1,0 +1,75 @@
+PASS en/light/t1 pending shown
+PASS en/light/t1 edit still in form after lost reply
+PASS en/light/t1 after reload+503 form keeps edit
+PASS en/light/t1 retry on unchanged row keeps edited reason + form open
+PASS en/light/t1 no false confirmation (still old row pending)
+PASS en/light/t1 draft still stored
+PASS en/light/t1 resend commits edited reason
+PASS en/light/t1 no console errors
+PASS en/light/t1b committed edit confirmed, form closed, marker cleared
+PASS en/light/t1b pending shows new reason in rows
+PASS en/light/t2 A marker stored
+PASS en/light/t2 A marker not applied to B
+PASS en/light/t2 B shows its own pending, A draft not in form
+PASS en/light/t2 A marker NOT cleared by B row (A entry persists in storage)
+PASS en/light/t2 A draft persists only under A
+PASS en/light/t2 B replace form seeded from B
+PASS en/light/t3 draft saved for A
+PASS en/light/t3 B form closed, empty
+PASS en/light/t3 B textarea empty
+PASS en/light/t3 B no class pre-selected
+PASS en/light/t3b legacy draft not shown
+PASS en/light/t4 cancel committed + lost reply settles
+PASS en/light/t5 account B does not show A request
+PASS en/light/t6 no create sent when shown request is stale
+PASS en/light/t6 edit kept
+PASS en/dark/t1 pending shown
+PASS en/dark/t1 edit still in form after lost reply
+PASS en/dark/t1 after reload+503 form keeps edit
+PASS en/dark/t1 retry on unchanged row keeps edited reason + form open
+PASS en/dark/t1 no false confirmation (still old row pending)
+PASS en/dark/t1 draft still stored
+PASS en/dark/t1 resend commits edited reason
+PASS en/dark/t1 no console errors
+PASS en/dark/t3 draft saved for A
+PASS en/dark/t3 B form closed, empty
+PASS en/dark/t3 B textarea empty
+PASS en/dark/t3 B no class pre-selected
+PASS es/light/t1 pending shown
+PASS es/light/t1 edit still in form after lost reply
+PASS es/light/t1 after reload+503 form keeps edit
+PASS es/light/t1 retry on unchanged row keeps edited reason + form open
+PASS es/light/t1 no false confirmation (still old row pending)
+PASS es/light/t1 draft still stored
+PASS es/light/t1 resend commits edited reason
+PASS es/light/t1 no console errors
+PASS es/light/t1b committed edit confirmed, form closed, marker cleared
+PASS es/light/t1b pending shows new reason in rows
+PASS es/light/t2 A marker stored
+PASS es/light/t2 A marker not applied to B
+PASS es/light/t2 B shows its own pending, A draft not in form
+PASS es/light/t2 A marker NOT cleared by B row (A entry persists in storage)
+PASS es/light/t2 A draft persists only under A
+PASS es/light/t2 B replace form seeded from B
+PASS es/light/t3 draft saved for A
+PASS es/light/t3 B form closed, empty
+PASS es/light/t3 B textarea empty
+PASS es/light/t3 B no class pre-selected
+PASS es/light/t3b legacy draft not shown
+PASS es/light/t4 cancel committed + lost reply settles
+PASS es/light/t5 account B does not show A request
+PASS es/light/t6 no create sent when shown request is stale
+PASS es/light/t6 edit kept
+PASS es/dark/t1 pending shown
+PASS es/dark/t1 edit still in form after lost reply
+PASS es/dark/t1 after reload+503 form keeps edit
+PASS es/dark/t1 retry on unchanged row keeps edited reason + form open
+PASS es/dark/t1 no false confirmation (still old row pending)
+PASS es/dark/t1 draft still stored
+PASS es/dark/t1 resend commits edited reason
+PASS es/dark/t1 no console errors
+PASS es/dark/t3 draft saved for A
+PASS es/dark/t3 B form closed, empty
+PASS es/dark/t3 B textarea empty
+PASS es/dark/t3 B no class pre-selected
+TOTAL 74 pass 74 fail 0

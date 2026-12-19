@@ -1,0 +1,14 @@
+FAIL en/light/t1 edit still in form after lost reply :: Car type change
+FAIL en/light/t1 after reload+503 form keeps edit :: Car type change
+FAIL en/light/t1 retry on unchanged row keeps edited reason + form open :: Car type change
+FAIL en/light/t1 draft still stored
+FAIL en/light/t1 EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("[data-ow=\\"ride-car-class-form\\"] button.btn-primary")\n')
+FAIL en/light/t2 A marker NOT cleared by B row (A entry persists in storage)
+FAIL en/light/t2 A draft persists only under A
+FAIL en/light/t3 draft saved for A :: {"open":true,"to":"small_suv","lx":false,"why":"unsent A reason"}
+FAIL en/light/t3 B form closed, empty :: Car type change
+FAIL en/light/t3 EXC :: TimeoutError('Locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator("button").filter(has_text=re.compile(r"Ask for a different car type|Pedir otro tipo")).first\n')
+FAIL en/light/t3b legacy draft not shown :: Car type change
+FAIL en/light/t6 no create sent when shown request is stale :: [('create', {'p_to': 'comfort', 'p_luxury': None, 'p_reason': 'mine'}, 200)]
+FAIL en/light/t6 edit kept :: Car type change
+TOTAL 23 pass 10 fail 13
