@@ -1,7 +1,7 @@
 # CarFlow7 (candidate/oneride-carflow7-20261219)
-Base: main 46aa9d3b (carsummary1) + the CarFlow6 car-flow lineage (dcd7d77d), fixing Max's CARFLOW6 HOLD (MAX-20261218-CARFLOW6-DCD7D77D-HOLD).
+Base: main 87ade305 (rideqr2) + the CarFlow6 car-flow lineage (dcd7d77d), fixing Max's CARFLOW6 HOLD (MAX-20261218-CARFLOW6-DCD7D77D-HOLD).
 Chunks: Vehicle-Car7.js, Home-Car7.js, OwCarKit-Car7.js (patch/apply_cf7.py rebuilds them from dcd7d77d's *-Car6.js: `apply_cf7.py SRC OUT`).
-Host: index-WguBc3sX.js swaps Home-ColorUs.js->Home-Car7.js and Vehicle-CarSum1.js->Vehicle-Car7.js (2 each). app-version.json build 20261219012500-carflow7.
+Host: index-WguBc3sX.js swaps Home-ColorUs.js->Home-Car7.js and Vehicle-CarSum1.js->Vehicle-Car7.js (host embedded build id + manifest both set to the same stamp) (2 each). app-version.json build 20261219063000-carflow7.
 The one-card summary + Change (CARSUMMARY1's feature) is already in this Vehicle lineage (data-ow ride-car-summary / ride-car-edit = Change), so Vehicle-Car7 replaces Vehicle-CarSum1 without losing it.
 
 ## Severe 1 - owSaveCar
