@@ -156,7 +156,7 @@ def R06_draft_survives_ref_expiry(pw):
     return ok(g==1 and ch==[1,1,1] and 'Aeropuerto' in dv and 'Carrera' in pv and 'bebé' in note and n==0,f"gone={g} choices={ch} drop={dv!r} note={note!r} creates={n}")
 @reg
 def R07_expiry_at_submit_no_fallback(pw):
-    e=reqenv(pw,ms=11000); fill(e); e.pg.wait_for_timeout(4500); send(e)
+    e=reqenv(pw,ms=11000); fill(e); e.pg.wait_for_function("(u)=>{const v=JSON.parse(sessionStorage.getItem('ow-pdm-sel:'+u)||'null');return !v||Date.now()>v.until+100}",arg=UID,timeout=30000); e.pg.wait_for_timeout(300); send(e)
     n=len(cr(e))+e.cnt('ride_request_create'); g=e.pg.locator('[data-ow=ride-pdm-gone]').count(); done(e)
     return ok(n==0 and g==1,f"creates={n} gone={g}")
 @reg
@@ -202,6 +202,12 @@ def R14_flag_off_ignores_selection(pw):
     seed_sel(e); e.pg.wait_for_timeout(700); b=e.pg.locator('[data-ow=ride-pdm]').count()
     e.pg.goto('http://localhost:8765/rides/map'); e.pg.wait_for_timeout(2000); off=e.pg.locator('[data-ow=pdm-off]').count(); done(e)
     return ok(b==0 and off==1,f"bar={b} map_off_notice={off}")
+
+@reg
+def R15_store_refuses_expired_without_any_call(pw):
+    e=reqenv(pw); n0=len(e.calls)
+    r=e.pg.evaluate("""async(u)=>{const m=await import('/pdmStore-pdm2.js');try{await m.pdmReserve(u,{ref:'r',until:Date.now()-1,name:'x',cls:'regular',lux:false},{pickup:{label:'a'},stops:[],dropoff:{label:'b'},pickupAt:new Date(),note:'',mode:'offer',offer:1,currency:'COP',text:null},'regular',false);return 'resolved'}catch(x){return x&&x.owPdm||String(x)}}""",UID)
+    n1=len(e.calls); done(e); return ok(r=='expired' and n1==n0,f"result={r} rpc_calls_made={n1-n0}")
 
 # ---------------- driver ----------------
 def drv(pw,lang='en',dark=False,w=390):
