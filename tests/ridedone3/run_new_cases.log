@@ -1,0 +1,135 @@
+PASS en near
+PASS en held gesture released inside denied re-query gap: NO ride_mark
+PASS en denied: watch stopped immediately
+PASS en denied: plain control back
+PASS en after re-query resolves: still none
+PASS en near
+PASS en keyboard held across denial: NO ride_mark
+PASS en near
+PASS en held gesture released inside denied re-query gap: NO ride_mark
+PASS en denied: watch stopped immediately
+PASS en denied: plain control back
+PASS en after re-query resolves: still none
+PASS en near
+PASS en keyboard held across denial: NO ride_mark
+PASS en near
+PASS en settled denial: none
+PASS en denied: live 0
+PASS en regrant: exactly one watch
+PASS en regrant: not near until a fresh fix
+PASS en fresh fix: slide
+PASS en regrant+fix+full slide: one mark
+PASS en +3.3 s future: rejected
+PASS en +2 s skew: accepted
+PASS en +4 s future after near: rejected, plain back
+PASS en near
+PASS en error: near cleared
+PASS en error: never more than one live watch
+PASS en near
+PASS en stale reached
+PASS en stale: slide gives NO ride_mark
+PASS en after Retry (fresh fix): one ride_mark
+PASS en rider timer shown
+PASS en stale reached
+PASS en expired timer + stale: NO ride_completion_settle
+PASS en stale: Not completed disabled
+PASS en stale: QR still available
+PASS en failed Retry: still stale, only reads
+PASS en Retry ok (still due): exactly one settle
+PASS en canonical completed after Retry: no settle
+PASS en canonical held: no settle
+PASS en canonical cancelled: no settle
+PASS en normal: one settle at expiry
+PASS en booked: Start visible
+PASS en stale reached
+PASS en stale: Start disabled
+PASS en stale: NO ride_start
+PASS en stale: QR available
+PASS en after Retry: Start enabled
+PASS en after Retry: exactly one ride_start
+FAIL en stale during location wait: NO ride_start :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'my_payout_daily', 'ride_trip_share_info', 'mark_delivered', 'unread_conversation_count', 'ride_participant_verified_v3', 'mark_delivered', 'unread_conversation_count', 'ride_participant_verified_v3', 'ride_start', 'ride_participant_verified_v3', 'ride_participant_verified_v3', 'ride_participant_verified_v3']
+PASS en report ready
+PASS en stale reached
+PASS en stale: Send disabled
+PASS en stale: NO report write
+PASS en after Retry: Send enabled, draft kept
+PASS en after Retry: exactly one report
+PASS en report ready
+PASS en stale reached
+PASS en stale: Send disabled
+PASS en stale: NO report write
+PASS en after Retry: Send enabled, draft kept
+PASS en after Retry: exactly one report
+PASS en other ride: no stale banner leaks
+PASS en stale reached
+PASS en stale: no write RPC from any button
+PASS en stale reached
+PASS en stale: no write RPC from any button
+PASS es near
+PASS es held gesture released inside denied re-query gap: NO ride_mark
+PASS es denied: watch stopped immediately
+PASS es denied: plain control back
+PASS es after re-query resolves: still none
+PASS es near
+PASS es keyboard held across denial: NO ride_mark
+PASS es near
+PASS es held gesture released inside denied re-query gap: NO ride_mark
+PASS es denied: watch stopped immediately
+PASS es denied: plain control back
+PASS es after re-query resolves: still none
+PASS es near
+PASS es keyboard held across denial: NO ride_mark
+PASS es near
+PASS es settled denial: none
+PASS es denied: live 0
+PASS es regrant: exactly one watch
+PASS es regrant: not near until a fresh fix
+PASS es fresh fix: slide
+PASS es regrant+fix+full slide: one mark
+PASS es +3.3 s future: rejected
+PASS es +2 s skew: accepted
+PASS es +4 s future after near: rejected, plain back
+PASS es near
+PASS es error: near cleared
+PASS es error: never more than one live watch
+PASS es near
+PASS es stale reached
+PASS es stale: slide gives NO ride_mark
+PASS es after Retry (fresh fix): one ride_mark
+PASS es rider timer shown
+PASS es stale reached
+PASS es expired timer + stale: NO ride_completion_settle
+PASS es stale: Not completed disabled
+PASS es stale: QR still available
+PASS es failed Retry: still stale, only reads
+PASS es Retry ok (still due): exactly one settle
+PASS es canonical completed after Retry: no settle
+PASS es canonical held: no settle
+PASS es canonical cancelled: no settle
+PASS es normal: one settle at expiry
+PASS es booked: Start visible
+PASS es stale reached
+PASS es stale: Start disabled
+PASS es stale: NO ride_start
+PASS es stale: QR available
+PASS es after Retry: Start enabled
+PASS es after Retry: exactly one ride_start
+FAIL es stale during location wait: NO ride_start :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'my_payout_daily', 'ride_trip_share_info', 'mark_delivered', 'unread_conversation_count', 'ride_participant_verified_v3', 'mark_delivered', 'unread_conversation_count', 'ride_participant_verified_v3', 'ride_start', 'ride_participant_verified_v3', 'ride_participant_verified_v3', 'ride_participant_verified_v3']
+PASS es report ready
+PASS es stale reached
+PASS es stale: Send disabled
+PASS es stale: NO report write
+PASS es after Retry: Send enabled, draft kept
+PASS es after Retry: exactly one report
+PASS es report ready
+PASS es stale reached
+PASS es stale: Send disabled
+PASS es stale: NO report write
+PASS es after Retry: Send enabled, draft kept
+PASS es after Retry: exactly one report
+PASS es other ride: no stale banner leaks
+PASS es stale reached
+PASS es stale: no write RPC from any button
+PASS es stale reached
+PASS es stale: no write RPC from any button
+TOTAL 132 / 134
