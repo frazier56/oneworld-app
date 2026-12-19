@@ -1,0 +1,2 @@
+-- NOT APPLIED. Deploy decision for Max and Lee. Example hosted schedule (every 5 minutes), service role only:
+-- select cron.schedule('oneride_late_recovery','*/5 * * * *',$$select public.oneride_late_recovery(25,6)$$);

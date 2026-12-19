@@ -1,0 +1,298 @@
+PASS en390 R1 panel title
+PASS en390 R1 no-fee line
+PASS en390 R1 five methods
+PASS en390 R1 two open links (PayPal, Wise)
+PASS en390 R1 COP paypal link no amount, https
+PASS en390 R1 links open new tab safely
+PASS en390 R1 original direct section still there
+PASS en390 R1 no payment-received button for rider
+PASS en390 R1 copy shows Copied
+PASS en390 R1 clipboard has nequi number
+PASS en390 R1 no horizontal scroll
+PASS en390 D1 record panel
+PASS en390 D1 button label
+PASS en390 D1 disabled until method picked
+PASS en390 D1 seven method chips
+PASS en390 D1 enabled after pick
+PASS en390 D1 double/triple tap sends ONE record
+PASS en390 D1 busy while in flight
+PASS en390 D1 shows Paid after record
+PASS en390 D1 record panel gone
+PASS en390 D1 after reload still Paid (no second record)
+PASS en390 D1 no horizontal scroll
+PASS en390 R-PAID before: panel
+PASS en390 R-PAID after focus: Paid chip
+PASS en390 R-PAID methods panel gone
+PASS en390 R-PAID original Pay-directly section gone
+PASS en390 R-PAID no horizontal scroll
+PASS en390 PROJ Paid chip from projected ride row
+PASS en390 PROJ no pay panel / record panel / second record
+PASS en390 PROJ no horizontal scroll
+PASS en390 PROJ Paid chip from projected ride row
+PASS en390 PROJ no pay panel / record panel / second record
+PASS en390 PROJ no horizontal scroll
+PASS en390 ED editor visible on Ride payout, five add buttons
+PASS en390 ED legacy payment_methods rows (PayPal/Nequi) NOT shown in the Ride editor
+PASS en390 ED no horizontal scroll
+PASS en390 ED bad Nequi rejected, nothing written
+PASS en390 ED saved to the Ride store only (not payment_methods)
+PASS en390 ED row shows saved + Remove
+PASS en390 ED hostile PayPal link rejected
+PASS en390 ED paypal.me name normalized
+PASS en390 ED revoke deletes ONLY the Ride row (never payment_methods)
+PASS en320 R1 panel title
+PASS en320 R1 no-fee line
+PASS en320 R1 five methods
+PASS en320 R1 two open links (PayPal, Wise)
+PASS en320 R1 COP paypal link no amount, https
+PASS en320 R1 links open new tab safely
+PASS en320 R1 original direct section still there
+PASS en320 R1 no payment-received button for rider
+PASS en320 R1 copy shows Copied
+PASS en320 R1 clipboard has nequi number
+PASS en320 R1 no horizontal scroll
+PASS en320 D1 record panel
+PASS en320 D1 button label
+PASS en320 D1 disabled until method picked
+PASS en320 D1 seven method chips
+PASS en320 D1 enabled after pick
+PASS en320 D1 double/triple tap sends ONE record
+PASS en320 D1 busy while in flight
+PASS en320 D1 shows Paid after record
+PASS en320 D1 record panel gone
+PASS en320 D1 after reload still Paid (no second record)
+PASS en320 D1 no horizontal scroll
+PASS en320 R-PAID before: panel
+PASS en320 R-PAID after focus: Paid chip
+PASS en320 R-PAID methods panel gone
+PASS en320 R-PAID original Pay-directly section gone
+PASS en320 R-PAID no horizontal scroll
+PASS en320 PROJ Paid chip from projected ride row
+PASS en320 PROJ no pay panel / record panel / second record
+PASS en320 PROJ no horizontal scroll
+PASS en320 PROJ Paid chip from projected ride row
+PASS en320 PROJ no pay panel / record panel / second record
+PASS en320 PROJ no horizontal scroll
+PASS en320 ED editor visible on Ride payout, five add buttons
+PASS en320 ED legacy payment_methods rows (PayPal/Nequi) NOT shown in the Ride editor
+PASS en320 ED no horizontal scroll
+PASS en320 ED bad Nequi rejected, nothing written
+PASS en320 ED saved to the Ride store only (not payment_methods)
+PASS en320 ED row shows saved + Remove
+PASS en320 ED hostile PayPal link rejected
+PASS en320 ED paypal.me name normalized
+PASS en320 ED revoke deletes ONLY the Ride row (never payment_methods)
+PASS es390 R1 panel title
+PASS es390 R1 no-fee line
+PASS es390 R1 five methods
+PASS es390 R1 two open links (PayPal, Wise)
+PASS es390 R1 COP paypal link no amount, https
+PASS es390 R1 links open new tab safely
+PASS es390 R1 original direct section still there
+PASS es390 R1 no payment-received button for rider
+PASS es390 R1 copy shows Copied
+PASS es390 R1 clipboard has nequi number
+PASS es390 R1 no horizontal scroll
+PASS es390 D1 record panel
+PASS es390 D1 button label
+PASS es390 D1 disabled until method picked
+PASS es390 D1 seven method chips
+PASS es390 D1 enabled after pick
+PASS es390 D1 double/triple tap sends ONE record
+PASS es390 D1 busy while in flight
+PASS es390 D1 shows Paid after record
+PASS es390 D1 record panel gone
+PASS es390 D1 after reload still Paid (no second record)
+PASS es390 D1 no horizontal scroll
+PASS es390 R-PAID before: panel
+PASS es390 R-PAID after focus: Paid chip
+PASS es390 R-PAID methods panel gone
+PASS es390 R-PAID original Pay-directly section gone
+PASS es390 R-PAID no horizontal scroll
+PASS es390 PROJ Paid chip from projected ride row
+PASS es390 PROJ no pay panel / record panel / second record
+PASS es390 PROJ no horizontal scroll
+PASS es390 PROJ Paid chip from projected ride row
+PASS es390 PROJ no pay panel / record panel / second record
+PASS es390 PROJ no horizontal scroll
+PASS es390 ED editor visible on Ride payout, five add buttons
+PASS es390 ED legacy payment_methods rows (PayPal/Nequi) NOT shown in the Ride editor
+PASS es390 ED no horizontal scroll
+PASS es390 ED bad Nequi rejected, nothing written
+PASS es390 ED saved to the Ride store only (not payment_methods)
+PASS es390 ED row shows saved + Remove
+PASS es390 ED hostile PayPal link rejected
+PASS es390 ED paypal.me name normalized
+PASS es390 ED revoke deletes ONLY the Ride row (never payment_methods)
+PASS es320 R1 panel title
+PASS es320 R1 no-fee line
+PASS es320 R1 five methods
+PASS es320 R1 two open links (PayPal, Wise)
+PASS es320 R1 COP paypal link no amount, https
+PASS es320 R1 links open new tab safely
+PASS es320 R1 original direct section still there
+PASS es320 R1 no payment-received button for rider
+PASS es320 R1 copy shows Copied
+PASS es320 R1 clipboard has nequi number
+PASS es320 R1 no horizontal scroll
+PASS es320 D1 record panel
+PASS es320 D1 button label
+PASS es320 D1 disabled until method picked
+PASS es320 D1 seven method chips
+PASS es320 D1 enabled after pick
+PASS es320 D1 double/triple tap sends ONE record
+PASS es320 D1 busy while in flight
+PASS es320 D1 shows Paid after record
+PASS es320 D1 record panel gone
+PASS es320 D1 after reload still Paid (no second record)
+PASS es320 D1 no horizontal scroll
+PASS es320 R-PAID before: panel
+PASS es320 R-PAID after focus: Paid chip
+PASS es320 R-PAID methods panel gone
+PASS es320 R-PAID original Pay-directly section gone
+PASS es320 R-PAID no horizontal scroll
+PASS es320 PROJ Paid chip from projected ride row
+PASS es320 PROJ no pay panel / record panel / second record
+PASS es320 PROJ no horizontal scroll
+PASS es320 PROJ Paid chip from projected ride row
+PASS es320 PROJ no pay panel / record panel / second record
+PASS es320 PROJ no horizontal scroll
+PASS es320 ED editor visible on Ride payout, five add buttons
+PASS es320 ED legacy payment_methods rows (PayPal/Nequi) NOT shown in the Ride editor
+PASS es320 ED no horizontal scroll
+PASS es320 ED bad Nequi rejected, nothing written
+PASS es320 ED saved to the Ride store only (not payment_methods)
+PASS es320 ED row shows saved + Remove
+PASS es320 ED hostile PayPal link rejected
+PASS es320 ED paypal.me name normalized
+PASS es320 ED revoke deletes ONLY the Ride row (never payment_methods)
+PASS en390 PROV provider payment in progress: clear message, still unpaid
+PASS en390 OFF recording disabled: neutral message, still unpaid
+PASS es390 PROV provider payment in progress: clear message, still unpaid
+PASS es390 OFF recording disabled: neutral message, still unpaid
+PASS en390 ED-OFF disabled server: editor hidden
+PASS en390 ED-OFF disabled server: editor hidden
+PASS en390 EV events payout has NO Ride editor and no Ride add buttons
+PASS en390 EV events payout controls identical to released (no [data-add-rail] added)
+PASS en390 EV-RM events screen shows its own saved rows (populated data)
+PASS en390 EV-RM trusted Events Remove never touches the Ride handle store
+PASS en390 EV events payout has NO Ride editor and no Ride add buttons
+PASS en390 EV events payout controls identical to released (no [data-add-rail] added)
+PASS en390 EV-RM events screen shows its own saved rows (populated data)
+PASS en390 EV-RM trusted Events Remove never touches the Ride handle store
+PASS en390 UPD same build: no update banner and no auto-reload trigger after >15s
+PASS es390 UPD same build: no update banner and no auto-reload trigger after >15s
+PASS en390 UPD-CTRL negative control: a different manifest id IS detected (banner or auto-reload trigger)
+PASS en390 R-USD paypal link carries 20USD
+PASS en390 R-EVIL hostile PayPal/Wise handles never rendered
+PASS en390 R-EVIL valid zelle still shown
+PASS en390 R-NONE message
+PASS es390 R-NONE message
+PASS en390 D-FAIL error shown, still unpaid
+PASS en390 D-FAIL button usable again, choice kept
+PASS en390 D-FAIL retry works
+PASS en390 D-LOSE response lost: not claimed saved by the client unless the read confirms
+PASS en390 D-LOSE ends Paid with the FIRST method (server keeps first)
+PASS en390 D-LOSE exactly one stored record
+PASS en390 D-BOOKED no record panel before start
+PASS en390 ABSENT server without functions: nothing new shown
+PASS en390 ABSENT server without functions: nothing new shown
+PASS en390 CANCELLED nothing shown
+PASS en390 NON-DIRECT (card/wompi) ride untouched
+PASS en[absent]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[absent]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[absent]390 RCPT-D no horizontal scroll
+PASS en[absent]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present]390 RCPT-D no horizontal scroll
+PASS en[present]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present_pa]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present_pa]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present_pa]390 RCPT-D no horizontal scroll
+PASS en[present_pa]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en390 PAUSED server off but a share exists: editor still visible with the paused note
+PASS en390 PAUSED no Add buttons, no add form
+PASS en390 PAUSED only the shared method row is listed (nothing invented)
+PASS en390 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS en390 PAUSED after the last share is removed the editor hides
+PASS en390 PAUSED no horizontal scroll
+PASS en[absent]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[absent]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[absent]320 RCPT-D no horizontal scroll
+PASS en[absent]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present]320 RCPT-D no horizontal scroll
+PASS en[present]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en[present_pa]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS en[present_pa]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS en[present_pa]320 RCPT-D no horizontal scroll
+PASS en[present_pa]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS en320 PAUSED server off but a share exists: editor still visible with the paused note
+PASS en320 PAUSED no Add buttons, no add form
+PASS en320 PAUSED only the shared method row is listed (nothing invented)
+PASS en320 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS en320 PAUSED after the last share is removed the editor hides
+PASS en320 PAUSED no horizontal scroll
+PASS es[absent]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[absent]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[absent]390 RCPT-D no horizontal scroll
+PASS es[absent]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present]390 RCPT-D no horizontal scroll
+PASS es[present]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present_pa]390 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present_pa]390 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present_pa]390 RCPT-D no horizontal scroll
+PASS es[present_pa]390 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es390 PAUSED server off but a share exists: editor still visible with the paused note
+PASS es390 PAUSED no Add buttons, no add form
+PASS es390 PAUSED only the shared method row is listed (nothing invented)
+PASS es390 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS es390 PAUSED after the last share is removed the editor hides
+PASS es390 PAUSED no horizontal scroll
+PASS es[absent]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[absent]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[absent]320 RCPT-D no horizontal scroll
+PASS es[absent]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present]320 RCPT-D no horizontal scroll
+PASS es[present]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es[present_pa]320 RCPT-D direct-paid driver receipt shows the amount received from paid_amount
+PASS es[present_pa]320 RCPT-D no in-app payout wording ("owes you"/"You receive"), no payout panel
+PASS es[present_pa]320 RCPT-D no horizontal scroll
+PASS es[present_pa]320 RCPT-R rider receipt unchanged: Fare row with amount, no "You received" row
+PASS es320 PAUSED server off but a share exists: editor still visible with the paused note
+PASS es320 PAUSED no Add buttons, no add form
+PASS es320 PAUSED only the shared method row is listed (nothing invented)
+PASS es320 PAUSED Remove (revoke) works while paused: one delete of the Ride row only
+PASS es320 PAUSED after the last share is removed the editor hides
+PASS es320 PAUSED no horizontal scroll
+PASS en390 AMT-1 after the amount read fails for good: receipt says Paid, shows NO amount, and offers a read-only Retry
+PASS en390 AMT-2 Retry after the service recovers shows the stored amount and removes the Retry button, no page refresh
+PASS en390 AMT-3 a later failed refetch keeps the verified amount (no flicker to empty, no Retry shown)
+PASS en390 AMT no horizontal scroll
+PASS en390 AMT-4 precondition: failed state with Retry
+PASS en390 AMT-5 reconnect (online event) refetches by itself and shows the amount
+PASS en390 AMT-6 rider receipt never shows a Retry or a You-received row
+PASS en320 AMT-1 after the amount read fails for good: receipt says Paid, shows NO amount, and offers a read-only Retry
+PASS en320 AMT-2 Retry after the service recovers shows the stored amount and removes the Retry button, no page refresh
+PASS en320 AMT-3 a later failed refetch keeps the verified amount (no flicker to empty, no Retry shown)
+PASS en320 AMT no horizontal scroll
+PASS en320 AMT-4 precondition: failed state with Retry
+PASS en320 AMT-5 reconnect (online event) refetches by itself and shows the amount
+PASS en320 AMT-6 rider receipt never shows a Retry or a You-received row
+PASS es390 AMT-1 after the amount read fails for good: receipt says Paid, shows NO amount, and offers a read-only Retry
+PASS es390 AMT-2 Retry after the service recovers shows the stored amount and removes the Retry button, no page refresh
+PASS es390 AMT-3 a later failed refetch keeps the verified amount (no flicker to empty, no Retry shown)
+PASS es390 AMT no horizontal scroll
+PASS es390 AMT-4 precondition: failed state with Retry
+PASS es390 AMT-5 reconnect (online event) refetches by itself and shows the amount
+PASS es390 AMT-6 rider receipt never shows a Retry or a You-received row
+PASS es320 AMT-1 after the amount read fails for good: receipt says Paid, shows NO amount, and offers a read-only Retry
+PASS es320 AMT-2 Retry after the service recovers shows the stored amount and removes the Retry button, no page refresh
+PASS es320 AMT-3 a later failed refetch keeps the verified amount (no flicker to empty, no Retry shown)
+PASS es320 AMT no horizontal scroll
