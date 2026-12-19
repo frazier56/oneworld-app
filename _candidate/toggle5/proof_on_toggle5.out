@@ -1,0 +1,41 @@
+== TOGGLE5 :: toggle5/wallet_role_receipts.sql
+PASS H1 old intent returned busy (no receipt) while legacy holds row lock  -- busy
+PASS H1 Max order: older intent after later committed removal -> conflict  -- conflict
+PASS H1 removal preserved, old intent not applied (selection primary only)  -- ('00000000-0000-4000-8000-000000000011', None)
+PASS H1 backup row really removed
+PASS H2 RPC waits on owner lock behind uncommitted direct authenticated delete
+PASS H2 stale intent -> conflict, backup removal preserved  -- ('conflict', ('00000000-0000-4000-8000-000000000011', None))
+PASS H3 detach/delete backup: older intent -> conflict (RPC queued behind writer)  -- conflict
+PASS H3 detach/delete backup: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'True', 'False'), ('00000000-0000-4000-8000-000000000013', 'False', 'False'), ('00000000-0000-4000-8000-000000000014', 'False', 'False')]
+PASS H3 enrollment insert: older intent -> conflict (RPC queued behind writer)  -- conflict
+PASS H3 enrollment insert: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'True', 'False'), ('00000000-0000-4000-8000-000000000012', 'False', 'True'), ('00000000-0000-4000-8000-000000000013', 'False', 'False'), ('00000000-0000-4000-8000-000000000014', 'False', 'False'), ('00000000-0000-4000-8000-0000000000e1', 'False', 'False')]
+PASS H3 default promotion: older intent -> conflict (RPC queued behind writer)  -- conflict
+PASS H3 default promotion: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'False', 'False'), ('00000000-0000-4000-8000-000000000012', 'False', 'True'), ('00000000-0000-4000-8000-000000000013', 'False', 'False'), ('00000000-0000-4000-8000-000000000014', 'True', 'False')]
+PASS H3 ordinary PayPal/Wise removal of non-selected row: older intent -> conflict (RPC queued behind writer)  -- conflict
+PASS H3 ordinary PayPal/Wise removal of non-selected row: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'True', 'False'), ('00000000-0000-4000-8000-000000000012', 'False', 'True'), ('00000000-0000-4000-8000-000000000013', 'False', 'False')]
+PASS H4 5-arg (TOGGLE4 client) call resolves and applies on TOGGLE5  -- ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000013')
+PASS S1 stale revision -> conflict with latest selection  -- {'op': 'd3dc54cd-086b-4e9f-938f-9b940705aa33', 'status': 'conflict', 'primary': '00000000-0000-4000-8000-000000000011', 'revision': 5, 'secondary': None}
+PASS S1 zero role writes
+PASS S1 receipt stored for replay
+PASS S2 selected-set mismatch at same revision -> conflict, zero writes  -- {'op': 'd39eb2d7-55d4-4237-90df-912d54c9c331', 'status': 'conflict', 'primary': '00000000-0000-4000-8000-000000000011', 'revision': 4, 'secondary': '00000000-0000-4000-8000-000000000012'}
+PASS S2 matching selected set applies  -- {'op': 'd137f88e-0a73-4c61-8b48-866f24f076e8', 'status': 'applied', 'primary': '00000000-0000-4000-8000-000000000011', 'revision': 6, 'secondary': '00000000-0000-4000-8000-000000000013'}
+PASS R1 lost-ACK A, then B, then retry A -> A replays once, canonical B stays  -- (True, ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000014'))
+PASS R1 second replay still zero updates
+PASS R2 op reuse for different intent rejected (22023)  -- 22023
+PASS X primary off rejected (22023), tx rolled back  -- 22023
+PASS X primary as backup rejected (22023), tx rolled back  -- 22023
+PASS I1 other account cannot read my op receipt
+PASS I1 same op id on another account never replays mine
+PASS I2 authenticated cannot read wallet_role_ops
+PASS I2 authenticated cannot read wallet_role_state
+PASS I3 anon cannot execute snapshot
+PASS C1 two sessions serialize on owner lock (advisory wait observed)
+PASS C1 second session with stale revision -> conflict, first stays  -- ('conflict', ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000013'))
+PASS U1 user_id move bumps both accounts  -- (5, 2)
+PASS M1 migration re-apply is idempotent
+PASS M2 rollback removes lock triggers, keeps receipts + selection  -- (1, ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000013'))
+PASS M2 TOGGLE4 5-arg RPC works after rollback
+PASS M2 rolled-back client keeps durable receipt for old op
+PASS M3 re-apply after rollback keeps selection
+PASS M4 full removal refuses while receipts are inside retry window  -- 55000
+== TOGGLE5: 39 passed, 0 failed of 39

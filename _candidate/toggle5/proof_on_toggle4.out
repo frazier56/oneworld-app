@@ -1,0 +1,31 @@
+== TOGGLE4 :: toggle4/wallet_role_receipts.sql
+FAIL H1 Max order: older intent after later committed removal -> conflict  -- applied
+FAIL H1 removal preserved, old intent not applied (selection primary only)  -- ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000013')
+PASS H1 backup row really removed
+PASS H2 RPC waits on owner lock behind uncommitted direct authenticated delete
+FAIL H2 stale intent -> conflict, backup removal preserved  -- ('applied', ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000013'))
+FAIL H3 detach/delete backup: older intent -> conflict (RPC queued behind writer)  -- applied
+FAIL H3 detach/delete backup: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'True', 'False'), ('00000000-0000-4000-8000-000000000013', 'False', 'True'), ('00000000-0000-4000-8000-000000000014', 'False', 'False')]
+FAIL H3 enrollment insert: older intent -> conflict (RPC queued behind writer)  -- applied
+FAIL H3 enrollment insert: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'True', 'False'), ('00000000-0000-4000-8000-000000000012', 'False', 'False'), ('00000000-0000-4000-8000-000000000013', 'False', 'True'), ('00000000-0000-4000-8000-000000000014', 'False', 'False'), ('00000000-0000-4000-8000-0000000000e1', 'False', 'False')]
+FAIL H3 default promotion: older intent -> conflict (RPC queued behind writer)  -- applied
+FAIL H3 default promotion: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'False', 'False'), ('00000000-0000-4000-8000-000000000012', 'False', 'False'), ('00000000-0000-4000-8000-000000000013', 'False', 'True'), ('00000000-0000-4000-8000-000000000014', 'True', 'False')]
+FAIL H3 ordinary PayPal/Wise removal of non-selected row: older intent -> conflict (RPC queued behind writer)  -- applied
+FAIL H3 ordinary PayPal/Wise removal of non-selected row: no role mutation by the stale intent  -- [('00000000-0000-4000-8000-000000000011', 'True', 'False'), ('00000000-0000-4000-8000-000000000012', 'False', 'False'), ('00000000-0000-4000-8000-000000000013', 'False', 'True')]
+PASS S1 stale revision -> conflict with latest selection  -- {'op': '2e388e86-b6e7-4d6a-af76-9d69226378a7', 'status': 'conflict', 'primary': '00000000-0000-4000-8000-000000000011', 'revision': 5, 'secondary': None}
+PASS S1 zero role writes
+PASS S1 receipt stored for replay
+PASS R1 lost-ACK A, then B, then retry A -> A replays once, canonical B stays  -- (True, ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000014'))
+PASS R1 second replay still zero updates
+PASS R2 op reuse for different intent rejected (22023)  -- 22023
+PASS X primary off rejected (22023), tx rolled back  -- 22023
+PASS X primary as backup rejected (22023), tx rolled back  -- 22023
+PASS I1 other account cannot read my op receipt
+PASS I1 same op id on another account never replays mine
+PASS I2 authenticated cannot read wallet_role_ops
+PASS I2 authenticated cannot read wallet_role_state
+PASS I3 anon cannot execute snapshot
+PASS C1 two sessions serialize on owner lock (advisory wait observed)
+PASS C1 second session with stale revision -> conflict, first stays  -- ('conflict', ('00000000-0000-4000-8000-000000000011', '00000000-0000-4000-8000-000000000013'))
+PASS M1 migration re-apply is idempotent
+== TOGGLE4: 18 passed, 11 failed of 29

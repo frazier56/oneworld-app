@@ -1,0 +1,173 @@
+PASS [en-320-light-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [en-320-light-normal] switch on, server applied once, marker cleared
+PASS [en-320-light-normal] no page errors
+PASS [en-320-light-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [en-320-light-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [en-320-light-storage-denied] localized recovery message shown
+PASS [en-320-light-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [en-320-light-storage-denied] no page errors
+PASS [en-320-light-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [en-320-light-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [en-320-light-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [en-320-light-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [en-320-light-ack-lost] no page errors
+PASS [en-320-light-reject] rejection message, switch unchanged, no marker
+PASS [en-320-light-reject] no page errors
+PASS [en-320-light-conflict] conflict message, canonical state kept, no marker
+PASS [en-320-light-conflict] no page errors
+PASS [en-320-dark-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [en-320-dark-normal] switch on, server applied once, marker cleared
+PASS [en-320-dark-normal] no page errors
+PASS [en-320-dark-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [en-320-dark-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [en-320-dark-storage-denied] localized recovery message shown
+PASS [en-320-dark-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [en-320-dark-storage-denied] no page errors
+PASS [en-320-dark-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [en-320-dark-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [en-320-dark-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [en-320-dark-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [en-320-dark-ack-lost] no page errors
+PASS [en-320-dark-reject] rejection message, switch unchanged, no marker
+PASS [en-320-dark-reject] no page errors
+PASS [en-320-dark-conflict] conflict message, canonical state kept, no marker
+PASS [en-320-dark-conflict] no page errors
+PASS [co-320-light-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [co-320-light-normal] switch on, server applied once, marker cleared
+PASS [co-320-light-normal] no page errors
+PASS [co-320-light-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [co-320-light-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [co-320-light-storage-denied] localized recovery message shown
+PASS [co-320-light-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [co-320-light-storage-denied] no page errors
+PASS [co-320-light-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [co-320-light-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [co-320-light-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [co-320-light-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [co-320-light-ack-lost] no page errors
+PASS [co-320-light-reject] rejection message, switch unchanged, no marker
+PASS [co-320-light-reject] no page errors
+PASS [co-320-light-conflict] conflict message, canonical state kept, no marker
+PASS [co-320-light-conflict] no page errors
+PASS [co-320-dark-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [co-320-dark-normal] switch on, server applied once, marker cleared
+PASS [co-320-dark-normal] no page errors
+PASS [co-320-dark-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [co-320-dark-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [co-320-dark-storage-denied] localized recovery message shown
+PASS [co-320-dark-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [co-320-dark-storage-denied] no page errors
+PASS [co-320-dark-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [co-320-dark-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [co-320-dark-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [co-320-dark-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [co-320-dark-ack-lost] no page errors
+PASS [co-320-dark-reject] rejection message, switch unchanged, no marker
+PASS [co-320-dark-reject] no page errors
+PASS [co-320-dark-conflict] conflict message, canonical state kept, no marker
+PASS [co-320-dark-conflict] no page errors
+PASS [en-390-light-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [en-390-light-normal] switch on, server applied once, marker cleared
+PASS [en-390-light-normal] no page errors
+PASS [en-390-light-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [en-390-light-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [en-390-light-storage-denied] localized recovery message shown
+PASS [en-390-light-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [en-390-light-storage-denied] no page errors
+PASS [en-390-light-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [en-390-light-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [en-390-light-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [en-390-light-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [en-390-light-ack-lost] no page errors
+PASS [en-390-light-reject] rejection message, switch unchanged, no marker
+PASS [en-390-light-reject] no page errors
+PASS [en-390-light-conflict] conflict message, canonical state kept, no marker
+PASS [en-390-light-conflict] no page errors
+PASS [en-390-dark-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [en-390-dark-normal] switch on, server applied once, marker cleared
+PASS [en-390-dark-normal] no page errors
+PASS [en-390-dark-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [en-390-dark-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [en-390-dark-storage-denied] localized recovery message shown
+PASS [en-390-dark-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [en-390-dark-storage-denied] no page errors
+PASS [en-390-dark-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [en-390-dark-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [en-390-dark-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [en-390-dark-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [en-390-dark-ack-lost] no page errors
+PASS [en-390-dark-reject] rejection message, switch unchanged, no marker
+PASS [en-390-dark-reject] no page errors
+PASS [en-390-dark-conflict] conflict message, canonical state kept, no marker
+PASS [en-390-dark-conflict] no page errors
+PASS [co-390-light-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [co-390-light-normal] switch on, server applied once, marker cleared
+PASS [co-390-light-normal] no page errors
+PASS [co-390-light-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [co-390-light-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [co-390-light-storage-denied] localized recovery message shown
+PASS [co-390-light-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [co-390-light-storage-denied] no page errors
+PASS [co-390-light-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [co-390-light-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [co-390-light-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [co-390-light-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [co-390-light-ack-lost] no page errors
+PASS [co-390-light-reject] rejection message, switch unchanged, no marker
+PASS [co-390-light-reject] no page errors
+PASS [co-390-light-conflict] conflict message, canonical state kept, no marker
+PASS [co-390-light-conflict] no page errors
+PASS [co-390-dark-normal] one authenticated RPC with expected rev, selected set, uuid op
+PASS [co-390-dark-normal] switch on, server applied once, marker cleared
+PASS [co-390-dark-normal] no page errors
+PASS [co-390-dark-storage-denied] storage denied: ZERO wallet_set_method_role requests
+PASS [co-390-dark-storage-denied] storage denied: no server mutation, no marker, switch still off
+PASS [co-390-dark-storage-denied] localized recovery message shown
+PASS [co-390-dark-storage-denied] recovery control (Retry verification) reachable in sheet
+PASS [co-390-dark-storage-denied] no page errors
+PASS [co-390-dark-ack-lost] lost ACK: durable marker with same op id kept, server committed once
+PASS [co-390-dark-ack-lost] after reload pending banner + reachable Retry, marker op unchanged
+PASS [co-390-dark-ack-lost] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [co-390-dark-ack-lost] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [co-390-dark-ack-lost] no page errors
+PASS [co-390-dark-reject] rejection message, switch unchanged, no marker
+PASS [co-390-dark-reject] no page errors
+PASS [co-390-dark-conflict] conflict message, canonical state kept, no marker
+PASS [co-390-dark-conflict] no page errors
+PASS [en-390-light-busy] busy x2 retried with the same op, applied once
+PASS [en-390-light-busy] no page errors
+PASS [en-390-light-snapshot-fail] snapshot 503: zero write, no marker, retry reachable
+PASS [en-390-light-snapshot-fail] no page errors
+PASS [en-390-light-primary] primary promotion: one RPC role=primary, applied
+PASS [en-390-light-primary] no page errors
+PASS [en-390-light-reload-503] lost ACK: durable marker with same op id kept, server committed once
+PASS [en-390-light-reload-503] after reload pending banner + reachable Retry, marker op unchanged
+PASS [en-390-light-reload-503] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [en-390-light-reload-503] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [en-390-light-reload-503] no page errors
+PASS [en-390-light-same-sheet-503] lost ACK: durable marker with same op id kept, server committed once
+PASS [en-390-light-same-sheet-503] same sheet: Retry reachable while full read 503
+PASS [en-390-light-same-sheet-503] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [en-390-light-same-sheet-503] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [en-390-light-same-sheet-503] no page errors
+PASS [en-390-light-double-tap] double activation sends exactly one RPC
+PASS [en-390-light-double-tap] no page errors
+PASS [co-390-light-busy] busy x2 retried with the same op, applied once
+PASS [co-390-light-busy] no page errors
+PASS [co-390-light-snapshot-fail] snapshot 503: zero write, no marker, retry reachable
+PASS [co-390-light-snapshot-fail] no page errors
+PASS [co-390-light-primary] primary promotion: one RPC role=primary, applied
+PASS [co-390-light-primary] no page errors
+PASS [co-390-light-reload-503] lost ACK: durable marker with same op id kept, server committed once
+PASS [co-390-light-reload-503] after reload pending banner + reachable Retry, marker op unchanged
+PASS [co-390-light-reload-503] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [co-390-light-reload-503] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [co-390-light-reload-503] no page errors
+PASS [co-390-light-same-sheet-503] lost ACK: durable marker with same op id kept, server committed once
+PASS [co-390-light-same-sheet-503] same sheet: Retry reachable while full read 503
+PASS [co-390-light-same-sheet-503] Retry replays the ORIGINAL op id only (no second ID), applied once total
+PASS [co-390-light-same-sheet-503] marker cleared once the replay confirms (list read still 503 does not re-dispatch)
+PASS [co-390-light-same-sheet-503] no page errors
+PASS [co-390-light-double-tap] double activation sends exactly one RPC
+PASS [co-390-light-double-tap] no page errors
+== TOGGLE5: 172 passed, 0 failed of 172
