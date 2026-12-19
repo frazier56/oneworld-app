@@ -1,0 +1,9 @@
+PASS es/light/legacy/h5 created once through the legacy function
+PASS es/light/legacy/h5 draft and marker cleared
+PASS es/light/legacy/h5 cancel also legacy, v2 probed only once per page
+PASS es/light/legacy/h5 request cancelled
+PASS es/light/v2/h7 one create-v2, bound to the vehicle with no expected request
+PASS es/light/v2/h7 reason normalised, draft+marker cleared, receipt exists
+PASS es/light/v2/h7 cancel-v2 carries vehicle, expected request and rev
+PASS es/light/v2/h7 cancelled, two receipts
+TOTAL 8 pass 8 fail 0

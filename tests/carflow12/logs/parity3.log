@@ -1,0 +1,109 @@
+PASS en-light-390-none no page errors
+FAIL en-light-390-none page text identical to live main :: Turn on notifications so you don't miss messages and bookings.
+Not now
+×
+Turn on
+PASS en-light-390-none page height same (+/-170 banner)
+PASS en-light-390-none pixels (above banner zone) within noise of live main: 18304 px
+PASS en-light-390-none MYCAR3 title kept
+PASS en-light-390-none no My car label
+PASS en-light-390-pend no page errors
+FAIL en-light-390-pend page text identical to live main :: Turn on notifications so you don't miss messages and bookings.
+Not now
+×
+Turn on
+PASS en-light-390-pend page height same (+/-170 banner)
+PASS en-light-390-pend pixels (above banner zone) within noise of live main: 24023 px
+PASS en-light-390-pend MYCAR3 title kept
+PASS en-light-390-pend no My car label
+PASS en-light-320-none no page errors
+PASS en-light-320-none page text identical to live main
+PASS en-light-320-none page height same (+/-170 banner)
+PASS en-light-320-none pixels (above banner zone) within noise of live main: 2 px
+PASS en-light-320-none MYCAR3 title kept
+PASS en-light-320-none no My car label
+PASS en-light-320-pend no page errors
+PASS en-light-320-pend page text identical to live main
+PASS en-light-320-pend page height same (+/-170 banner)
+PASS en-light-320-pend pixels (above banner zone) within noise of live main: 0 px
+PASS en-light-320-pend MYCAR3 title kept
+PASS en-light-320-pend no My car label
+PASS en-dark-390-none no page errors
+PASS en-dark-390-none page text identical to live main
+PASS en-dark-390-none page height same (+/-170 banner)
+PASS en-dark-390-none pixels (above banner zone) within noise of live main: 0 px
+PASS en-dark-390-none MYCAR3 title kept
+PASS en-dark-390-none no My car label
+PASS en-dark-390-pend no page errors
+PASS en-dark-390-pend page text identical to live main
+PASS en-dark-390-pend page height same (+/-170 banner)
+PASS en-dark-390-pend pixels (above banner zone) within noise of live main: 0 px
+PASS en-dark-390-pend MYCAR3 title kept
+PASS en-dark-390-pend no My car label
+PASS en-dark-320-none no page errors
+FAIL en-dark-320-none page text identical to live main :: Turn on notifications so you don't miss messages and bookings.
+Not now
+×
+Turn on
+PASS en-dark-320-none page height same (+/-170 banner)
+PASS en-dark-320-none pixels (above banner zone) within noise of live main: 14032 px
+PASS en-dark-320-none MYCAR3 title kept
+PASS en-dark-320-none no My car label
+PASS en-dark-320-pend no page errors
+PASS en-dark-320-pend page text identical to live main
+PASS en-dark-320-pend page height same (+/-170 banner)
+PASS en-dark-320-pend pixels (above banner zone) within noise of live main: 0 px
+PASS en-dark-320-pend MYCAR3 title kept
+PASS en-dark-320-pend no My car label
+PASS es-light-390-none no page errors
+PASS es-light-390-none page text identical to live main
+PASS es-light-390-none page height same (+/-170 banner)
+PASS es-light-390-none pixels (above banner zone) within noise of live main: 0 px
+PASS es-light-390-none MYCAR3 title kept
+PASS es-light-390-none no My car label
+PASS es-light-390-pend no page errors
+FAIL es-light-390-pend page text identical to live main :: ×
+Activar
+Active las notificaciones para no perderse mensajes ni reservas.
+Ahora no
+PASS es-light-390-pend page height same (+/-170 banner)
+PASS es-light-390-pend pixels (above banner zone) within noise of live main: 0 px
+PASS es-light-390-pend MYCAR3 title kept
+PASS es-light-390-pend no My car label
+PASS es-light-320-none no page errors
+PASS es-light-320-none page text identical to live main
+PASS es-light-320-none page height same (+/-170 banner)
+PASS es-light-320-none pixels (above banner zone) within noise of live main: 0 px
+PASS es-light-320-none MYCAR3 title kept
+PASS es-light-320-none no My car label
+PASS es-light-320-pend no page errors
+PASS es-light-320-pend page text identical to live main
+PASS es-light-320-pend page height same (+/-170 banner)
+PASS es-light-320-pend pixels (above banner zone) within noise of live main: 1 px
+PASS es-light-320-pend MYCAR3 title kept
+PASS es-light-320-pend no My car label
+PASS es-dark-390-none no page errors
+PASS es-dark-390-none page text identical to live main
+PASS es-dark-390-none page height same (+/-170 banner)
+PASS es-dark-390-none pixels (above banner zone) within noise of live main: 0 px
+PASS es-dark-390-none MYCAR3 title kept
+PASS es-dark-390-none no My car label
+PASS es-dark-390-pend no page errors
+PASS es-dark-390-pend page text identical to live main
+PASS es-dark-390-pend page height same (+/-170 banner)
+PASS es-dark-390-pend pixels (above banner zone) within noise of live main: 1 px
+PASS es-dark-390-pend MYCAR3 title kept
+PASS es-dark-390-pend no My car label
+PASS es-dark-320-none no page errors
+PASS es-dark-320-none page text identical to live main
+PASS es-dark-320-none page height same (+/-170 banner)
+PASS es-dark-320-none pixels (above banner zone) within noise of live main: 0 px
+PASS es-dark-320-none MYCAR3 title kept
+PASS es-dark-320-none no My car label
+PASS es-dark-320-pend no page errors
+PASS es-dark-320-pend page text identical to live main
+PASS es-dark-320-pend page height same (+/-170 banner)
+PASS es-dark-320-pend pixels (above banner zone) within noise of live main: 1 px
+PASS es-dark-320-pend MYCAR3 title kept
+PASS es-dark-320-pend no My car label
+TOTAL 96 pass 92 fail 4
