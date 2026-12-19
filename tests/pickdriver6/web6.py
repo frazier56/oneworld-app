@@ -139,7 +139,7 @@ def W15_malformed_record_recovery_notice_preserved_then_start_over(pw):
     return ok(n==0 and kept=='{bad json' and b==1 and 'Check My rides' in t and gone is None and n2==1,f"creates={n} kept={kept} btn={b} msg={'Check My rides' in t} afterdiscard={gone} creates2={n2}")
 @reg
 def W16_unreadable_storage_read_blocks_send_keeps_record(pw):
-    e=wenv(pw,'lost'); fill(e,note='uno'); send(e); n0=len(pc(e)); e.pg.reload(); e.pg.wait_for_timeout(500)
+    e=wenv(pw,'503'); e.create_raise='503'; fill(e,note='uno'); send(e); n0=len(pc(e)); e.create_raise=None; e.mode='ok'; e.pg.reload(); e.pg.wait_for_timeout(500)
     e.pg.evaluate("()=>{const o=Storage.prototype.getItem;window.__o=o;Storage.prototype.getItem=function(k){if(this===localStorage&&String(k).indexOf('ow-pdm-op:')===0)throw new Error('denied');return o.call(this,k)}}")
     fill(e,note='dos'); send(e); n1=len(pc(e)); t=body(e)
     e.pg.evaluate("()=>{Storage.prototype.getItem=window.__o}"); rec=e.pg.evaluate("localStorage.getItem('ow-pdm-op:%s')"%UID); done(e)
