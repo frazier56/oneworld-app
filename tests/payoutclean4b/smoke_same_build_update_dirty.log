@@ -1,0 +1,29 @@
+PASS host constant == manifest build ID
+BUILD 20261219070000-payoutclean4
+PASS EN same-build /events/payout no reload (document kept)
+PASS EN same-build /events/payout no update banner
+PASS EN same-build /events/payout no page errors
+PASS EN payout page renders switch
+PASS EN same-build /rides/request no reload (document kept)
+PASS EN same-build /rides/request no update banner
+PASS EN same-build /rides/request no page errors
+PASS EN ride request page renders (SavedPlaces route chunk loads)
+PASS EN genuine update, clean page: reloaded or banner
+PASS EN dirty-form: payout form input exists
+PASS EN dirty-form: no reload (document kept)
+PASS EN dirty-form: banner offered
+PASS EN dirty-form: typed text kept
+PASS es-CO same-build /events/payout no reload (document kept)
+PASS es-CO same-build /events/payout no update banner
+PASS es-CO same-build /events/payout no page errors
+PASS es-CO payout page renders switch
+PASS es-CO same-build /rides/request no reload (document kept)
+PASS es-CO same-build /rides/request no update banner
+PASS es-CO same-build /rides/request no page errors
+PASS es-CO ride request page renders (SavedPlaces route chunk loads)
+PASS es-CO genuine update, clean page: reloaded or banner
+PASS es-CO dirty-form: payout form input exists
+PASS es-CO dirty-form: no reload (document kept)
+PASS es-CO dirty-form: banner offered
+PASS es-CO dirty-form: typed text kept
+TOTAL 27 PASS 27
