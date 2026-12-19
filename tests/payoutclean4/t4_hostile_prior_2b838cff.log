@@ -1,0 +1,111 @@
+PASS setup starts on
+PASS setup shows off pending
+PASS en H1a durable OFF after write
+FAIL en H1a no enabled stale ON after stale read delivers :: ('true', True)
+FAIL en H1a final confirmed UI == durable :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS en H1a reload agrees
+PASS setup starts on
+PASS setup shows off pending
+FAIL en H1b no enabled stale ON before write settles :: ('true', True)
+PASS en H1b final confirmed UI == durable
+PASS setup starts on
+PASS setup shows off pending
+FAIL en H1c no enabled stale ON mid-flight :: ('true', True, [('read', '11111111-1111-4111-8111-111111111111', True), ('held', '11111111-1111-4111-8111-111111111111', True)])
+FAIL en H1c final == durable OFF :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS setup starts on
+PASS setup shows off pending
+FAIL en H2 newer intent not overwritten by delayed re-read :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, [('11111111-1111-4111-8111-111111111111', False, 200)])
+FAIL en H2 writes ordered OFF then ON :: [('11111111-1111-4111-8111-111111111111', False, 200)]
+PASS setup starts on
+PASS setup shows off pending
+PASS en H3 B write under B bearer, not blocked by A
+PASS en H3 back as A: shows durable OFF enabled
+PASS en H3 B value untouched by A
+PASS setup starts on
+PASS setup shows off pending
+FAIL en H4 A->B->A converges to durable :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS en H4 no B-bearer write
+PASS setup starts on
+PASS setup shows off pending
+PASS en H5 sign-out: no page error
+PASS en H5 sign back in shows durable
+PASS setup starts on
+PASS setup shows off pending
+FAIL en H6 refresh converges to durable :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS setup starts on
+PASS setup shows off pending
+FAIL en H7 unavailable re-read: no enabled stale ON :: ('true', True)
+FAIL en H7 unavailable re-read offers read Retry :: 0
+FAIL en H7 regular retry recovers durable OFF :: ('true', True, {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False})
+FAIL en H8 dropped-response write: UI stays ON (committed) :: ('false', {'11111111-1111-4111-8111-111111111111': True, '22222222-2222-4222-8222-222222222222': False}, [('11111111-1111-4111-8111-111111111111', True, 'dropped')])
+FAIL en H8 no false failure/Retry shown :: Couldn't save your preference. Try again.
+Retry
+PASS en H8 switch stays usable
+PASS en H8 reload agrees ON
+FAIL en H9 unknown completion: not an enabled stale OFF :: ('false', True)
+FAIL en H9 no write-failure Retry :: 
+FAIL en H9 read Retry offered :: 0
+FAIL en H9 retry confirms ON :: ('false', True, {'11111111-1111-4111-8111-111111111111': True, '22222222-2222-4222-8222-222222222222': False})
+PASS en H10 failed write shows Retry
+PASS en H10 display reverted to durable ON
+PASS en H10 retry succeeds durable==shown
+PASS en H11 confirmed: active name+helper
+FAIL en H11 pending: neutral name+helper :: ('Get paid once a day', 'Get paid once a day to lower your processing fees.')
+PASS en H11 confirmed again: active
+FAIL en H11 failed: neutral name+helper :: ('Get paid once a day', 'Get paid once a day to lower your processing fees.', "Couldn't save your preference. Try again.\nRetry")
+PASS setup starts on
+PASS setup shows off pending
+PASS es H1a durable OFF after write
+FAIL es H1a no enabled stale ON after stale read delivers :: ('true', True)
+FAIL es H1a final confirmed UI == durable :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS es H1a reload agrees
+PASS setup starts on
+PASS setup shows off pending
+FAIL es H1b no enabled stale ON before write settles :: ('true', True)
+PASS es H1b final confirmed UI == durable
+PASS setup starts on
+PASS setup shows off pending
+FAIL es H1c no enabled stale ON mid-flight :: ('true', True, [('read', '11111111-1111-4111-8111-111111111111', True), ('held', '11111111-1111-4111-8111-111111111111', True)])
+FAIL es H1c final == durable OFF :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS setup starts on
+PASS setup shows off pending
+FAIL es H2 newer intent not overwritten by delayed re-read :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, [('11111111-1111-4111-8111-111111111111', False, 200)])
+FAIL es H2 writes ordered OFF then ON :: [('11111111-1111-4111-8111-111111111111', False, 200)]
+PASS setup starts on
+PASS setup shows off pending
+PASS es H3 B write under B bearer, not blocked by A
+PASS es H3 back as A: shows durable OFF enabled
+PASS es H3 B value untouched by A
+PASS setup starts on
+PASS setup shows off pending
+FAIL es H4 A->B->A converges to durable :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS es H4 no B-bearer write
+PASS setup starts on
+PASS setup shows off pending
+PASS es H5 sign-out: no page error
+PASS es H5 sign back in shows durable
+PASS setup starts on
+PASS setup shows off pending
+FAIL es H6 refresh converges to durable :: ('true', {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False}, True)
+PASS setup starts on
+PASS setup shows off pending
+FAIL es H7 unavailable re-read: no enabled stale ON :: ('true', True)
+FAIL es H7 unavailable re-read offers read Retry :: 0
+FAIL es H7 regular retry recovers durable OFF :: ('true', True, {'11111111-1111-4111-8111-111111111111': False, '22222222-2222-4222-8222-222222222222': False})
+FAIL es H8 dropped-response write: UI stays ON (committed) :: ('false', {'11111111-1111-4111-8111-111111111111': True, '22222222-2222-4222-8222-222222222222': False}, [('11111111-1111-4111-8111-111111111111', True, 'dropped')])
+FAIL es H8 no false failure/Retry shown :: No se pudo guardar su preferencia. Intente de nuevo.
+Reintentar
+PASS es H8 switch stays usable
+PASS es H8 reload agrees ON
+FAIL es H9 unknown completion: not an enabled stale OFF :: ('false', True)
+FAIL es H9 no write-failure Retry :: 
+FAIL es H9 read Retry offered :: 0
+FAIL es H9 retry confirms ON :: ('false', True, {'11111111-1111-4111-8111-111111111111': True, '22222222-2222-4222-8222-222222222222': False})
+PASS es H10 failed write shows Retry
+PASS es H10 display reverted to durable ON
+PASS es H10 retry succeeds durable==shown
+PASS es H11 confirmed: active name+helper
+FAIL es H11 pending: neutral name+helper :: ('Recibir un pago al día', 'Reciba un solo pago al día y baje sus tarifas de procesamiento.')
+PASS es H11 confirmed again: active
+FAIL es H11 failed: neutral name+helper :: ('Recibir un pago al día', 'Reciba un solo pago al día y baje sus tarifas de procesamiento.', 'No se pudo guardar su preferencia. Intente de nuevo.\nReintentar')
+TOTAL 108 PASS 68

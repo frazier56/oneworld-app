@@ -1,0 +1,109 @@
+PASS setup starts on
+PASS setup shows off pending
+PASS en H1a durable OFF after write
+PASS en H1a no enabled stale ON after stale read delivers
+PASS en H1a final confirmed UI == durable
+PASS en H1a reload agrees
+PASS setup starts on
+PASS setup shows off pending
+PASS en H1b no enabled stale ON before write settles
+PASS en H1b final confirmed UI == durable
+PASS setup starts on
+PASS setup shows off pending
+PASS en H1c no enabled stale ON mid-flight
+PASS en H1c final == durable OFF
+PASS setup starts on
+PASS setup shows off pending
+PASS en H2 newer intent not overwritten by delayed re-read
+PASS en H2 writes ordered OFF then ON
+PASS setup starts on
+PASS setup shows off pending
+PASS en H3 B write under B bearer, not blocked by A
+PASS en H3 back as A: shows durable OFF enabled
+PASS en H3 B value untouched by A
+PASS setup starts on
+PASS setup shows off pending
+PASS en H4 A->B->A converges to durable
+PASS en H4 no B-bearer write
+PASS setup starts on
+PASS setup shows off pending
+PASS en H5 sign-out: no page error
+PASS en H5 sign back in shows durable
+PASS setup starts on
+PASS setup shows off pending
+PASS en H6 refresh converges to durable
+PASS setup starts on
+PASS setup shows off pending
+PASS en H7 unavailable re-read: no enabled stale ON
+PASS en H7 unavailable re-read offers read Retry
+PASS en H7 regular retry recovers durable OFF
+PASS en H8 dropped-response write: UI stays ON (committed)
+PASS en H8 no false failure/Retry shown
+PASS en H8 switch stays usable
+PASS en H8 reload agrees ON
+PASS en H9 unknown completion: not an enabled stale OFF
+PASS en H9 no write-failure Retry
+PASS en H9 read Retry offered
+PASS en H9 retry confirms ON
+PASS en H10 failed write shows Retry
+PASS en H10 display reverted to durable ON
+PASS en H10 retry succeeds durable==shown
+PASS en H11 confirmed: active name+helper
+PASS en H11 pending: neutral name+helper
+PASS en H11 confirmed again: active
+PASS en H11 failed: neutral name+helper
+PASS setup starts on
+PASS setup shows off pending
+PASS es H1a durable OFF after write
+PASS es H1a no enabled stale ON after stale read delivers
+PASS es H1a final confirmed UI == durable
+PASS es H1a reload agrees
+PASS setup starts on
+PASS setup shows off pending
+PASS es H1b no enabled stale ON before write settles
+PASS es H1b final confirmed UI == durable
+PASS setup starts on
+PASS setup shows off pending
+PASS es H1c no enabled stale ON mid-flight
+PASS es H1c final == durable OFF
+PASS setup starts on
+PASS setup shows off pending
+PASS es H2 newer intent not overwritten by delayed re-read
+PASS es H2 writes ordered OFF then ON
+PASS setup starts on
+PASS setup shows off pending
+PASS es H3 B write under B bearer, not blocked by A
+PASS es H3 back as A: shows durable OFF enabled
+PASS es H3 B value untouched by A
+PASS setup starts on
+PASS setup shows off pending
+PASS es H4 A->B->A converges to durable
+PASS es H4 no B-bearer write
+PASS setup starts on
+PASS setup shows off pending
+PASS es H5 sign-out: no page error
+PASS es H5 sign back in shows durable
+PASS setup starts on
+PASS setup shows off pending
+PASS es H6 refresh converges to durable
+PASS setup starts on
+PASS setup shows off pending
+PASS es H7 unavailable re-read: no enabled stale ON
+PASS es H7 unavailable re-read offers read Retry
+PASS es H7 regular retry recovers durable OFF
+PASS es H8 dropped-response write: UI stays ON (committed)
+PASS es H8 no false failure/Retry shown
+PASS es H8 switch stays usable
+PASS es H8 reload agrees ON
+PASS es H9 unknown completion: not an enabled stale OFF
+PASS es H9 no write-failure Retry
+PASS es H9 read Retry offered
+PASS es H9 retry confirms ON
+PASS es H10 failed write shows Retry
+PASS es H10 display reverted to durable ON
+PASS es H10 retry succeeds durable==shown
+PASS es H11 confirmed: active name+helper
+PASS es H11 pending: neutral name+helper
+PASS es H11 confirmed again: active
+PASS es H11 failed: neutral name+helper
+TOTAL 108 PASS 108
