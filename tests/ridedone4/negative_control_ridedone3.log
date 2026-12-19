@@ -1,0 +1,105 @@
+PASS en near
+FAIL en poll-only revoke before the 3s poll: NO ride_mark :: ['completed']
+PASS en slide reset, not stuck
+PASS en near
+FAIL en keyboard, poll-only revoke: NO ride_mark :: ['completed']
+PASS en near
+FAIL en poll-only revoke before the 3s poll: NO ride_mark :: ['completed']
+PASS en slide reset, not stuck
+PASS en near
+FAIL en keyboard, poll-only revoke: NO ride_mark :: ['completed']
+FAIL en permission read never answers: timeout = NO ride_mark :: ['completed']
+FAIL en late grant after timeout: still none :: ['completed']
+FAIL en granted reply for an OLD gesture generation: NO ride_mark :: ['completed']
+PASS en control: granted + fresh fix + full slide = exactly one ride_mark
+FAIL en NaN timestamp: not near :: 
+FAIL en Infinity timestamp: not near :: 
+FAIL en negative accuracy: not near :: 
+PASS en accuracy 0: near (valid)
+PASS en +3.3s future rejected
+PASS en +2.5s future accepted (tolerance 3s)
+FAIL en fresh Cancelled read during location wait: NO ride_start :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'my_payout_daily', 'ride_trip_share_info', 'mark_delivered', 'unread_conversation_count', 'ride_participant_verified_v3', 'ride_money_for_me', 'mark_delivered', 'unread_conversation_count', 'ride_start', 'ride_participant_verified_v3', 'ride_money_for_me', 'my_payout_daily', 'ride_trip_share_info']
+FAIL en booked driver changed during wait: NO ride_start :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'mark_delivered', 'unread_conversation_count', 'my_payout_daily', 'ride_trip_share_info', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car', 'my_payout_daily', 'ride_my_start_pin', 'ride_trip_share_info', 'mark_delivered', 'unread_conversation_count', 'ride_start', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car']
+PASS en control: unchanged booked ride still starts (one ride_start)
+PASS en rider timer shown
+PASS en confirm mark in flight
+FAIL en mark unresolved at deadline: NO ride_completion_settle :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'mark_delivered', 'unread_conversation_count', 'ride_booked_car', 'my_payout_daily', 'ride_trip_share_info', 'ride_mark', 'ride_completion_settle', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car']
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 314, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS en settle sent exactly once for this ride+deadline
+PASS en still one after refreshes
+PASS en A stale reached
+PASS en A retry held
+PASS en B shows stale banner
+PASS en B still stale after A reply (banner kept)
+PASS en B report entry not usable as if fresh
+PASS en B: no write RPC after A late reply
+PASS es near
+FAIL es poll-only revoke before the 3s poll: NO ride_mark :: ['completed']
+PASS es slide reset, not stuck
+PASS es near
+FAIL es keyboard, poll-only revoke: NO ride_mark :: ['completed']
+PASS es near
+FAIL es poll-only revoke before the 3s poll: NO ride_mark :: ['completed']
+PASS es slide reset, not stuck
+PASS es near
+FAIL es keyboard, poll-only revoke: NO ride_mark :: ['completed']
+FAIL es permission read never answers: timeout = NO ride_mark :: ['completed']
+FAIL es late grant after timeout: still none :: ['completed']
+FAIL es granted reply for an OLD gesture generation: NO ride_mark :: ['completed']
+PASS es control: granted + fresh fix + full slide = exactly one ride_mark
+FAIL es NaN timestamp: not near :: 
+FAIL es Infinity timestamp: not near :: 
+FAIL es negative accuracy: not near :: 
+PASS es accuracy 0: near (valid)
+PASS es +3.3s future rejected
+PASS es +2.5s future accepted (tolerance 3s)
+FAIL es fresh Cancelled read during location wait: NO ride_start :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'mark_delivered', 'unread_conversation_count', 'my_payout_daily', 'ride_trip_share_info', 'ride_participant_verified_v3', 'ride_money_for_me', 'mark_delivered', 'unread_conversation_count', 'ride_start', 'ride_participant_verified_v3', 'ride_money_for_me', 'my_payout_daily', 'ride_trip_share_info']
+FAIL es booked driver changed during wait: NO ride_start :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'my_payout_daily', 'ride_trip_share_info', 'mark_delivered', 'unread_conversation_count', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car', 'my_payout_daily', 'ride_my_start_pin', 'ride_trip_share_info', 'mark_delivered', 'unread_conversation_count', 'ride_start', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car']
+PASS es control: unchanged booked ride still starts (one ride_start)
+PASS es rider timer shown
+PASS es confirm mark in flight
+FAIL es mark unresolved at deadline: NO ride_completion_settle :: ['record_entry_context', 'my_onboarding_status', 'is_platform_admin', 'my_review_prompts', 'claim_product', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car', 'my_payout_daily', 'ride_trip_share_info', 'mark_delivered', 'unread_conversation_count', 'ride_mark', 'ride_completion_settle', 'ride_participant_verified_v3', 'ride_money_for_me', 'ride_booked_car']
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 314, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS es settle sent exactly once for this ride+deadline
+PASS es still one after refreshes
+PASS es A stale reached
+PASS es A retry held
+PASS es B shows stale banner
+PASS es B still stale after A reply (banner kept)
+PASS es B report entry not usable as if fresh
+PASS es B: no write RPC after A late reply
+TOTAL 42 / 68

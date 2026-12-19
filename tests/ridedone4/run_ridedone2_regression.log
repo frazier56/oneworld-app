@@ -1,0 +1,139 @@
+PASS en390l near(granted,fresh,70m): slide
+PASS en390l plain hidden
+PASS en390l label Slide to complete
+PASS en390l thumb 44
+PASS en390l no h-scroll
+PASS en390l in viewport
+PASS es390l near(granted,fresh,70m): slide
+PASS es390l plain hidden
+PASS es390l label Deslice para terminar
+PASS es390l thumb 44
+PASS es390l no h-scroll
+PASS es390l in viewport
+PASS en320l near(granted,fresh,70m): slide
+PASS en320l plain hidden
+PASS en320l label Slide to complete
+PASS en320l thumb 44
+PASS en320l no h-scroll
+PASS en320l in viewport
+PASS es320l near(granted,fresh,70m): slide
+PASS es320l plain hidden
+PASS es320l label Deslice para terminar
+PASS es320l thumb 44
+PASS es320l no h-scroll
+PASS es320l in viewport
+PASS en390d near(granted,fresh,70m): slide
+PASS en390d plain hidden
+PASS en390d label Slide to complete
+PASS en390d thumb 44
+PASS en390d no h-scroll
+PASS en390d in viewport
+PASS es320d near(granted,fresh,70m): slide
+PASS es320d plain hidden
+PASS es320d label Deslice para terminar
+PASS es320d thumb 44
+PASS es320d no h-scroll
+PASS es320d in viewport
+PASS prompt+stored consent: NO watch started
+PASS prompt: plain control
+PASS prompt: still plain after a fix
+PASS denied+stored consent: NO watch
+PASS denied: plain
+PASS Permissions API unsupported + stored consent: NO watch
+PASS unsupported: plain
+PASS prompt+stored consent: NO watch started
+PASS prompt: plain control
+PASS prompt: still plain after a fix
+PASS denied+stored consent: NO watch
+PASS denied: plain
+PASS Permissions API unsupported + stored consent: NO watch
+PASS unsupported: plain
+PASS granted w/o stored consent: live permission is what counts -> slide
+PASS start prompt: no watch
+PASS after grant: exactly one watch
+PASS after grant+fix: slide
+PASS granted+near: slide
+PASS revoke: watch cleared
+PASS revoke: slide gone, plain back
+PASS revoke: later fix ignored
+PASS prompt after revoke: plain
+PASS granted+near: slide
+PASS revoke: watch cleared
+PASS revoke: slide gone, plain back
+PASS revoke: later fix ignored
+PASS prompt after revoke: plain
+PASS near
+PASS revoke without event: poll resets within 4s
+PASS ~149 m: near
+PASS ~153 m: not near
+PASS back to 148 m: near
+PASS newer far: plain
+PASS OLDER near after newer far ignored
+PASS truly newer near accepted
+PASS older far after newer near ignored
+PASS newer far: plain
+PASS OLDER near after newer far ignored
+PASS truly newer near accepted
+PASS older far after newer near ignored
+PASS 61 s old fix: not near
+PASS 30 s old fix: near
+PASS future-dated fix: not near
+PASS 57 s old: near
+PASS expires after 60 s total without new fix
+PASS accuracy 101 m: no slide
+PASS accuracy 100 m: slide
+PASS near
+PASS geolocation error resets
+PASS near on ride A
+PASS scope change: no slide leaks to other ride
+PASS near
+PASS ride completed by server: slide gone
+PASS near
+PASS permission revoked mid-gesture: no mark call
+PASS plain back
+PASS 60% does not complete
+PASS sprang back
+PASS full slide: one ride_mark completed
+PASS completed state
+PASS double slide: one call
+PASS Enter once
+PASS far: plain
+PASS far: plain completes
+PASS 503: one call
+PASS 503: not complete
+PASS 503: thumb back
+PASS lost reply: reread shows completed, one call
+PASS slow: busy label, one call
+PASS slow released: completed
+PASS reload: no slide, one call
+PASS near
+PASS reread failed: ride NOT hidden as unavailable
+PASS reread failed: read-only status shown
+PASS reread failed: status words
+PASS reread failed: no second mark (writes locked)
+PASS reread failed: ride still visible
+PASS reread failed: slide disabled
+PASS Retry reread ok: status gone, completed shown
+PASS Retry is read-only: still one mark
+PASS near
+PASS reread failed: ride NOT hidden as unavailable
+PASS reread failed: read-only status shown
+PASS reread failed: status words
+PASS reread failed: no second mark (writes locked)
+PASS reread failed: ride still visible
+PASS reread failed: slide disabled
+PASS Retry reread ok: status gone, completed shown
+PASS Retry is read-only: still one mark
+PASS rider: slide to confirm
+PASS rider: Not completed
+PASS rider: confirm_completed once
+PASS rider: slide to confirm
+PASS rider: Not completed
+PASS rider: confirm_completed once
+PASS held: no slide
+PASS rider w/o due: no slide
+PASS same build: no self-reload
+PASS same build: no update banner
+PASS same build: no self-reload
+PASS same build: no update banner
+TOTAL 138 / 138

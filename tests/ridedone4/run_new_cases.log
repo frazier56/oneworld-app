@@ -1,0 +1,105 @@
+PASS en near
+PASS en poll-only revoke before the 3s poll: NO ride_mark
+PASS en slide reset, not stuck
+PASS en near
+PASS en keyboard, poll-only revoke: NO ride_mark
+PASS en near
+PASS en poll-only revoke before the 3s poll: NO ride_mark
+PASS en slide reset, not stuck
+PASS en near
+PASS en keyboard, poll-only revoke: NO ride_mark
+PASS en permission read never answers: timeout = NO ride_mark
+PASS en late grant after timeout: still none
+PASS en granted reply for an OLD gesture generation: NO ride_mark
+PASS en control: granted + fresh fix + full slide = exactly one ride_mark
+PASS en NaN timestamp: not near
+PASS en Infinity timestamp: not near
+PASS en negative accuracy: not near
+PASS en accuracy 0: near (valid)
+PASS en +3.3s future rejected
+PASS en +2.5s future accepted (tolerance 3s)
+PASS en fresh Cancelled read during location wait: NO ride_start
+PASS en booked driver changed during wait: NO ride_start
+PASS en control: unchanged booked ride still starts (one ride_start)
+PASS en rider timer shown
+PASS en confirm mark in flight
+PASS en mark unresolved at deadline: NO ride_completion_settle
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 314, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS en settle sent exactly once for this ride+deadline
+PASS en still one after refreshes
+PASS en A stale reached
+PASS en A retry held
+PASS en B shows stale banner
+PASS en B still stale after A reply (banner kept)
+PASS en B report entry not usable as if fresh
+PASS en B: no write RPC after A late reply
+PASS es near
+PASS es poll-only revoke before the 3s poll: NO ride_mark
+PASS es slide reset, not stuck
+PASS es near
+PASS es keyboard, poll-only revoke: NO ride_mark
+PASS es near
+PASS es poll-only revoke before the 3s poll: NO ride_mark
+PASS es slide reset, not stuck
+PASS es near
+PASS es keyboard, poll-only revoke: NO ride_mark
+PASS es permission read never answers: timeout = NO ride_mark
+PASS es late grant after timeout: still none
+PASS es granted reply for an OLD gesture generation: NO ride_mark
+PASS es control: granted + fresh fix + full slide = exactly one ride_mark
+PASS es NaN timestamp: not near
+PASS es Infinity timestamp: not near
+PASS es negative accuracy: not near
+PASS es accuracy 0: near (valid)
+PASS es +3.3s future rejected
+PASS es +2.5s future accepted (tolerance 3s)
+PASS es fresh Cancelled read during location wait: NO ride_start
+PASS es booked driver changed during wait: NO ride_start
+PASS es control: unchanged booked ride still starts (one ride_start)
+PASS es rider timer shown
+PASS es confirm mark in flight
+PASS es mark unresolved at deadline: NO ride_completion_settle
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 314, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+PASS es settle sent exactly once for this ride+deadline
+PASS es still one after refreshes
+PASS es A stale reached
+PASS es A retry held
+PASS es B shows stale banner
+PASS es B still stale after A reply (banner kept)
+PASS es B report entry not usable as if fresh
+PASS es B: no write RPC after A late reply
+TOTAL 68 / 68
