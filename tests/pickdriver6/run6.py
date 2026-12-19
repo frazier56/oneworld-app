@@ -117,6 +117,9 @@ def M11_marker_focus_ring(pw):
 @reg
 def M12_alternate_list_selects(pw):
     e=openmap(pw,clock=False); e.pg.wait_for_timeout(500)
+    for _ in range(20):
+        if e.pg.locator('[data-ow=pdm-list-item]').count(): break
+        e.pg.wait_for_timeout(250)
     n=e.pg.locator('[data-ow=pdm-list-item]').count()
     if n: e.pg.locator('[data-ow=pdm-list-item]').first.evaluate('x=>x.click()'); e.pg.wait_for_timeout(600)
     c=e.pg.locator('[data-ow=pdm-card]').count(); done(e); return ok(n==1 and c==1,f"list_items={n} card={c}")
