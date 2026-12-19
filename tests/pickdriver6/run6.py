@@ -18,7 +18,7 @@ def _sup6(s,route):
     return _sup0(s,route)
 P.sup=_sup6
 REV=sys.argv[1]; ONLY=sys.argv[2:]
-OLD='f04b4ba7'; CF10='3d5d72dd'; MAIN='1faf90b2'
+OLD='f04b4ba7'; CF10='3d5d72dd'; MAIN='42950b4c'
 R={}
 def reg(fn):
     R[fn.__name__]=fn; return fn
