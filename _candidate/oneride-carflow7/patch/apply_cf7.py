@@ -182,5 +182,7 @@ v=sub(v,'''    } catch {
         t(
           e,
           "That did not cancel. Check below, then try again.",''')
+# ---- summary Cancel: also clears the saved acknowledgement (Change already does), so Save -> Cancel -> Change never shows a stale "Saved"
+v=sub(v,'''                          (p(k(c)), setOWED(!1), d(null));''','''                          (p(k(c)), setOWED(!1), d(null), h(!1));''')
 wr("Vehicle-Car7.js",v)
 print("ok")

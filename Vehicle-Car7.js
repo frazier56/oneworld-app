@@ -2804,7 +2804,7 @@ function ie() {
                         type: "button",
                         "data-ow": "ride-car-edit-cancel",
                         onClick: () => {
-                          (p(k(c)), setOWED(!1), d(null));
+                          (p(k(c)), setOWED(!1), d(null), h(!1));
                         },
                         className: "ow-tap ow-edge min-h-[44px] w-full rounded-xl border text-[14px] font-bold",
                         children: t(e, "Cancel", "Cancelar"),
