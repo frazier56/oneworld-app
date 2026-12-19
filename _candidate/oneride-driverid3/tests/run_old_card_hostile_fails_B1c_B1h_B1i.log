@@ -1,0 +1,122 @@
+PASS B1a en pending loaded 
+PASS B1b en press -> busy, one request ('true', 1)
+FAIL B1c en held beyond 12s with ticks: settles to stale notice, button released (False, 'true', 'pending')
+PASS B1d en ticks did not stack requests (<=3 in window) 2
+PASS B1e en real Enter past the deadline starts a new check (3, 4)
+PASS B1f en immediate 503: stale kept, released 
+PASS B1g en later success clears notice 
+PASS B1a es pending loaded 
+PASS B1b es press -> busy, one request ('true', 1)
+FAIL B1c es held beyond 12s with ticks: settles to stale notice, button released (False, 'true', 'pending')
+PASS B1d es ticks did not stack requests (<=3 in window) 2
+PASS B1e es real Enter past the deadline starts a new check (3, 4)
+PASS B1f es immediate 503: stale kept, released 
+PASS B1g es later success clears notice 
+FAIL B1h newer reply -> declined pending
+FAIL B1i late reply of the timed-out flight never shows Verified or overwrites declined verified
+PASS B1j first read held >12s: error, not Verified 
+PASS B1k Retry after the deadline recovers to verified (1, 'verified')
+PASS B2 en start: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 en declined: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 en incomplete: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 en retry: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es start: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es declined: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es incomplete: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+PASS B2 es retry: stale Retry success -> focus in card on a usable control (not BODY, not disabled) {'tag': 'SECTION', 'inCard': True, 'dis': False, 'ow': 'ride-driver-id'}
+Exception in callback Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542
+handle: <Handle Connection.dispatch.<locals>._done_callback() at /usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py:542>
+Traceback (most recent call last):
+  File "/tmp/did2/t/hrun.py", line 65, in <module>
+    exec(open('/tmp/did2/t/hostile.py').read())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 65, in <module>
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9061, in wait_for_selector
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.wait_for_selector(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 433, in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 395, in wait_for_selector
+    await self._channel.send(
+        "waitForSelector", self._timeout, locals_to_params(locals())
+    )
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 25000ms exceeded.
+Call log:
+  - waiting for locator("[data-ow=ride-driver-id]") to be visible
+
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 543, in _done_callback
+    exc = future.exception()
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_browser_context.py", line 267, in _on_route
+    handled = await route_handler.handle(route)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 442, in handle
+    return await self._handle_internal(route)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_helper.py", line 484, in _handle_internal
+    return await handled_future
+           ^^^^^^^^^^^^^^^^^^^^
+asyncio.exceptions.CancelledError
+Traceback (most recent call last):
+  File "/tmp/did2/t/hrun.py", line 65, in <module>
+    exec(open('/tmp/did2/t/hostile.py').read())
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 65, in <module>
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 9061, in wait_for_selector
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.wait_for_selector(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 433, in wait_for_selector
+    return await self._main_frame.wait_for_selector(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 395, in wait_for_selector
+    await self._channel.send(
+        "waitForSelector", self._timeout, locals_to_params(locals())
+    )
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 25000ms exceeded.
+Call log:
+  - waiting for locator("[data-ow=ride-driver-id]") to be visible
+
+done
