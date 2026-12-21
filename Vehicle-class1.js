@@ -1,0 +1,5469 @@
+import{OwDriverIdStep as OWDID}from"./OwDriverId-step1.js";
+import{OwSeatsBox as OWSEATS1}from"./OwSeats-seats1.js";
+import {
+  b as Y,
+  u as q,
+  a as l,
+  g as V,
+  h as B,
+  j as a,
+  b7 as D,
+  W as t,
+  k as F,
+  eC as G,
+  L as LK,
+  y as PP,
+  s as OWSB,
+} from "./index-DpAwH6VP.js";
+import { a as H } from "./FormKit-CdaQpvDx.js";
+import { P as W } from "./PhotoDeck-CQiuIK38.js";
+import { d as $, x as OWX } from "./country-C30ONZn-.js";
+import {
+  g as E,
+  n as O,
+  s as U,
+  r as z,
+  v as J,
+  b as K,
+  d as Q,
+  owClsList as CL,
+  owClsName as CN,
+  owClsGuess as CG,
+  owClsInfo as CI,
+  owLuxInfo as LI,
+  owAiQueue as AQ,
+  owRadioKey as RK,
+} from "./data-class1.js";
+import "./PhotoNote-Cp7tTAl9.js";
+import { B as OWBL } from "./BackLink-CLcv0jle.js";
+import {
+  OwDate as OWD,
+  OwCarStatus as OWCS,
+  owToday as OWTD,
+  owDraftsLoadX as OWDLX,
+  owDraftGet as OWDG,
+  owDraftPut as OWDP,
+  owDraftDel as OWDD,
+  owAttGet as OWAG,
+  owAttSet as OWAS,
+  owDraftRev as OWRV,
+  owAttClear as OWAC,
+  owDraftsSub as OWDSUB,
+  owReg as OWREG,
+  owRegSet as OWRS,
+} from "./OwCarKit-ux3.js";
+function owRdT(i) {
+  return Promise.race([
+    owRd(i),
+    new Promise((_, r) => setTimeout(() => r(new Error("owRd timeout")), 12e3)),
+  ]);
+}
+async function owRd(i) {
+  const { data: r, error: t } = await OWSB.from("ride_vehicle_checks")
+    .select("id, status, reason, created_at")
+    .eq("vehicle_id", i)
+    .order("created_at", { ascending: !1 })
+    .limit(1)
+    .maybeSingle();
+  if (t) throw t;
+  return r ?? null;
+}
+/* Unresolved car removal, shared by the My car page and the Send card. Only "unknown" is stored: it blocks conflicting writes. */
+const owRm = { uid: null, id: null };
+const owRmGet = (uid, id) => !!(uid && id && owRm.uid === uid && owRm.id === id);
+const owRmSet = (uid, id) => {
+  owRm.uid = uid || null;
+  owRm.id = id || null;
+  OWREG.subs.forEach((f) => {
+    try {
+      f();
+    } catch {}
+  });
+};
+/* Removes exactly one car: the filter carries BOTH the owner and the exact vehicle id, so one atomic DELETE can never take a
+   different row. Returns how many rows it removed. Throws on ANY error: the caller always reads the owner's row back and reconciles,
+   so a lost reply can never be mistaken for "the car is gone". */
+async function owDelCar(uid, id) {
+  if (!uid || !id) throw new Error("no target");
+  const { data: r, error: er } = await OWSB.from("ride_vehicles").delete().eq("owner_id", uid).eq("id", id).select("id");
+  if (er) throw er;
+  try {
+    localStorage.removeItem("ow_ride_cls_" + uid);
+  } catch {}
+  return Array.isArray(r) ? r.length : -1;
+}
+/* Saves the car without ever writing over a different row.
+   Add (no known car): INSERT only. The owner already has a row (unique conflict, or it is there on readback) -> {t:"exists", row}: nothing was written.
+   Edit (known car id): UPDATE with the owner AND the explicit vehicle id. Zero rows -> {t:"gone"} or {t:"other", row} after a readback.
+   After a transport error the row is read back: it counts as saved only when it holds what we tried to save. */
+async function owSaveCar(uid, r, ex) {
+  const a = {
+    year: r.year,
+    make: r.make.trim(),
+    model: r.model.trim(),
+    colour: r.colour.trim(),
+    plate: O(r.plate),
+    service_type: r.serviceType,
+    operation_card: null,
+  };
+  const same = (x) =>
+    x && x.year === a.year && x.make === a.make && x.model === a.model && x.colour === a.colour && x.plate === a.plate && x.service_type === a.service_type;
+  const isPg = (er) => /^([0-9A-Z]{5}|PGRST\d{3})$/.test(String((er && er.code) ?? ""));
+  const exId = ex && ex.id ? ex.id : "";
+  /* the structured attempt (owner, kind, target id, normalized fields, receipt class): the caller keeps it so a read-only Check again
+     can judge the owner's row against exactly what was tried. rc: pos | zero | lost | conflict | pg | none. */
+  const att = { owner: uid, kind: exId ? "edit" : "add", id: exId || null, fields: a, rc: "none" };
+  let er = null,
+    n = 0,
+    savedId = "";
+  try {
+    if (exId) {
+      const q = await OWSB.from("ride_vehicles").update(r.ac ? { ...a, ac_confirmed_at: new Date().toISOString() } : a).eq("owner_id", uid).eq("id", exId).select("id");
+      er = q.error;
+      n = Array.isArray(q.data) ? q.data.length : 0;
+      savedId = exId;
+    } else {
+      const q = await OWSB.from("ride_vehicles").insert({ ...a, owner_id: uid, ...(r.ac ? { ac_confirmed_at: new Date().toISOString() } : {}) }).select("id");
+      er = q.error;
+      n = Array.isArray(q.data) ? q.data.length : 0;
+      savedId = n && q.data[0] ? q.data[0].id : "";
+    }
+  } catch (x) {
+    er = x || new Error("save failed");
+  }
+  att.rc = er ? (isPg(er) ? (String(er.code) === "23505" ? "conflict" : "pg") : "lost") : n > 0 ? "pos" : "zero";
+  if (n > 0 && savedId) att.id = savedId;
+  if (!er && n > 0) {
+    /* a positive receipt is NOT the canonical result: read the owner's row and judge it on its own */
+    const rcId = exId || savedId;
+    let row,
+      rd = !0;
+    try {
+      row = await E(uid);
+    } catch {
+      rd = !1;
+    }
+    if (!rd) return { t: "unconfirmed", id: rcId, att: att };
+    if (!row) return { t: "absent", id: rcId };
+    if (row.id === rcId) return { t: "ok", row: row };
+    return { t: "other", row: row };
+  }
+  let cur,
+    rb = !0;
+  try {
+    cur = await E(uid);
+  } catch {
+    rb = !1;
+  }
+  if (!rb) {
+    /* only a definite, evaluated rejection may fail plainly. A lost or unevaluated reply, a zero-row result or a conflict with a failed
+       authority read is UNKNOWN: the caller holds every write behind a read-only Check again. */
+    if (er && isPg(er) && !/^23505$/.test(String(er.code))) throw er;
+    return { t: "unconfirmed", id: exId || null, att: att };
+  }
+  if (exId) {
+    if (!cur) return { t: "absent", id: exId };
+    if (cur.id !== exId) return { t: "other", row: cur };
+    if (same(cur) && (!er || !isPg(er))) return { t: "ok", row: cur };
+    if (er && isPg(er) && !/^23505$/.test(String(er.code))) throw er;
+    /* the row still holds exactly what it held before our attempt: nothing happened, a plain retry is safe */
+    if (ex && cur.year === ex.year && cur.make === ex.make && cur.model === ex.model && cur.colour === ex.colour && cur.plate === ex.plate)
+      throw er || new Error("save failed");
+    /* the same car holds a newer or different state: show it, never write over it */
+    return { t: "newer", row: cur };
+  }
+  /* Add: a row is there. It is "ok" only when the insert's reply was lost (transport error) and the row holds exactly what we tried to add. */
+  if (cur) return er && !isPg(er) && same(cur) ? { t: "ok", row: cur } : { t: "exists", row: cur };
+  throw er || new Error("save failed");
+}
+const OWCLS = [...CL, "bus"];
+/* class1: Regular and Van no longer exist. Regular is Sedan; Van is Large SUV. */
+const owCls1 = (k) => (k === "regular" || k === "sedan" ? "comfort" : k === "van" ? "large_suv" : k);
+const owCN = (e, k) => (k === "bus" ? t(e, "Bus", "Bus") : CN(e, owCls1(k), !1));
+const owCI = (e, k) =>
+  k === "bus"
+    ? t(
+        e,
+        "A private bus that groups hire. More than 8 seats. Riders cannot book buses yet.",
+        "Un bus privado que los grupos contratan. Más de 8 puestos. Los pasajeros aún no pueden reservar buses.",
+      )
+    : CI(e, owCls1(k));
+const owNrm = (s) =>
+  String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+const OWRK = "ow-ride-car-req-draft";
+const OWPMK = "ow-ride-car-req-pend";
+const owChip =
+  "rounded-full bg-teal/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-teal-deep dark:text-teal";
+let owSub = { sig: "", key: "" };
+function owKey(sg) {
+  if (owSub.sig !== sg) {
+    let k = "";
+    try {
+      k = (
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : ""
+      ).replace(/-/g, "");
+    } catch {}
+    if (k.length < 8)
+      k = Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+    owSub = { sig: sg, key: k.slice(0, 48) };
+  }
+  return owSub.key;
+}
+const OWPK = "ow-ride-car-pending-v1:";
+function owPendGet(id) {
+  try {
+    const x = JSON.parse(localStorage.getItem(OWPK + id) || "null");
+    return x &&
+      typeof x.key === "string" &&
+      Array.isArray(x.ph) &&
+      Number.isInteger(x.out)
+      ? x
+      : null;
+  } catch {
+    return null;
+  }
+}
+function owPendSet(id, x) {
+  try {
+    x
+      ? localStorage.setItem(OWPK + id, JSON.stringify(x))
+      : localStorage.removeItem(OWPK + id);
+  } catch {}
+}
+async function owCheck(ph, out, fk) {
+  const key = fk || owKey(ph.join("|") + "#" + out),
+    { data: d, error: er } = await OWSB.functions.invoke("ride-vehicle-check", {
+      body: { photos: ph, outside: out, key },
+    });
+  if (er) {
+    let b = null;
+    try {
+      b = er.context ? await er.context.json() : null;
+    } catch {}
+    if (b && b.status) {
+      if (b.status !== "error") owSub = { sig: "", key: "" };
+      return { status: b.status, reason: b.reason ?? null };
+    }
+    throw Object.assign(new Error((b && b.error) || "check_unavailable"), {
+      check: !0,
+      definite: !!(b && b.error),
+    });
+  }
+  owSub = { sig: "", key: "" };
+  return d;
+}
+/* My car polish: puts the compact Edit button on the same row as the car type. */
+function OwRow(act, info) {
+  return act
+    ? a.jsxs("div", { className: "flex items-center gap-2", children: [info, act] })
+    : info;
+}
+function OwType({ e, r, MK, c, act, after }) {
+  const [pv, setPv] = l.useState(null),
+    sq = l.useRef(0),
+    y = Number(r.year),
+    ok =
+      r.make.trim().length > 0 &&
+      r.model.trim().length > 0 &&
+      Number.isInteger(y) &&
+      y >= 1980 &&
+      y <= new Date().getFullYear() + 1,
+    key = ok ? owNrm(r.make) + "|" + owNrm(r.model) + "|" + y + "|" + MK : "";
+  const dirty =
+    !c ||
+    owNrm(c.make) !== owNrm(r.make) ||
+    owNrm(c.model) !== owNrm(r.model) ||
+    Number(c.year) !== y;
+  l.useEffect(() => {
+    const my = ++sq.current;
+    if (!ok) {
+      setPv(null);
+      return;
+    }
+    const lg = () => {
+        const z = CG(r.make, r.model, y, MK);
+        return z
+          ? {
+              k: key,
+              cls: owCls1(z.cls),
+              lux: !!z.lux,
+              listed: !!(z.listed || z.ai),
+              seats: null,
+            }
+          : { k: key, cls: "comfort", lux: !1, listed: !1, seats: null };
+      },
+      tm = setTimeout(() => {
+        OWSB.rpc("ride_classify_car", {
+          p_make: r.make.trim(),
+          p_model: r.model.trim(),
+          p_year: y,
+          p_market: MK,
+        }).then(
+          ({ data: d, error: er }) => {
+            if (my !== sq.current) return;
+            const x = Array.isArray(d) ? d[0] : d;
+            if (er || !x) setPv(lg());
+            else
+              setPv({
+                k: key,
+                cls: owCls1(x.cls),
+                lux: !!x.lux_eligible,
+                listed: !!x.listed,
+                seats: x.seats,
+              });
+          },
+          () => {
+            if (my === sq.current) setPv(lg());
+          },
+        );
+      }, 350);
+    return () => {
+      sq.current++;
+      clearTimeout(tm);
+    };
+  }, [key]);
+  const fresh = ok && pv && pv.k === key ? pv : null,
+    saved = !dirty && c && c.vehicle_class ? owCls1(c.vehicle_class) : null,
+    cls = saved || (fresh ? fresh.cls : null),
+    luxNow = !!(saved && c.is_luxury),
+    luxSoon =
+      !luxNow && !!(fresh && fresh.lux) && !(!dirty && c && c.verified_at),
+    unlisted = !!(fresh && !fresh.listed),
+    wait = ok && !cls;
+  return a.jsxs("div", {
+    "data-ow": "ride-car-class",
+    children: [
+      a.jsx("span", {
+        className: "mb-1.5 block text-[14px] font-semibold opacity-70",
+        children: t(e, "Car type", "Tipo de carro"),
+      }),
+      a.jsx("div", {
+        "data-ow": "ride-car-class-auto",
+        className: "ow-edge rounded-2xl border-2 px-3 " + (act ? "py-2" : "py-3"),
+        children: cls
+          ? OwRow(act, a.jsxs("div", {
+              className: act ? "flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1" : "flex flex-wrap items-center gap-2",
+              children: [
+                a.jsx("span", {
+                  className: "text-[15px] font-extrabold",
+                  children: owCN(e, cls),
+                }),
+                null,
+                luxNow
+                  ? a.jsx("span", {
+                      className: owChip,
+                      children: t(e, "Luxury", "Lujo"),
+                    })
+                  : luxSoon
+                    ? a.jsx("span", {
+                        className: owChip,
+                        children: t(
+                          e,
+                          "Luxury after approval",
+                          "Lujo al aprobar",
+                        ),
+                      })
+                    : null,
+              ],
+            }))
+          : a.jsx("span", {
+              "data-ow": wait ? "ride-car-class-wait" : void 0,
+              "aria-live": "polite",
+              className: "text-[13px] opacity-65",
+              children: wait
+                ? t(e, "Checking this car…", "Revisando este carro…")
+                : t(
+                    e,
+                    "We pick this from your year, make and model.",
+                    "Se elige según su año, marca y modelo.",
+                  ),
+            }),
+      }),
+      a.jsx("p", {
+        "data-ow": "ride-car-class-note",
+        className: "mt-1.5 text-[12.5px] leading-snug opacity-60",
+        children:
+          unlisted && !(c && !dirty && c.verified_at)
+            ? t(
+                e,
+                "We do not have this model yet. It starts as Sedan while we check.",
+                "Aún no tenemos este modelo. Empieza como Sedán mientras lo revisamos.",
+              )
+            : act
+              ? t(
+                  e,
+                  "Set from your year, make and model. Riders are priced by this type.",
+                  "Se asigna según el año, la marca y el modelo. A los pasajeros se les cobra según este tipo.",
+                )
+            : t(
+                e,
+                "Set from your year, make and model. Riders are priced by this type. Think it is wrong? Ask for a change below after you save.",
+                "Se asigna según el año, la marca y el modelo. A los pasajeros se les cobra según este tipo. ¿Cree que es otro? Pida un cambio abajo después de guardar.",
+              ),
+      }),
+      after || null,
+      act && c && !dirty ? a.jsx(OWSEATS1, { lang: e, k: (c.id || "") + "|" + owNrm(c.make) + "|" + owNrm(c.model) + "|" + Number(c.year) + "|" + cls, mode: "always" }) : null,
+    ],
+  });
+}
+function owSMap(k) {
+  try {
+    const x = JSON.parse(sessionStorage.getItem(k) || "null");
+    return x && x.v === 2 && x.m && typeof x.m === "object" ? x.m : {};
+  } catch {
+    return {};
+  }
+}
+function owSPut(k, id, val) {
+  try {
+    const m = owSMap(k);
+    val ? (m[id] = val) : delete m[id];
+    Object.keys(m).length
+      ? sessionStorage.setItem(k, JSON.stringify({ v: 2, m }))
+      : sessionStorage.removeItem(k);
+  } catch {}
+}
+/* Draft and marker are bound to the exact owner + vehicle. A value with no vehicle identity (old format) is never read. */
+const owSId = (o, v) => (o && v ? String(o) + "|" + String(v) : "");
+function owDraftGet(o, v) {
+  const k = owSId(o, v);
+  return k ? owSMap(OWRK)[k] || null : null;
+}
+function owDraftSet(o, v, x) {
+  const k = owSId(o, v);
+  k && owSPut(OWRK, k, x);
+}
+function owPmGet(o, v) {
+  const k = owSId(o, v);
+  return k ? owSMap(OWPMK)[k] || null : null;
+}
+function owPmSet(o, v, m) {
+  const k = owSId(o, v);
+  k && owSPut(OWPMK, k, m);
+}
+/* CarFlow11: operation ids, receipts, normalised reason, verified marker write. */
+const owNorm = (x) => String(x ?? "").replace(/\s+/g, " ").trim();
+let OWV2 = null; /* null = not known yet, true = server has the v2 contract, false = legacy server */
+const owUuid = () => {
+  try {
+    if (crypto.randomUUID) return crypto.randomUUID();
+  } catch {}
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = (b[6] & 15) | 64;
+  b[8] = (b[8] & 63) | 128;
+  const h = Array.from(b, (n) => n.toString(16).padStart(2, "0")).join("");
+  return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+};
+const owNoV2 = (x) =>
+  !!x &&
+  (["PGRST202", "PGRST205", "42883", "42P01"].includes(String(x.code ?? "")) ||
+    /could not find the (function|table)/i.test(String(x.message ?? "")));
+const owDefinite = (x) => /^([0-9A-Z]{5}|PGRST\d{3})$/.test(String((x && x.code) ?? ""));
+/* A marker counts as stored only if it reads back. If storage refuses it, nothing is sent. */
+function owPmSetV(o, v, m) {
+  const k = owSId(o, v);
+  if (!k) return !1;
+  owSPut(OWPMK, k, m);
+  const g = owSMap(OWPMK)[k];
+  return !!g && g.op === m.op;
+}
+function OwReq({ e, c, o, inline }) {
+  const vid = c.id,
+    dr = owDraftGet(o, vid) || {},
+    [open, setOpen] = l.useState(!!dr.open),
+    [to, setTo] = l.useState(dr.to || ""),
+    [lx, setLx] = l.useState(!!dr.lx),
+    [why, setWhy] = l.useState(dr.why || ""),
+    [req, setReq] = l.useState(void 0),
+    [bz, setBz] = l.useState(!1),
+    [er, setEr] = l.useState(null),
+    [le, setLe] = l.useState(!1),
+    [unc, setUnc] = l.useState(!1),
+    [amb, setAmb] = l.useState(!1),
+    [rt, setRt] = l.useState(!1),
+    [unr, setUnr] = l.useState(null),
+    bzr = l.useRef(!1),
+    sq = l.useRef(0),
+    alive = l.useRef(!0),
+    pnd = l.useRef(owPmGet(o, vid)),
+    cur = owCls1(c.vehicle_class || "comfort");
+  /* One authoritative read of THIS vehicle's latest request. A row for any other vehicle is never accepted. */
+  const fetchRow = () =>
+    OWSB.from("ride_car_class_requests")
+      .select(
+        "id, rev, vehicle_id, to_class, to_luxury, status, reason, decision_note, created_at, decided_at",
+      )
+      .eq("owner_id", o)
+      .eq("vehicle_id", vid)
+      .order("created_at", { ascending: !1 })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data: d, error: x }) => ({
+        d: d && d.vehicle_id === vid ? d : null,
+        x,
+      }));
+  /* The marker is settled only by a row that is NEW compared with the one we saw when we sent. */
+  const owSame = (d, b) => !!(d && b && d.id === b.id && (d.rev ?? null) === (b.rev ?? null));
+  const owSettled = (pp, d) =>
+    pp.k === "c"
+      ? !!d &&
+        d.status === "pending" &&
+        d.to_class === pp.to &&
+        !!d.to_luxury === !!pp.lx &&
+        !owSame(d, pp.b) &&
+        (pp.rs == null || owNorm(d.reason) === pp.rs)
+      : !d || d.status !== "pending" || (!!pp.b && d.id !== pp.b.id);
+  /* Receipt for one operation: null = none (never arrived, or still in flight), throws on a read failure. */
+  const owReceipt = async (op) => {
+    const { data: r, error: x } = await OWSB.from("ride_car_class_request_ops")
+      .select("op_id, kind, state, why, request_id, request_rev")
+      .eq("owner_id", o)
+      .eq("op_id", op)
+      .maybeSingle();
+    if (x) {
+      if (owNoV2(x)) {
+        OWV2 = !1;
+        return void 0;
+      }
+      throw x;
+    }
+    return r || null;
+  };
+  const owClearMark = () => {
+    pnd.current = null;
+    owPmSet(o, vid, null);
+  };
+  const owCloseForm = () => {
+    owDraftSet(o, vid, null);
+    setOpen(!1);
+    setTo("");
+    setLx(!1);
+    setWhy("");
+  };
+  const msgChanged = () =>
+    t(e, "Your request changed. Check it, then try again.", "Su solicitud cambió. Revísela e intente de nuevo.");
+  const load = () => {
+    const my = ++sq.current;
+    setRt(!0);
+    return fetchRow().then(
+      async ({ d, x }) => {
+        if (my !== sq.current || !alive.current) return;
+        if (x) {
+          setRt(!1);
+          setLe(!0);
+          return;
+        }
+        const pp = pnd.current;
+        let rc = void 0;
+        if (pp && pp.op && OWV2 !== !1) {
+          try {
+            rc = await owReceipt(pp.op);
+          } catch {
+            if (my === sq.current && alive.current) {
+              setRt(!1);
+              setLe(!0);
+            }
+            return;
+          }
+          if (my !== sq.current || !alive.current) return;
+        }
+        setRt(!1);
+        setLe(!1);
+        setUnc(!1);
+        setAmb(!1);
+        setReq(d ?? null);
+        if (!pp) {
+          setUnr(null);
+          return;
+        }
+        const useRc = rc !== void 0 && OWV2 !== !1;
+        const settled = useRc ? !!rc && rc.state === "applied" : owSettled(pp, d);
+        if (settled) {
+          owClearMark();
+          setUnr(null);
+          setEr(null);
+          if (pp.k === "c") owCloseForm();
+        } else if (useRc && rc && rc.state === "conflict") {
+          /* the server refused this operation and will never apply it: keep the text, show what is saved */
+          owClearMark();
+          setUnr(null);
+          setEr(rc.why === "vehicle_changed" ? t(e, "Your car changed. Check it, then try again.", "Su carro cambió. Revíselo e intente de nuevo.") : msgChanged());
+        } else {
+          /* no proof either way: keep the marker and the draft, and make the member choose */
+          const same = owSame(d, pp.b) || (!d && !pp.b);
+          setUnr(pp.k === "c" && !same ? "changed" : "unsure");
+        }
+      },
+      () => {
+        if (my === sq.current && alive.current) {
+          setRt(!1);
+          setLe(!0);
+        }
+      },
+    );
+  };
+  l.useEffect(() => {
+    alive.current = !0;
+    load();
+    return () => {
+      alive.current = !1;
+      sq.current++;
+    };
+  }, [o, vid, c.vehicle_class, c.is_luxury]);
+  l.useEffect(() => {
+    open || why || to || lx
+      ? owDraftSet(o, vid, { open, to, lx, why })
+      : owDraftSet(o, vid, null);
+  }, [open, to, lx, why]);
+  /* Before a write: the request we show must still be the latest one for this vehicle. */
+  const stale = async () => {
+    const exp = req && req.status === "pending" && req.id !== "local" ? req : null,
+      { d, x } = await fetchRow();
+    if (!alive.current) return !0;
+    if (x) {
+      setEr(
+        t(
+          e,
+          "We could not check your request. Try again.",
+          "No pudimos revisar su solicitud. Intente de nuevo.",
+        ),
+      );
+      return !0;
+    }
+    const fp = d && d.status === "pending" ? d : null;
+    if (exp ? !owSame(fp, exp) : !!fp || (req && req.id === "local")) {
+      setReq(d ?? null);
+      setEr(
+        t(
+          e,
+          "Your request changed. Check it, then try again.",
+          "Su solicitud cambió. Revísela e intente de nuevo.",
+        ),
+      );
+      return !0;
+    }
+    return !1;
+  };
+  const pending = req && req.status === "pending";
+  function openForm() {
+    if (pending) {
+      setTo(req.to_class || "");
+      setLx(!!req.to_luxury);
+      setWhy(req.reason || "");
+    }
+    setOpen(!0);
+    setEr(null);
+  }
+  /* v2 call with a safe fall back: a server without the v2 contract answers "function not found", which proves the write never ran. */
+  const call = async (kind, a) => {
+    if (OWV2 !== !1) {
+      const r =
+        kind === "c"
+          ? await OWSB.rpc("ride_car_class_request_create_v2", {
+              p_op: a.op,
+              p_vehicle: vid,
+              p_expected_request: a.b ? a.b.id : null,
+              p_expected_rev: a.b ? a.b.rev : null,
+              p_to: a.to,
+              p_luxury: a.lx ? !0 : null,
+              p_reason: a.rs,
+            })
+          : await OWSB.rpc("ride_car_class_request_cancel_v2", {
+              p_op: a.op,
+              p_vehicle: vid,
+              p_expected_request: a.b ? a.b.id : null,
+              p_expected_rev: a.b ? a.b.rev : null,
+            });
+      if (!r.error || owDefinite(r.error)) OWV2 = !0;
+      if (!owNoV2(r.error)) return r;
+      OWV2 = !1;
+    }
+    return kind === "c"
+      ? await OWSB.rpc("ride_car_class_request_create", { p_to: a.to, p_luxury: a.lx ? !0 : null, p_reason: a.rs })
+      : await OWSB.rpc("ride_car_class_request_cancel");
+  };
+  const owStoreFail = () =>
+    t(
+      e,
+      "We could not save your change on this device, so nothing was sent. Try again.",
+      "No pudimos guardar su cambio en este dispositivo, por eso no se envió nada. Intente de nuevo.",
+    );
+  async function run(kind) {
+    if (bzr.current || amb || unr) return;
+    const rs = owNorm(why);
+    if (kind === "c") {
+      if (!to)
+        return setEr(t(e, "Pick the type you want.", "Elija el tipo que quiere."));
+      if (to === cur && !(lx && !c.is_luxury))
+        return setEr(t(e, "That is already your car type.", "Ese ya es el tipo de su carro."));
+      if (rs.length < 3)
+        return setEr(t(e, "Tell us why in a few words.", "Cuéntenos por qué en pocas palabras."));
+    }
+    bzr.current = !0;
+    setBz(!0);
+    setEr(null);
+    const base = req && req.status === "pending" && req.id !== "local" ? { id: req.id, rev: req.rev ?? null } : null;
+    if (await stale()) {
+      bzr.current = !1;
+      alive.current && setBz(!1);
+      return;
+    }
+    /* the operation id is stored BEFORE anything is sent, so a lost reply can always be recovered by receipt */
+    const mk = kind === "c" ? { k: "c", op: owUuid(), to, lx: !!(lx && !c.is_luxury), rs, b: base } : { k: "x", op: owUuid(), b: base };
+    if (!owPmSetV(o, vid, mk)) {
+      alive.current && setEr(owStoreFail());
+      bzr.current = !1;
+      alive.current && setBz(!1);
+      return;
+    }
+    pnd.current = mk;
+    let done = !1,
+      conflict = null,
+      ambiguous = !1;
+    try {
+      const { data: out, error: x } = await call(kind, mk);
+      if (x) throw x;
+      if (out && out.state === "conflict") conflict = out;
+      else done = !0;
+    } catch (x0) {
+      if (owDefinite(x0)) owClearMark();
+      else ambiguous = !0;
+      alive.current &&
+        setEr(
+          kind === "c"
+            ? t(e, "That did not send. Check below, then try again.", "No se envió. Revise abajo e intente de nuevo.")
+            : t(e, "That did not cancel. Check below, then try again.", "No se canceló. Revise abajo e intente de nuevo."),
+        );
+    }
+    if (ambiguous && alive.current) setAmb(!0);
+    if (conflict) {
+      owClearMark();
+      if (alive.current) {
+        setReq(conflict.current ?? null);
+        setEr(
+          conflict.why === "vehicle_changed"
+            ? t(e, "Your car changed. Check it, then try again.", "Su carro cambió. Revíselo e intente de nuevo.")
+            : msgChanged(),
+        );
+      }
+    }
+    if (done) {
+      owClearMark();
+      if (kind === "c") {
+        owDraftSet(o, vid, null);
+        alive.current &&
+          setReq({ id: "local", to_class: to, to_luxury: lx && !c.is_luxury, status: "pending", reason: rs });
+        if (alive.current) {
+          setUnc(!0);
+          owCloseForm();
+        }
+      } else if (alive.current) {
+        setReq((p) => (p ? { ...p, status: "cancelled" } : p));
+        setUnc(!0);
+      }
+    }
+    bzr.current = !1;
+    if (!alive.current) return;
+    setBz(!1);
+    load();
+  }
+  const send = () => run("c");
+  const cancel = () => run("x");
+  /* explicit recovery choices for an operation nobody can prove */
+  function keepMine() {
+    const pp = pnd.current;
+    owClearMark();
+    setUnr(null);
+    setEr(null);
+    if (pp && pp.k === "c") {
+      !to && pp.to && setTo(pp.to);
+      !why && pp.rs && setWhy(pp.rs);
+      setLx((v) => v || !!pp.lx);
+      setOpen(!0);
+    }
+  }
+  function useSaved() {
+    const pp = pnd.current;
+    owClearMark();
+    setUnr(null);
+    setEr(null);
+    if (!pp || pp.k === "c") owCloseForm();
+  }
+  const nm = (k) => owCN(e, k),
+    retry = a.jsx("button", {
+      type: "button",
+      "data-ow": "ride-car-class-retry",
+      disabled: rt,
+      onClick: () => {
+        load();
+      },
+      className: "font-bold underline disabled:opacity-50",
+      children: rt
+        ? t(e, "Checking…", "Revisando…")
+        : t(e, "Try again", "Intentar de nuevo"),
+    });
+  return a.jsxs(inline ? "div" : "section", {
+    className: inline ? "mt-2" : "card mt-3 !p-4",
+    "data-ow": "ride-car-class-request",
+    children: [
+      inline
+        ? null
+        : a.jsx("h2", {
+            className: "text-[15px] font-extrabold",
+            children: t(e, "Car type change", "Cambio de tipo de carro"),
+          }),
+      inline
+        ? null
+        : a.jsx("p", {
+            className: "mt-1 text-[13px] leading-snug opacity-70",
+            children: t(
+              e,
+              "Your car type is set from your car. If it is wrong, ask One World to change it. It changes only when we approve.",
+              "El tipo de su carro se asigna según su carro. Si está mal, pida a One World que lo cambie. Cambia solo cuando lo aprobamos.",
+            ),
+          }),
+      req === void 0 && !le
+        ? a.jsx("div", { className: "card ow-shimmer mt-3 h-12" })
+        : null,
+      le && req === void 0
+        ? a.jsxs("p", {
+            className: "mt-3 text-[13px] opacity-70",
+            children: [
+              t(
+                e,
+                "We could not load your requests. ",
+                "No pudimos cargar sus solicitudes. ",
+              ),
+              retry,
+            ],
+          })
+        : null,
+      le && req !== void 0 && unc
+        ? a.jsxs("p", {
+            "data-ow": "ride-car-class-unconfirmed",
+            role: "status",
+            className: "mt-3 text-[13px] opacity-70",
+            children: [
+              t(
+                e,
+                "Saved. We could not confirm it yet. ",
+                "Guardado. Aún no pudimos confirmarlo. ",
+              ),
+              retry,
+            ],
+          })
+        : null,
+      le && req !== void 0 && !unc
+        ? a.jsxs("p", {
+            role: "status",
+            className: "mt-3 text-[13px] opacity-70",
+            children: [
+              t(
+                e,
+                "We could not refresh this. ",
+                "No pudimos actualizar esto. ",
+              ),
+              retry,
+            ],
+          })
+        : null,
+      unr && req !== void 0
+        ? a.jsxs("div", {
+            className: "ow-edge mt-3 rounded-2xl border-2 p-3",
+            "data-ow": "ride-car-class-unresolved",
+            role: "status",
+            children: [
+              a.jsx("p", {
+                className: "text-[14px] font-bold",
+                children:
+                  unr === "changed"
+                    ? t(e, "This request was changed by another edit.", "Esta solicitud fue cambiada por otra edición.")
+                    : t(e, "We could not confirm your last change.", "No pudimos confirmar su último cambio."),
+              }),
+              a.jsx("p", {
+                className: "mt-0.5 text-[13px] opacity-75",
+                children:
+                  unr === "changed"
+                    ? t(e, "Your text is still here. Choose what to do.", "Su texto sigue aquí. Elija qué hacer.")
+                    : t(e, "It may not have been saved. Your text is still here.", "Puede que no se haya guardado. Su texto sigue aquí."),
+              }),
+              a.jsxs("div", {
+                className: "mt-2 flex flex-wrap gap-2",
+                children: [
+                  a.jsx("button", {
+                    type: "button",
+                    "data-ow": "ride-car-class-recheck",
+                    disabled: rt,
+                    onClick: () => {
+                      load();
+                    },
+                    className: "btn-ghost h-10 flex-1 text-[13.5px] disabled:opacity-50",
+                    children: rt ? t(e, "Checking…", "Revisando…") : t(e, "Check again", "Revisar de nuevo"),
+                  }),
+                  pnd.current && pnd.current.k === "c"
+                    ? a.jsx("button", {
+                        type: "button",
+                        "data-ow": "ride-car-class-keep",
+                        onClick: keepMine,
+                        className: "btn-ghost h-10 flex-1 text-[13.5px]",
+                        children: t(e, "Keep my text", "Conservar mi texto"),
+                      })
+                    : null,
+                  a.jsx("button", {
+                    type: "button",
+                    "data-ow": "ride-car-class-usesaved",
+                    onClick: useSaved,
+                    className: "btn-ghost h-10 flex-1 text-[13.5px]",
+                    children:
+                      pnd.current && pnd.current.k === "c"
+                        ? t(e, "Use saved version", "Usar la versión guardada")
+                        : t(e, "Close", "Cerrar"),
+                  }),
+                ],
+              }),
+            ],
+          })
+        : null,
+      pending
+        ? a.jsxs("div", {
+            className: "ow-edge mt-3 rounded-2xl border-2 p-3",
+            "data-ow": "ride-car-class-pending",
+            children: [
+              a.jsx("p", {
+                className: "text-[14px] font-bold",
+                children: t(
+                  e,
+                  "Waiting for One World",
+                  "Esperando a One World",
+                ),
+              }),
+              a.jsx("p", {
+                className: "mt-0.5 text-[13px] opacity-75",
+                children:
+                  t(e, "You asked for ", "Usted pidió ") +
+                  nm(req.to_class) +
+                  (req.to_luxury ? t(e, " + Luxury", " + Lujo") : "") +
+                  ". " +
+                  t(
+                    e,
+                    "We will tell you when we answer.",
+                    "Le avisaremos cuando respondamos.",
+                  ),
+              }),
+              a.jsxs("div", {
+                className: "mt-2 flex gap-2",
+                children: [
+                  a.jsx("button", {
+                    type: "button",
+                    "data-ow": "ride-car-class-replace",
+                    disabled: bz || open || !!unr,
+                    onClick: openForm,
+                    className:
+                      "btn-ghost h-10 flex-1 text-[13.5px] disabled:opacity-50",
+                    children: t(e, "Replace request", "Cambiar solicitud"),
+                  }),
+                  a.jsx("button", {
+                    type: "button",
+                    disabled: bz || !!unr,
+                    onClick: cancel,
+                    className:
+                      "btn-ghost h-10 flex-1 text-[13.5px] disabled:opacity-50",
+                    children: t(e, "Cancel request", "Cancelar solicitud"),
+                  }),
+                ],
+              }),
+            ],
+          })
+        : null,
+      !pending && req && req.status !== "cancelled" && !open
+        ? a.jsx("p", {
+            "data-ow": "ride-car-class-last",
+            className: "mt-3 text-[13px] opacity-75",
+            children:
+              req.status === "approved"
+                ? t(
+                    e,
+                    "Your last request was approved.",
+                    "Su última solicitud fue aprobada.",
+                  )
+                : t(
+                    e,
+                    "Your last request was not approved.",
+                    "Su última solicitud no fue aprobada.",
+                  ) + (req.decision_note ? " " + req.decision_note : ""),
+          })
+        : null,
+      !pending && req !== void 0 && !open
+        ? a.jsx("button", {
+            type: "button",
+            onClick: openForm,
+            "data-ow": "ride-car-class-open",
+            className: "ow-tap mt-1 block min-h-[44px] text-left text-[13.5px] font-bold text-teal-deep underline underline-offset-4 dark:text-teal",
+            children: t(
+              e,
+              "Think it is wrong? Ask for a different car type",
+              "\u00bfCree que es otro? Pida otro tipo de carro",
+            ),
+          })
+        : null,
+      req !== void 0 && open
+        ? a.jsxs("div", {
+            className: "mt-3 space-y-3",
+            "data-ow": "ride-car-class-form",
+            children: [
+              a.jsx("div", {
+                className: "space-y-2",
+                role: "radiogroup",
+                "aria-label": t(
+                  e,
+                  "Car type you want",
+                  "Tipo de carro que quiere",
+                ),
+                children: OWCLS.map((k) => {
+                  const on = to === k;
+                  return a.jsxs(
+                    "div",
+                    {
+                      className: `rounded-2xl border-2 ${on ? "border-teal bg-teal/10" : "ow-edge border"}`,
+                      children: [
+                        a.jsxs("button", {
+                          type: "button",
+                          role: "radio",
+                          "aria-checked": on,
+                          onClick: () => {
+                            setTo(k);
+                            setEr(null);
+                          },
+                          className:
+                            "ow-tap block w-full px-3 py-2.5 text-left text-[14px] font-bold",
+                          children: [
+                            nm(k),
+                            k === cur
+                              ? a.jsx("span", {
+                                  className:
+                                    "ml-2 text-[12px] font-semibold opacity-60",
+                                  children: t(e, "(now)", "(ahora)"),
+                                })
+                              : null,
+                          ],
+                        }),
+                        on
+                          ? a.jsx("p", {
+                              className:
+                                "px-3 pb-3 text-[13px] leading-snug opacity-75",
+                              children: owCI(e, k),
+                            })
+                          : null,
+                      ],
+                    },
+                    k,
+                  );
+                }),
+              }),
+              c.is_luxury
+                ? null
+                : a.jsxs("label", {
+                    className:
+                      "flex items-center gap-2 text-[14px] font-semibold",
+                    children: [
+                      a.jsx("input", {
+                        type: "checkbox",
+                        checked: lx,
+                        onChange: (ev) => {
+                          setLx(ev.target.checked);
+                          setEr(null);
+                        },
+                      }),
+                      t(e, "Also ask for Luxury", "Pedir también Lujo"),
+                    ],
+                  }),
+              a.jsxs("div", {
+                children: [
+                  a.jsx("label", {
+                    htmlFor: "ride-req-why",
+                    className:
+                      "mb-1.5 block text-[14px] font-semibold opacity-70",
+                    children: t(
+                      e,
+                      "Why? (a few words)",
+                      "¿Por qué? (pocas palabras)",
+                    ),
+                  }),
+                  a.jsx("textarea", {
+                    id: "ride-req-why",
+                    className: "input min-h-[72px] w-full py-2 text-base",
+                    maxLength: 500,
+                    value: why,
+                    onChange: (ev) => {
+                      setWhy(ev.target.value);
+                      setEr(null);
+                    },
+                  }),
+                  a.jsx("p", {
+                    className: "mt-1 text-right text-[12px] opacity-50",
+                    children: why.length + "/500",
+                  }),
+                ],
+              }),
+              er
+                ? a.jsx("p", {
+                    role: "alert",
+                    className:
+                      "text-sm font-bold text-rose-600 dark:text-rose-300",
+                    children: er,
+                  })
+                : null,
+              a.jsxs("div", {
+                className: "flex gap-2",
+                children: [
+                  a.jsx("button", {
+                    type: "button",
+                    disabled: bz,
+                    onClick: () => {
+                      setOpen(!1);
+                      setEr(null);
+                    },
+                    className: "btn-ghost h-10 flex-1 text-[13.5px]",
+                    children: t(e, "Close", "Cerrar"),
+                  }),
+                  a.jsx("button", {
+                    type: "button",
+                    "aria-busy": bz,
+                    disabled: bz || !!unr,
+                    onClick: send,
+                    className:
+                      "btn-primary h-10 flex-[2] text-[13.5px] disabled:opacity-50",
+                    children: bz
+                      ? t(e, "Sending…", "Enviando…")
+                      : pending
+                        ? t(e, "Replace request", "Cambiar solicitud")
+                        : t(e, "Send request", "Enviar solicitud"),
+                  }),
+                ],
+              }),
+            ],
+          })
+        : null,
+      !open && er
+        ? a.jsx("p", {
+            role: "alert",
+            className:
+              "mt-2 text-sm font-bold text-rose-600 dark:text-rose-300",
+            children: er,
+          })
+        : null,
+    ],
+  });
+}
+const C = {
+    year: "",
+    make: "",
+    model: "",
+    colour: "",
+    plate: "",
+    serviceType: "private",
+    operationCard: "",
+    vehicleClass: "",
+    luxury: !1,
+    clsTouched: !1,
+  },
+  T = "ow-ride-car-draft",
+  S = () => {
+    try {
+      const e = sessionStorage.getItem(T);
+      return e
+        ? {
+            ...C,
+            ...JSON.parse(e),
+            serviceType: "private",
+            operationCard: "",
+            vehicleClass: "",
+            luxury: !1,
+            clsTouched: !1,
+          }
+        : null;
+    } catch {
+      return null;
+    }
+  },
+  I = (e) => {
+    try {
+      e
+        ? sessionStorage.setItem(T, JSON.stringify(e))
+        : sessionStorage.removeItem(T);
+    } catch {}
+  },
+  k = (e) => ({
+    year: String(e.year),
+    make: e.make,
+    model: e.model,
+    colour: e.colour,
+    plate: e.plate,
+    serviceType: "private",
+    operationCard: "",
+    vehicleClass: e.vehicle_class ?? e.suggested_class ?? "",
+    luxury: !!e.is_luxury,
+    clsTouched: !!e.vehicle_class,
+  });
+function owMissingFn(er) {
+  const m = String((er && (er.message || "")) || "").toLowerCase(),
+    c = String((er && er.code) || "");
+  return (
+    c === "PGRST202" ||
+    c === "42883" ||
+    c === "42P01" ||
+    m.includes("could not find the function") ||
+    (m.includes("function") && m.includes("does not exist"))
+  );
+}
+function owPickLoad(kind, mk, yr, q) {
+  if (kind === "model" && !mk) return Promise.resolve({ items: [] });
+  const call =
+    kind === "make"
+      ? OWSB.rpc("ride_car_make_search", { p_q: q, p_limit: 12 })
+      : OWSB.rpc("ride_car_model_search", {
+          p_make: mk,
+          p_q: q,
+          p_year: yr || null,
+          p_limit: 40,
+        });
+  return Promise.resolve(call).then(({ data: d, error: er }) => {
+    if (er) {
+      if (owMissingFn(er)) return { missing: !0, items: [] };
+      throw er;
+    }
+    return {
+      items: (Array.isArray(d) ? d : [])
+        .map((x) =>
+          kind === "make"
+            ? { label: String(x.make), norm: owNrm(x.make_norm || x.make) }
+            : { label: String(x.model), norm: owNrm(x.model_norm || x.model) },
+        )
+        .filter((x) => x.label),
+    };
+  });
+}
+function owSq(s) {
+  return owNrm(s).replace(/ /g, "");
+}
+async function owExact(kind, mk, text, yr) {
+  try {
+    const r = await owPickLoad(kind, mk, yr, text);
+    if (r.missing) return { err: !0, missing: !0 };
+    const k = owSq(text),
+      h = r.items.find((x) => owSq(x.label) === k || owSq(x.norm) === k);
+    return h ? { ok: !0, label: h.label, norm: h.norm } : { ok: !1 };
+  } catch {
+    return { err: !0 };
+  }
+}
+function OwPick({
+  e,
+  id,
+  label,
+  value,
+  placeholder,
+  disabled,
+  accepted,
+  unlisted,
+  kindKey,
+  loadFn,
+  onText,
+  onPick,
+  onNot,
+  needMsg,
+}) {
+  const [open, setOpen] = l.useState(!1),
+    [ld, setLd] = l.useState({ k: "", items: [], st: "idle" }),
+    [ac, setAc] = l.useState({ k: "", i: -1 }),
+    sq = l.useRef(0),
+    tm = l.useRef(0),
+    ca = l.useRef(new Map()),
+    lk = l.useRef({ t: 0, id: "" }),
+    curR = l.useRef(""),
+    ref = l.useRef(null),
+    lid = id + "-list",
+    q = String(value || "").trim(),
+    nq = owSq(q),
+    cur = kindKey + "|" + nq;
+  curR.current = cur;
+  const fresh = ld.k === cur,
+    st = fresh ? ld.st : "load",
+    items = fresh && ld.st === "ok" ? ld.items : [],
+    act0 = ac.k === cur ? ac.i : -1,
+    setAct = (i) => setAc({ k: cur, i });
+  const run = (qq, imm) => {
+    clearTimeout(tm.current);
+    const my = ++sq.current,
+      key = kindKey + "|" + owSq(String(qq || "").trim()),
+      hit = ca.current.get(key);
+    if (hit) {
+      setLd({ k: key, items: hit, st: "ok" });
+      return;
+    }
+    tm.current = setTimeout(
+      () => {
+        loadFn(qq).then(
+          (res) => {
+            if (my !== sq.current) return;
+            if (res.missing) {
+              setLd({ k: key, items: [], st: "missing" });
+              return;
+            }
+            ca.current.set(key, res.items);
+            setLd({ k: key, items: res.items, st: "ok" });
+          },
+          () => {
+            if (my === sq.current) setLd({ k: key, items: [], st: "err" });
+          },
+        );
+      },
+      imm ? 0 : 160,
+    );
+  };
+  l.useEffect(() => {
+    sq.current++;
+    clearTimeout(tm.current);
+    if (open && !disabled) run(value, !0);
+  }, [kindKey]);
+  l.useEffect(
+    () => () => {
+      sq.current++;
+      clearTimeout(tm.current);
+    },
+    [],
+  );
+  const exact =
+      st === "ok"
+        ? items.find((x) => owSq(x.label) === nq || owSq(x.norm) === nq)
+        : null,
+    opts = items
+      .map((x) => ({ k: "o", label: x.label, norm: x.norm, key: cur }))
+      .concat(
+        q && !exact && (st === "ok" || st === "err" || st === "missing")
+          ? [{ k: "n", key: cur }]
+          : [],
+      ),
+    act = act0 >= 0 && act0 < opts.length ? act0 : -1;
+  const pick = (o) => {
+    if (o.key !== curR.current) return;
+    const n = Date.now(),
+      pid = o.key + "|" + (o.k === "n" ? "n" : o.norm);
+    if (n - lk.current.t < 350 && lk.current.id === pid) return;
+    lk.current = { t: n, id: pid };
+    sq.current++;
+    clearTimeout(tm.current);
+    setOpen(!1);
+    setAc({ k: "", i: -1 });
+    if (o.k === "n") onNot(q);
+    else onPick(o);
+  };
+  l.useEffect(() => {
+    if (!open || act < 0) return;
+    const L = document.getElementById(lid),
+      el = document.getElementById(id + "-o" + act);
+    if (!L || !el) return;
+    if (el.offsetTop < L.scrollTop) L.scrollTop = el.offsetTop;
+    else if (el.offsetTop + el.offsetHeight > L.scrollTop + L.clientHeight)
+      L.scrollTop = el.offsetTop + el.offsetHeight - L.clientHeight;
+  }, [act, open, cur, opts.length]);
+  const onKey = (ev) => {
+    const k = ev.key;
+    if (k === "ArrowDown" || k === "ArrowUp") {
+      ev.preventDefault();
+      if (!open) {
+        setOpen(!0);
+        run(value, !0);
+        return;
+      }
+      if (!opts.length) return;
+      setAct(
+        k === "ArrowDown"
+          ? (act + 1) % opts.length
+          : act <= 0
+            ? opts.length - 1
+            : act - 1,
+      );
+    } else if (k === "Enter") {
+      if (open) {
+        ev.preventDefault();
+        if (act >= 0 && opts[act]) pick(opts[act]);
+        else if (exact)
+          pick({ k: "o", label: exact.label, norm: exact.norm, key: cur });
+      } else if (!accepted && q) ev.preventDefault();
+    } else if (k === "Escape" && open) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setOpen(!1);
+      setAc({ k: "", i: -1 });
+    } else if (k === "Home" && open && opts.length) {
+      ev.preventDefault();
+      setAct(0);
+    } else if (k === "End" && open && opts.length) {
+      ev.preventDefault();
+      setAct(opts.length - 1);
+    }
+  };
+  const need = !!q && !accepted && !open,
+    sr =
+      st === "load"
+        ? t(e, "Loading suggestions", "Cargando sugerencias")
+        : st === "ok"
+          ? items.length
+            ? items.length +
+              t(
+                e,
+                " suggestions. Use the up and down arrows.",
+                items.length === 1
+                  ? " sugerencia. Use las flechas arriba y abajo."
+                  : " sugerencias. Use las flechas arriba y abajo.",
+              )
+            : t(
+                e,
+                "No match. You can choose Not listed.",
+                "Sin coincidencias. Puede elegir No aparece.",
+              )
+          : "";
+  const ln = { borderColor: "var(--control-line,rgba(11,15,26,.35))" },
+    rowBase = {
+      display: "flex",
+      alignItems: "center",
+      minHeight: 44,
+      padding: "8px 14px",
+      cursor: "pointer",
+      overflowWrap: "anywhere",
+      fontSize: 16,
+      textAlign: "left",
+      width: "100%",
+      background: "transparent",
+      border: 0,
+      color: "inherit",
+    };
+  return a.jsxs("div", {
+    className: "min-w-0",
+    "data-ow": "ride-pick-" + id,
+    children: [
+      a.jsx("label", {
+        htmlFor: id,
+        className: "mb-1.5 block text-[14px] font-semibold opacity-70",
+        children: label,
+      }),
+      a.jsxs("div", {
+        style: { position: "relative" },
+        children: [
+          a.jsx("input", {
+            ref: ref,
+            id: id,
+            className: "input w-full text-base",
+            value: value,
+            disabled: !!disabled,
+            placeholder: placeholder,
+            maxLength: 40,
+            autoComplete: "off",
+            autoCorrect: "off",
+            autoCapitalize: "words",
+            spellCheck: !1,
+            role: "combobox",
+            "aria-autocomplete": "list",
+            "aria-expanded": open,
+            "aria-controls": lid,
+            "aria-activedescendant":
+              open && act >= 0 ? id + "-o" + act : void 0,
+            "aria-invalid": need ? !0 : void 0,
+            "aria-describedby": id + "-msg",
+            onChange: (ev) => {
+              onText(ev.target.value);
+              setOpen(!0);
+              setAc({ k: "", i: -1 });
+              run(ev.target.value, !1);
+            },
+            onFocus: () => {
+              if (disabled) return;
+              setOpen(!0);
+              run(value, !0);
+            },
+            onClick: () => {
+              if (disabled || open) return;
+              setOpen(!0);
+              run(value, !0);
+            },
+            onBlur: () => {
+              setOpen(!1);
+              setAc({ k: "", i: -1 });
+              if (!accepted && exact && fresh)
+                onPick({
+                  k: "o",
+                  label: exact.label,
+                  norm: exact.norm,
+                  key: cur,
+                });
+            },
+            onKeyDown: onKey,
+          }),
+          open && !disabled
+            ? a.jsxs("div", {
+                id: lid,
+                role: "listbox",
+                "aria-label": label,
+                "data-ow": "ride-pick-list",
+                style: {
+                  position: "absolute",
+                  left: 0,
+                  right: 0,
+                  top: "100%",
+                  marginTop: 4,
+                  zIndex: 40,
+                  maxHeight: 248,
+                  overflowY: "auto",
+                  overscrollBehavior: "contain",
+                  borderRadius: 12,
+                  border: "1px solid",
+                  ...ln,
+                  background: "var(--ow-surface-2,#fff)",
+                  color: "var(--ow-text,#0B0F1A)",
+                  boxShadow: "0 12px 32px rgba(0,0,0,.28)",
+                },
+                children: [
+                  st === "load" && !opts.length
+                    ? a.jsx("div", {
+                        style: {
+                          padding: "12px 14px",
+                          opacity: 0.7,
+                          fontSize: 14,
+                        },
+                        children: t(e, "Loading…", "Cargando…"),
+                      })
+                    : null,
+                  st === "err"
+                    ? a.jsxs("div", {
+                        style: {
+                          padding: "10px 14px",
+                          fontSize: 13.5,
+                          opacity: 0.85,
+                        },
+                        children: [
+                          t(
+                            e,
+                            "Could not load the list. What you typed is kept. ",
+                            "No se pudo cargar la lista. Lo que escribió se conserva. ",
+                          ),
+                          a.jsx("button", {
+                            type: "button",
+                            onMouseDown: (ev) => ev.preventDefault(),
+                            onClick: () => run(value, !0),
+                            style: {
+                              textDecoration: "underline",
+                              fontWeight: 700,
+                              background: "transparent",
+                              border: 0,
+                              color: "inherit",
+                              padding: "6px 0",
+                            },
+                            children: t(e, "Try again", "Reintentar"),
+                          }),
+                        ],
+                      })
+                    : null,
+                  st === "missing"
+                    ? a.jsx("div", {
+                        style: {
+                          padding: "10px 14px",
+                          fontSize: 13.5,
+                          opacity: 0.85,
+                        },
+                        children: t(
+                          e,
+                          "The list is not available right now. Type it and choose Not listed. We will check it.",
+                          "La lista no está disponible ahora. Escríbalo y elija No aparece. Lo revisaremos.",
+                        ),
+                      })
+                    : null,
+                  opts.map((o, i) =>
+                    a.jsx("div", {
+                      key: o.k === "n" ? "nl" : o.norm + i,
+                      id: id + "-o" + i,
+                      role: "option",
+                      "aria-selected": i === act,
+                      onMouseDown: (ev) => ev.preventDefault(),
+                      onClick: () => pick(o),
+                      onMouseEnter: () => setAct(i),
+                      style: {
+                        ...rowBase,
+                        borderLeft:
+                          i === act
+                            ? "3px solid #14b8a6"
+                            : "3px solid transparent",
+                        background:
+                          i === act
+                            ? "color-mix(in srgb, currentColor 12%, transparent)"
+                            : "transparent",
+                        ...(o.k === "n"
+                          ? {
+                              borderTop: "1px solid",
+                              ...ln,
+                              fontWeight: 700,
+                              flexDirection: "column",
+                              alignItems: "flex-start",
+                              justifyContent: "center",
+                            }
+                          : {}),
+                      },
+                      children:
+                        o.k === "n"
+                          ? [
+                              a.jsx("span", {
+                                key: "a",
+                                children: t(
+                                  e,
+                                  "Not listed - ask admin",
+                                  "No aparece - preguntar al administrador",
+                                ),
+                              }),
+                              a.jsx("span", {
+                                key: "b",
+                                style: {
+                                  fontWeight: 400,
+                                  fontSize: 12.5,
+                                  opacity: 0.7,
+                                },
+                                children: t(
+                                  e,
+                                  'We will check "' +
+                                    q +
+                                    '" before it is approved.',
+                                  'Revisaremos "' + q + '" antes de aprobarlo.',
+                                ),
+                              }),
+                            ]
+                          : o.label,
+                    }),
+                  ),
+                ],
+              })
+            : null,
+        ],
+      }),
+      a.jsx("span", {
+        "aria-live": "polite",
+        style: {
+          position: "absolute",
+          width: 1,
+          height: 1,
+          overflow: "hidden",
+          clip: "rect(0 0 0 0)",
+          whiteSpace: "nowrap",
+        },
+        children: open ? sr : "",
+      }),
+      a.jsx("p", {
+        id: id + "-msg",
+        "data-ow": "ride-pick-msg",
+        className: "mt-1 text-[12.5px] leading-snug",
+        style: need ? { color: "#e11d48", fontWeight: 600 } : { opacity: 0.65 },
+        children:
+          accepted && unlisted
+            ? t(
+                e,
+                "Not listed. We will check it before it is approved.",
+                "No aparece. Lo revisaremos antes de aprobarlo.",
+              )
+            : need
+              ? needMsg
+              : disabled
+                ? ""
+                : "\u00a0",
+      }),
+    ],
+  });
+}
+const OWNM = (c) =>
+  [c && c.year, c && c.make, c && c.model].filter(Boolean).join(" ");
+const OWPH = "ow-ride-car-photos-v1:";
+function owPhGet(id, w) {
+  try {
+    const x = JSON.parse(localStorage.getItem(OWPH + id) || "null"),
+      v = x && x[w];
+    return Array.isArray(v)
+      ? v.filter((q) => typeof q === "string").slice(0, 4)
+      : [];
+  } catch {
+    return [];
+  }
+}
+function owPhSet(id, o, i) {
+  try {
+    o.length || i.length
+      ? localStorage.setItem(OWPH + id, JSON.stringify({ o: o, i: i }))
+      : localStorage.removeItem(OWPH + id);
+  } catch {}
+}
+/* vehicle-bound controls while the Save is unresolved: inert, and any change/click/drop that arrives late (an already-open chooser) is stopped */
+function OwHoldBox({ locked, children }) {
+  const blk = (ev) => {
+    if (locked) (ev.stopPropagation(), ev.preventDefault());
+  };
+  return a.jsx("div", {
+    "data-ow": locked ? "ride-hold-locked" : "ride-hold-open",
+    inert: locked ? "" : void 0,
+    "aria-disabled": locked ? "true" : void 0,
+    style: locked ? { opacity: 0.5 } : void 0,
+    onChangeCapture: blk,
+    onInputCapture: blk,
+    onClickCapture: blk,
+    onSubmitCapture: blk,
+    onDropCapture: blk,
+    onPasteCapture: blk,
+    children: children,
+  });
+}
+/* Get approved: Step 1 Verify your identity (Driver ID card, gate oneride_receive, currently OFF),
+   Step 2 Your car photos, Step 3 Driving history. OWID_ON flips to true when the Driver ID card ships. */
+const OWID_ON = !1;
+function owIdPreview() {
+  try {
+    return new URLSearchParams(window.location.search).get("preview") === "driverid";
+  } catch (x) {
+    return !1;
+  }
+}
+/* Step numbers are CSS counters, so a step that is hidden (no photos block, Driver ID off) never leaves a gap. */
+const OWSTEP_CSS =
+  '[data-ow="ride-get-approved"]{counter-reset:owstep}' +
+  '.ow-stepnum{counter-increment:owstep}.ow-stepnum::before{content:counter(owstep)}' +
+  '.ow-steptxt::before{content:attr(data-w) " " counter(owstep) ": "}' +
+  '[data-ow="ride-driver-id-slot"]:not(:empty)~[data-ow="ride-driver-id-preview"]{display:none}' +
+  '[data-ow="ride-step2-wrap"]:not(:has([data-ow="ride-car-photos"])){display:none}';
+/* Get paid: solid button until payout info exists, then a calm status row with Edit. Fails safe to the button. */
+function OwPayout({ e }) {
+  const [row, setRow] = l.useState(void 0);
+  l.useEffect(() => {
+    let live = !0;
+    try {
+      Promise.resolve(OWSB.rpc("my_local_payout"))
+        .then((r) => {
+          if (!live) return;
+          const d = r && r.data;
+          setRow(Array.isArray(d) ? d[0] || null : d || null);
+        })
+        .catch(() => live && setRow(null));
+    } catch (x) {
+      setRow(null);
+    }
+    return () => {
+      live = !1;
+    };
+  }, []);
+  const to = PP("oneride", "/payout");
+  if (row && (row.last4 || row.bank_name || row.kind)) {
+    const nm = row.kind === "nequi" ? "Nequi" : row.bank_name || t(e, "Bank account", "Cuenta bancaria");
+    return a.jsxs("div", {
+      className: "card mt-3 flex items-center gap-3 !p-3",
+      "data-ow": "ride-payout-prompt",
+      "data-state": "set",
+      children: [
+        a.jsx("span", { className: "grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-teal text-[14px] font-extrabold", "aria-hidden": "true", children: "\u2713" }),
+        a.jsxs("div", {
+          className: "min-w-0 flex-1",
+          children: [
+            a.jsx("p", { className: "text-[14px] font-extrabold leading-tight", children: t(e, "Payout ready", "Cobro listo") }),
+            a.jsx("p", { className: "truncate text-[12px] opacity-70", children: nm + (row.last4 ? " \u2022\u2022\u2022\u2022 " + row.last4 : "") }),
+          ],
+        }),
+        a.jsx(LK, { to: to, "data-ow": "ride-payout-edit", className: "ow-tap ow-edge text-[13px] font-bold underline", children: t(e, "Edit", "Editar") }),
+      ],
+    });
+  }
+  return a.jsxs("div", {
+    className: "mt-3 flex flex-col items-center",
+    "data-ow": "ride-payout-prompt",
+    "data-state": row === void 0 ? "loading" : "missing",
+    children: [
+      a.jsx(LK, {
+        to: to,
+        "data-ow": "ride-payout-button",
+        className: "btn-primary ow-tap ow-edge min-h-[48px] text-center text-[16px]",
+        style: { width: "80%" },
+        children: t(e, "Add bank info", "Agregar cuenta bancaria"),
+      }),
+      a.jsx("p", { className: "mt-1.5 text-center text-[12px] leading-snug opacity-70", children: t(e, "Or Nequi. You cannot be paid until this is set.", "O Nequi. No podrá cobrar hasta configurarlo.") }),
+    ],
+  });
+}
+function OwStep({ e, n, en, es }) {
+  return a.jsxs("div", {
+    className: "mt-5 flex items-center gap-2",
+    "data-ow": "ride-step-" + n,
+    children: [
+      a.jsx("span", {
+        className: "ow-stepnum grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-teal text-[13px] font-extrabold",
+        "aria-hidden": "true",
+      }),
+      a.jsx("span", {
+        className: "ow-steptxt text-[13px] font-extrabold uppercase tracking-wide opacity-70",
+        "data-w": t(e, "Step", "Paso"),
+        children: t(e, en, es),
+      }),
+    ],
+  });
+}
+/* class1: air conditioning is a platform standard. It is shown as a requirement, never as a choice. */
+function OwAcBox({ e, checked, locked, onChange }) {
+  return a.jsxs("label", {
+    "data-ow": "ride-car-ac",
+    className: "ow-edge flex min-h-[44px] items-start gap-3 rounded-2xl border-2 p-3",
+    children: [
+      a.jsx("input", {
+        type: "checkbox",
+        checked: !!checked,
+        disabled: !!locked,
+        onChange: (ev) => onChange(ev.target.checked),
+        className: "mt-0.5 h-5 w-5 shrink-0 accent-teal",
+      }),
+      a.jsxs("span", {
+        className: "min-w-0 flex-1 overflow-x-auto whitespace-nowrap",
+        children: [
+          a.jsx("span", { className: "block text-[14.5px] font-bold", children: t(e, "My car has air conditioning", "Mi carro tiene aire acondicionado") }),
+          a.jsx("span", { className: "block text-[12.5px] opacity-65", children: t(e, "Required. Every OneRide car must have working air conditioning.", "Obligatorio. Todo carro de OneRide debe tener aire acondicionado que funcione.") }),
+        ],
+      }),
+    ],
+  });
+}
+/* class1: a driver saved before this rule is asked once to confirm the car type and the air conditioning. */
+function OwAcPrompt({ e, c, o }) {
+  const [ok, setOk] = l.useState(!!c.ac_confirmed_at),
+    [on, setOn] = l.useState(!1),
+    [bz, setBz] = l.useState(!1),
+    [er, setEr] = l.useState(!1);
+  if (ok) return null;
+  async function go() {
+    if (!on || bz) return;
+    setBz(!0);
+    setEr(!1);
+    try {
+      const q = await OWSB.from("ride_vehicles").update({ ac_confirmed_at: new Date().toISOString() }).eq("owner_id", o).eq("id", c.id).select("id");
+      if (q.error || !(Array.isArray(q.data) && q.data.length)) throw q.error || new Error("none");
+      c.ac_confirmed_at = new Date().toISOString();
+      setOk(!0);
+    } catch {
+      setEr(!0);
+    }
+    setBz(!1);
+  }
+  return a.jsxs("section", {
+    "data-ow": "ride-car-ac-prompt",
+    className: "card mt-4 !p-4",
+    children: [
+      a.jsx("h2", { className: "text-[16px] font-extrabold", children: t(e, "Confirm your car", "Confirme su carro") }),
+      a.jsx("p", {
+        className: "mt-1 overflow-x-auto whitespace-nowrap text-[13.5px] opacity-80",
+        children: t(e, "Your car type is ", "El tipo de su carro es ") + owCN(e, c.vehicle_class || "comfort") + ". " + t(e, "Riders are priced by this type.", "A los pasajeros se les cobra según este tipo."),
+      }),
+      a.jsx("div", { className: "mt-3", children: a.jsx(OwAcBox, { e: e, checked: on, locked: false, onChange: setOn }) }),
+      er ? a.jsx("p", { role: "alert", className: "mt-2 text-sm font-bold text-rose-600 dark:text-rose-300", children: t(e, "Could not save. Try again.", "No se pudo guardar. Intente de nuevo.") }) : null,
+      a.jsx("button", {
+        type: "button",
+        "data-ow": "ride-car-ac-confirm",
+        disabled: !on || bz,
+        onClick: go,
+        className: "btn-primary mt-3 min-h-[44px] w-full disabled:opacity-50",
+        children: bz ? t(e, "Saving…", "Guardando…") : t(e, "Confirm", "Confirmar"),
+      }),
+    ],
+  });
+}
+function OwSummary({ e, c, MK, N, onEdit, locked, reqSlot }) {
+  return a.jsxs("section", {
+    className: "card mt-4 !p-4",
+    "data-ow": "ride-car-summary",
+    children: [
+      a.jsxs("div", {
+        className: "flex items-start gap-3",
+        children: [
+          a.jsxs("div", {
+            className: "min-w-0 flex-1",
+            children: [
+              a.jsx("h2", {
+                "data-ow": "ride-car-summary-name",
+                className: "text-[17px] font-extrabold leading-tight",
+                children: OWNM(c),
+              }),
+              a.jsx("p", {
+                className: "mt-0.5 text-[13.5px] opacity-75",
+                children: [
+                  c.colour,
+                  c.plate ? t(e, "Plate ", "Placa ") + c.plate : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+              }),
+            ],
+          }),
+          c.verified_at
+            ? a.jsx("span", {
+                className: owChip,
+                children: t(e, "Verified", "Verificado"),
+              })
+            : null,
+        ],
+      }),
+      N
+        ? a.jsx("p", {
+            role: "status",
+            "data-ow": "ride-car-saved",
+            className:
+              "mt-3 rounded-xl bg-teal/10 p-3 text-[13px] font-semibold leading-snug",
+            children: t(
+              e,
+              "Saved. We're processing your car and set its type for you.",
+              "Guardado. Estamos procesando su carro y ya le asignamos el tipo.",
+            ),
+          })
+        : null,
+      a.jsx("div", {
+        className: "mt-3",
+        children: a.jsx(OwType, {
+          e: e,
+          r: k(c),
+          MK: MK,
+          c: c,
+          act: a.jsx("button", {
+            type: "button",
+            "data-ow": "ride-car-edit",
+            disabled: !!locked,
+            onClick: onEdit,
+            className: "ow-tap ow-edge min-h-[44px] shrink-0 rounded-xl border px-4 text-[14px] font-bold disabled:opacity-50",
+            children: t(e, "Edit car", "Editar carro"),
+          }),
+          after: reqSlot,
+        }),
+      }),
+      /* The default "Add your photos / Your car is saved" prompt is hidden here (photos live lower on the page).
+         Pending, approved and rejected messages still show. */
+      a.jsx("style", { children: '[data-ow="ride-car-summary-status"][data-state="none"]{display:none}' }),
+      a.jsx(OWCS, { lang: e, vehicle: c, here: !0, dataOw: "ride-car-summary-status" }),
+    ],
+  });
+}
+/* STD2 flag: OFF unless localStorage ow:std=1 (server flag wiring is a later release step) */
+function STD_ON() {
+  try {
+    return localStorage.getItem("ow:std") === "1";
+  } catch {
+    return !1;
+  }
+}
+function OwApply({ e, c, uid }) {
+  const [, bump] = l.useState(0),
+    [st, setSt] = l.useState(null),
+    [co, setCo] = l.useState(!1),
+    [stdY, setStdY] = l.useState(0),
+    [stdA, setStdA] = l.useState(!1),
+    inf = l.useRef(!1),
+    prev = l.useRef({ a: 0, p: 0 });
+  /* STD1: driver standards confirmation, per car; UI only */
+  l.useEffect(() => {
+    setStdY(0);
+    setStdA(!1);
+  }, [c.id]);
+  l.useEffect(() => {
+    const f = () => bump((x) => x + 1);
+    OWREG.subs.add(f);
+    return () => {
+      OWREG.subs.delete(f);
+    };
+  }, []);
+  const car = OWREG.car,
+    apps = OWREG.apps,
+    scoped = !!(apps && apps.uid === uid && apps.vid === c.id),
+    settled = scoped && !!apps.settled,
+    carOnlyOk = scoped && co && apps.hyd === "unavailable" && apps.ls === "ready",
+    nA = scoped && settled ? apps.ready.length : 0,
+    nSent = scoped && settled ? apps.sent || 0 : 0,
+    carDone = !!c.verified_at || !!(car && car.review),
+    carReady = !!(car && car.ready),
+    busyX = !!(st && st.busy) || !!(apps && apps.busy) || !!(car && car.busy),
+    rmBlk = owRmGet(uid, c.id),
+    blocked = !!(car && (car.pend || car.unk)) || rmBlk,
+    stdOk = !STD_ON() || (stdY === 1 && stdA),
+    can =
+      !busyX &&
+      !blocked &&
+      stdOk &&
+      (settled || carOnlyOk) &&
+      (carReady || (carDone && nA > 0));
+  const phN = car ? car.out + car.ins : 0;
+  /* UX3: once the application is in, the grey button goes away and the box says "Request sent". It comes back
+     the moment there is something new to send (can turns true) or a send fails. */
+  const sentBox =
+    !(st && (st.busy || st.err)) &&
+    !can &&
+    ((st && st.ok) || !!(car && car.review && !busyX && !blocked && (settled || carOnlyOk)));
+  l.useEffect(() => {
+    if ((nA > prev.current.a || phN > prev.current.p) && st && !st.busy)
+      setSt(null);
+    prev.current = { a: nA, p: phN };
+  }, [nA, phN]);
+  l.useEffect(() => {
+    if (settled && co) setCo(!1);
+  }, [settled]);
+  const same = (pl, k, sg) => {
+    const cu = OWREG.apps;
+    if (
+      !(
+        cu &&
+        cu.uid === pl.uid &&
+        cu.vid === pl.vid &&
+        cu.sigs &&
+        cu.sigs[k] === sg &&
+        cu.ready.some((x) => x[0] === k)
+      )
+    )
+      return false;
+    /* the durable draft revision, when it is known, must still be the one that was authorized */
+    const rv = pl.rv && pl.rv[k],
+      nw = cu.rev ? cu.rev(k) : "";
+    return !(rv && nw && rv !== nw);
+  };
+  async function run() {
+    if (inf.current) return;
+    if (!stdOk) {
+      setSt({
+        err: !0,
+        msg: t(
+          e,
+          "Confirm the driver standards and the accuracy box first. Nothing was sent.",
+          "Primero confirme los estándares del conductor y la casilla de veracidad. No se envió nada.",
+        ),
+      });
+      return;
+    }
+    if (owRmGet(uid, c.id)) {
+      setSt({
+        err: !0,
+        msg: t(
+          e,
+          "Check your car removal first. Nothing was sent.",
+          "Revise primero la eliminación de su carro. No se envió nada.",
+        ),
+      });
+      return;
+    }
+    const A0 = OWREG.apps;
+    if (
+      !A0 ||
+      A0.uid !== uid ||
+      A0.vid !== c.id ||
+      !(A0.settled || (co && A0.hyd === "unavailable" && A0.ls === "ready"))
+    ) {
+      setSt({
+        err: !0,
+        msg: t(
+          e,
+          "We are still checking your saved screenshots. Nothing was sent. Try again in a moment.",
+          "Todavía estamos revisando sus capturas guardadas. No se envió nada. Intente de nuevo en un momento.",
+        ),
+      });
+      return;
+    }
+    inf.current = !0;
+    setSt({ busy: !0 });
+    const rv0 = {};
+    if (A0.settled) A0.ready.forEach(([k]) => (rv0[k] = A0.rev ? A0.rev(k) : ""));
+    const plan = {
+        uid: uid,
+        vid: c.id,
+        list: A0.settled ? A0.ready.map(([k, n]) => [k, n, A0.sigs[k]]) : [],
+        rv: rv0,
+        carSig: OWREG.car ? OWREG.car.sig : "",
+        hadCar: carReady,
+      },
+      good = [],
+      rej = [],
+      unk = [],
+      bad = [],
+      chg = [];
+    const L = (en, es) => t(e, en, es);
+    /* one line per outcome group, so a verified app is never listed as in review and a rejection is never hidden */
+    const grp = (carTxt) => {
+      const ver = good.filter((x) => x.t === "verified").map((x) => x.n),
+        pen = good.filter((x) => x.t === "pending").map((x) => x.n),
+        p = [];
+      if (ver.length) p.push(L("Verified: " + ver.join(", ") + ".", "Verificadas: " + ver.join(", ") + "."));
+      if (pen.length) p.push(L("In review: " + pen.join(", ") + ".", "En revisión: " + pen.join(", ") + "."));
+      if (rej.length)
+        p.push(
+          L(
+            "Not approved: " + rej.join(", ") + ". See the reason on the app card, add new screens and send again.",
+            "No aprobado: " +
+              rej.join(", ") +
+              ". Vea el motivo en la tarjeta de la app, agregue pantallas nuevas y envíe de nuevo.",
+          ),
+        );
+      if (unk.length)
+        p.push(
+          L(
+            "We could not confirm " +
+              unk.join(", ") +
+              " went through. It may have. Your screenshots are saved. Press Submit again. Nothing is sent twice.",
+            "No pudimos confirmar que " +
+              unk.join(", ") +
+              " se envió. Puede que sí. Sus capturas están guardadas. Oprima Enviar de nuevo. Nada se envía dos veces.",
+          ),
+        );
+      if (bad.length)
+        p.push(
+          L(
+            (good.length || rej.length || unk.length ? "" : "Nothing was sent. ") +
+              "Not finished: " +
+              bad.join(", ") +
+              ". Check the message on the app card and press Submit again.",
+            (good.length || rej.length || unk.length ? "" : "No se envió nada. ") +
+              "No terminó: " +
+              bad.join(", ") +
+              ". Revise el mensaje en la tarjeta de la app y oprima Enviar de nuevo.",
+          ),
+        );
+      if (carTxt) p.push(carTxt);
+      return p.join("\n");
+    };
+    try {
+      for (const [k, n, sg] of plan.list) {
+        if (!same(plan, k, sg)) {
+          chg.push(n);
+          break;
+        }
+        let o = null;
+        try {
+          o = await OWREG.apps.send(k);
+        } catch {}
+        const ty = o && o.t;
+        if (ty === "pending" || ty === "verified") good.push({ n, t: ty });
+        else if (ty === "rejected") rej.push(n);
+        else if (ty === "unknown") unk.push(n);
+        else bad.push(n);
+      }
+      const handled = good.length + rej.length + unk.length + bad.length > 0;
+      if (chg.length) {
+        setSt({
+          err: !0,
+          msg: L(
+            "Your application changed before " +
+              chg.join(", ") +
+              " was sent. Check it and press Submit again." +
+              (handled ? " Already handled: " + grp("") : ""),
+            "Su solicitud cambió antes de enviar " +
+              chg.join(", ") +
+              ". Revísela y oprima Enviar de nuevo." +
+              (handled ? " Ya procesado: " + grp("") : ""),
+          ),
+        });
+        return;
+      }
+      if (unk.length || bad.length) {
+        setSt({
+          err: !0,
+          msg: grp(
+            plan.hadCar
+              ? L(
+                  "Car photos: not sent yet. Press Submit again.",
+                  "Fotos del carro: aún no se enviaron. Oprima Enviar de nuevo.",
+                )
+              : "",
+          ),
+        });
+        return;
+      }
+      let rs = null;
+      if (plan.hadCar) {
+        const cr = OWREG.car;
+        if (!(cr && cr.ready && cr.sig === plan.carSig && cr.vid === c.id)) {
+          setSt({
+            err: !0,
+            msg: L(
+              "Your car photos changed. Check them and press Submit again." +
+                (handled ? " Already handled: " + grp("") : ""),
+              "Las fotos de su carro cambiaron. Revíselas y oprima Enviar de nuevo." +
+                (handled ? " Ya procesado: " + grp("") : ""),
+            ),
+          });
+          return;
+        }
+        try {
+          rs = await OWREG.car.send();
+        } catch {}
+        if (!rs || !rs.ok) {
+          setSt({
+            err: !0,
+            msg: handled
+              ? grp(
+                  L(
+                    "Car photos: did not go through. Press Submit again to finish. Nothing is sent twice.",
+                    "Fotos del carro: no se enviaron. Oprima Enviar de nuevo para terminar. Nada se envía dos veces.",
+                  ),
+                )
+              : L(
+                  "The car photos did not go through. Nothing was sent. Press Submit again.",
+                  "Las fotos del carro no se enviaron. No se envió nada. Oprima Enviar de nuevo.",
+                ),
+          });
+          return;
+        }
+      }
+      const carRej = !!(rs && rs.status === "rejected"),
+        ver = good.filter((x) => x.t === "verified"),
+        pen = good.filter((x) => x.t === "pending"),
+        allVer = good.length > 0 && pen.length === 0,
+        okN = good.map((x) => x.n),
+        carTxt = rs
+          ? carRej
+            ? L(
+                "Your car photos were not approved. The reason is above. Add new photos and send again.",
+                "Las fotos de su carro no fueron aprobadas. El motivo está arriba. Agregue fotos nuevas y envíe de nuevo.",
+              )
+            : rs.status === "approved"
+              ? L("Your car is approved.", "Su carro está aprobado.")
+              : L("Your car photos are being reviewed.", "Las fotos de su carro están en revisión.")
+          : "",
+        appTxt = okN.length
+          ? allVer
+            ? L(
+                "Your ride apps (" + okN.join(", ") + ") are verified.",
+                "Sus apps de viajes (" + okN.join(", ") + ") están verificadas.",
+              )
+            : L(
+                "Your ride apps (" + okN.join(", ") + ") are being reviewed.",
+                "Sus apps de viajes (" + okN.join(", ") + ") están en revisión.",
+              )
+          : "";
+      if (rej.length || carRej) {
+        setSt({ err: !0, msg: grp(carTxt) });
+        return;
+      }
+      if (ver.length && pen.length) {
+        setSt({ ok: !0, msg: L("Sent. ", "Enviado. ") + grp(carTxt) });
+        return;
+      }
+      if (okN.length && !allVer) {
+        const carOk = !!(rs && rs.status === "approved");
+        setSt({
+          ok: !0,
+          msg: carOk
+            ? L(
+                "Sent. Your car is approved and your ride apps are being reviewed.",
+                "Enviado. Su carro está aprobado y sus apps de viajes están en revisión.",
+              )
+            : plan.hadCar
+              ? L(
+                  "Sent. Your car and ride apps are being reviewed together.",
+                  "Enviado. Su carro y sus apps de viajes se revisan juntos.",
+                )
+              : L("Sent. Your ride apps are being reviewed.", "Enviado. Sus apps de viajes están en revisión."),
+        });
+        return;
+      }
+      const tx = [carTxt, appTxt].filter(Boolean).join(" ");
+      setSt({
+        ok: !0,
+        msg: tx ? L("Sent. ", "Enviado. ") + tx : L("Sent.", "Enviado."),
+      });
+    } catch {
+      setSt({
+        err: !0,
+        msg: L(
+          "We couldn't confirm it was sent. Press Submit again. Nothing is sent twice.",
+          "No pudimos confirmar el envío. Oprima Enviar de nuevo. Nada se envía dos veces.",
+        ),
+      });
+    } finally {
+      inf.current = !1;
+    }
+  }
+  if (carDone && nA === 0 && !st) return null;
+  const photoLine = c.verified_at
+    ? t(e, "Approved", "Aprobado")
+    : car && car.review
+      ? t(e, "Sent · in review", "Enviado · en revisión")
+      : carReady
+        ? t(e, "Ready", "Listas") + " · " + car.out + " + " + car.ins
+        : t(
+            e,
+            "Add 3 outside and 3 inside",
+            "Agregue 3 por fuera y 3 por dentro",
+          );
+  return a.jsxs("section", {
+    className: "card mt-3 !p-4",
+    "data-ow": "ride-apply",
+    children: [
+      a.jsx("h2", {
+        className: "text-[15px] font-extrabold",
+        children: t(e, "Submit for review", "Enviar a revisión"),
+      }),
+      a.jsx("p", {
+        className: "mt-1 text-[13px] leading-snug opacity-70",
+        children: t(
+          e,
+          "Your car photos and ride-app screenshots go in one application and are reviewed together.",
+          "Las fotos de su carro y las capturas de sus apps de viajes van en una sola solicitud y se revisan juntas.",
+        ),
+      }),
+      a.jsxs("p", {
+        className: "mt-3 flex justify-between gap-3 text-[13.5px] font-semibold",
+        "data-ow": "ride-apply-car",
+        children: [
+          a.jsx("span", { children: t(e, "Car photos", "Fotos del carro") }),
+          a.jsx("span", { className: "text-right opacity-80", children: photoLine }),
+        ],
+      }),
+      a.jsxs("p", {
+        className: "mt-1 flex justify-between gap-3 text-[13.5px] font-semibold",
+        "data-ow": "ride-apply-apps",
+        children: [
+          a.jsx("span", { children: t(e, "Ride apps", "Apps de viajes") }),
+          a.jsx("span", {
+            className: "text-right opacity-80",
+            children: t(
+              e,
+              nA + nSent + " of 4 added",
+              nA + nSent + " de 4 agregadas",
+            ),
+          }),
+        ],
+      }),
+      !carDone && !carReady && nA > 0
+        ? a.jsx("p", {
+            className: "mt-2 text-[12.5px] leading-snug opacity-70",
+            children: t(
+              e,
+              "Add your car photos (3 outside, 3 inside) to send your application.",
+              "Agregue las fotos de su carro (3 por fuera, 3 por dentro) para enviar su solicitud.",
+            ),
+          })
+        : null,
+      !settled
+        ? a.jsxs("div", {
+            "data-ow": "ride-apply-unsettled",
+            role: "status",
+            className: "mt-2 text-[12.5px] leading-snug opacity-80",
+            children: [
+              !scoped || (apps && apps.hyd === "loading")
+                ? t(
+                    e,
+                    "Checking your saved screenshots…",
+                    "Revisando sus capturas guardadas…",
+                  )
+                : apps && apps.hyd === "unavailable"
+                  ? t(
+                      e,
+                      "We could not read your saved ride-app screenshots. Try again before you send.",
+                      "No pudimos leer sus capturas guardadas de las apps. Intente de nuevo antes de enviar.",
+                    )
+                  : t(
+                      e,
+                      "Checking your ride apps…",
+                      "Revisando sus apps de viajes…",
+                    ),
+              scoped && apps.hyd === "unavailable"
+                ? a.jsxs("span", {
+                    className: "mt-1 flex flex-wrap gap-2",
+                    children: [
+                      a.jsx("button", {
+                        type: "button",
+                        "data-ow": "ride-apply-retry-read",
+                        onClick: () => apps.retryHyd && apps.retryHyd(),
+                        className:
+                          "ow-tap min-h-11 px-2 text-[13px] font-bold underline underline-offset-4",
+                        children: t(e, "Try again", "Intentar de nuevo"),
+                      }),
+                      carReady
+                        ? a.jsx("button", {
+                            type: "button",
+                            "data-ow": "ride-apply-car-only",
+                            onClick: () => setCo(!0),
+                            "aria-pressed": co,
+                            className:
+                              "ow-tap min-h-11 px-2 text-[13px] font-bold underline underline-offset-4",
+                            children: co
+                              ? t(e, "Car photos only: on", "Solo fotos del carro: sí")
+                              : t(
+                                  e,
+                                  "Submit car photos only",
+                                  "Enviar solo fotos del carro",
+                                ),
+                          })
+                        : null,
+                    ],
+                  })
+                : null,
+            ],
+          })
+        : null,
+      rmBlk
+        ? a.jsx("p", {
+            role: "status",
+            "data-ow": "ride-apply-rm-blocked",
+            className: "mt-2 text-[12.5px] leading-snug opacity-80",
+            children: t(
+              e,
+              "Check your car removal first. Nothing can be sent until then.",
+              "Revise primero la eliminación de su carro. No se puede enviar nada hasta entonces.",
+            ),
+          })
+        : null,
+      !STD_ON() ? null : a.jsxs("div", {
+        "data-ow": "ride-standards",
+        className: "ow-edge mt-4 rounded-xl border p-3",
+        children: [
+          a.jsx("h3", {
+            className: "text-[14px] font-extrabold",
+            children: t(e, "Driver standards", "Estándares del conductor"),
+          }),
+          a.jsx("ul", {
+            "data-ow": "ride-standards-list",
+            className: "mt-2 list-disc space-y-1 pl-5 text-[13px] leading-snug",
+            children: [
+          a.jsx("li", { children: t(e, "Car is 10 years old or newer.", "Carro de 10 años o menos.") }),
+          a.jsx("li", { children: t(e, "Clean inside and out, and kept clean.", "Limpio por dentro y por fuera, y se mantiene limpio.") }),
+          a.jsx("li", { children: t(e, "No smells: no cigarette smoke, no body odor.", "Sin olores: sin humo de cigarrillo ni olor corporal.") }),
+          a.jsx("li", { children: t(e, "Air conditioning works, with the windows up.", "El aire acondicionado funciona, con las ventanas arriba.") }),
+          a.jsx("li", { children: t(e, "Temperature set to what the rider asks.", "Temperatura según lo que pida el pasajero.") }),
+          a.jsx("li", { children: t(e, "Music the rider asks for, or none.", "Música que pida el pasajero, o ninguna.") }),
+          a.jsx("li", { children: t(e, "Quiet if the rider does not want to talk.", "En silencio si el pasajero no quiere conversar.") }),
+            ],
+          }),
+          a.jsx("p", {
+            className: "mt-2 text-[12.5px] leading-snug opacity-70",
+            children: t(
+              e,
+              "A car that is old or often reported as unclean can lose access until you show it is fixed.",
+              "Un carro viejo o reportado con frecuencia como sucio puede perder el acceso hasta que muestre que lo arregló.",
+            ),
+          }),
+          a.jsx("p", {
+            id: "ow-std-q",
+            className: "mt-3 text-[13.5px] font-bold",
+            children: t(e, "Do you meet these standards?", "¿Cumple estos estándares?"),
+          }),
+          a.jsxs("div", {
+            role: "group",
+            "aria-labelledby": "ow-std-q",
+            className: "mt-2 flex gap-2",
+            children: [
+              a.jsx("button", {
+                type: "button",
+                "data-ow": "ride-standards-yes",
+                "aria-pressed": stdY === 1,
+                onClick: () => setStdY(1),
+                className:
+                  "ow-edge ow-tap min-h-11 flex-1 rounded-xl border px-3 text-[14px] font-bold " +
+                  (stdY === 1 ? "bg-brand text-white" : ""),
+                children: (stdY === 1 ? "\u2713 " : "") + t(e, "Yes", "Sí"),
+              }),
+              a.jsx("button", {
+                type: "button",
+                "data-ow": "ride-standards-no",
+                "aria-pressed": stdY === 2,
+                onClick: () => setStdY(2),
+                className:
+                  "ow-edge ow-tap min-h-11 flex-1 rounded-xl border px-3 text-[14px] font-bold " +
+                  (stdY === 2 ? "font-extrabold text-rose-600 dark:text-rose-300" : ""),
+                children: (stdY === 2 ? "\u2713 " : "") + t(e, "No", "No"),
+              }),
+            ],
+          }),
+          stdY === 2
+            ? a.jsx("p", {
+                role: "status",
+                "data-ow": "ride-standards-no-note",
+                className: "mt-2 text-[12.5px] leading-snug text-rose-600 dark:text-rose-300",
+                children: t(
+                  e,
+                  "You can send once your car meets them.",
+                  "Podrá enviar cuando su carro los cumpla.",
+                ),
+              })
+            : null,
+          a.jsxs("label", {
+            className: "mt-3 flex min-h-11 items-start gap-3 text-[13px] leading-snug",
+            children: [
+              a.jsx("input", {
+                type: "checkbox",
+                "data-ow": "ride-standards-accurate",
+                checked: stdA,
+                onChange: (ev) => setStdA(ev.target.checked),
+                className: "mt-0.5 h-5 w-5 shrink-0",
+              }),
+              a.jsx("span", {
+                children: t(
+                  e,
+                  "The information and the photos of me and my car are genuine, accurate and up to date.",
+                  "La información y las fotos mías y de mi carro son auténticas, exactas y actuales.",
+                ),
+              }),
+            ],
+          }),
+        ],
+      }),
+      sentBox
+        ? a.jsxs("div", {
+            "data-ow": "ride-apply-sent",
+            role: "status",
+            children: [
+              a.jsxs("div", {
+                className:
+                  "mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border px-3 text-[15px] font-extrabold",
+                style: { borderColor: "#14B8A6", background: "rgba(20,184,166,.12)", color: "inherit" },
+                children: [
+                  a.jsx("svg", {
+                    width: 18,
+                    height: 18,
+                    viewBox: "0 0 24 24",
+                    fill: "none",
+                    stroke: "#14B8A6",
+                    strokeWidth: 3,
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round",
+                    "aria-hidden": "true",
+                    children: a.jsx("path", { d: "M5 12l5 5L20 7" }),
+                  }),
+                  a.jsx("span", { children: t(e, "Request sent", "Solicitud enviada") }),
+                ],
+              }),
+              a.jsx("p", {
+                "data-ow": "ride-apply-sent-note",
+                className: "mt-2 text-center text-[12.5px] leading-snug opacity-75",
+                children: t(
+                  e,
+                  "Your profile is being reviewed by the team and will respond shortly.",
+                  "Su perfil está siendo revisado por el equipo y le responderemos pronto.",
+                ),
+              }),
+            ],
+          })
+        : a.jsx("button", {
+        type: "button",
+        "data-ow": "ride-apply-send",
+        disabled: !can,
+        "aria-busy": !!(st && st.busy),
+        onClick: () => void run(),
+        className: "btn-primary mt-3 min-h-[44px] w-full disabled:opacity-50",
+        children:
+          st && st.busy
+            ? t(e, "Sending…", "Enviando…")
+            : t(e, "Submit application for review", "Enviar solicitud a revisión"),
+      }),
+      st && st.msg && !sentBox
+        ? a.jsx("p", {
+            role: st.err ? "alert" : "status",
+            "data-ow": "ride-apply-status",
+            style: { whiteSpace: "pre-line" },
+            className:
+              "mt-3 text-[13.5px] font-bold leading-snug " +
+              (st.err ? "text-rose-600 dark:text-rose-300" : ""),
+            children: st.msg,
+          })
+        : null,
+    ],
+  });
+}
+
+function ie() {
+  const { lang: e } = Y();
+  OWX(e);
+  const { userId: o } = q(),
+    g = $() === "CO",
+    MK = g ? "co" : "us",
+    [IO, setIO] = l.useState(null),
+    [c, m] = l.useState(void 0),
+    [r, p] = l.useState(C),
+    [i, v] = l.useState(!1),
+    [x, d] = l.useState(null),
+    [N, h] = l.useState(!1),
+    [w, y] = l.useState(!1),
+    [OWED, setOWED] = l.useState(!1),
+    [owAcF, setOwAcF] = l.useState(!1),
+    [RME, setRME] = l.useState(null),
+    [RMK, setRMK] = l.useState(null),
+    [OWN, setOWN] = l.useState(null),
+    [LE, setLE] = l.useState(0),
+    [OWLK, setOWLK] = l.useState(0),
+    rmR = l.useRef(!1),
+    rmT = l.useRef(null),
+    svHold = l.useRef(false),
+    owSvAt = l.useRef(null),
+    owRmEff = l.useEffect(() => () => owRmSet(null, null), []),
+    { ask: u, gate: j } = V();
+  l.useEffect(() => {
+    if (!o) {
+      m(null);
+      const n = S();
+      n && p(n);
+      return;
+    }
+    let s = !0;
+    setLE(0);
+    return (
+      E(o)
+        .then((n) => {
+          s && (m(n), p(n ? k(n) : (S() ?? C)), setLE(0));
+        })
+        .catch(() => {
+          s && setLE(1);
+        }),
+      () => {
+        s = !1;
+      }
+    );
+  }, [o, OWLK]);
+  const mkRef = l.useRef(MK);
+  l.useEffect(() => {
+    if (mkRef.current === MK) return;
+    mkRef.current = MK;
+    p((f) => {
+      if (f.clsTouched) return f;
+      const z = CG(f.make, f.model, f.year, MK);
+      if (!z) return f;
+      const lx = !!f.luxury;
+      return f.vehicleClass === z.cls && !!f.luxury === lx
+        ? f
+        : { ...f, vehicleClass: z.cls, luxury: lx };
+    });
+  }, [MK]);
+  const A = new Date().getFullYear() + 1,
+    L = (s, n) => {
+      rv.current++;
+      if (s === "model") {
+        mdk.current = owSq(rr.current.make);
+        mg.current++;
+      }
+      (p((f) => {
+        const g = { ...f, [s]: n };
+        return g;
+      }),
+        h(!1),
+        d(null));
+    };
+  const [okm, setOkm] = l.useState({
+      mk: "",
+      mu: !1,
+      md: "",
+      du: !1,
+      ym: "",
+      yy: 0,
+      sv: null,
+      rt: !1,
+    }),
+    rr = l.useRef(r),
+    okr = l.useRef(okm),
+    rv = l.useRef(0),
+    mdk = l.useRef(null),
+    mg = l.useRef(0);
+  rr.current = r;
+  okr.current = okm;
+  const mdMk = () =>
+    mdk.current === null ? owSq(rr.current.make) : mdk.current;
+  l.useEffect(() => {
+    if (mdk.current === null && c !== void 0)
+      mdk.current = owSq(rr.current.make);
+  }, [c]);
+  const setOk = (pt) => {
+    okr.current = { ...okr.current, ...pt };
+    setOkm(okr.current);
+  };
+  const yrV = (R) => {
+    const n = Number(R.year);
+    return Number.isInteger(n) && n >= 1980 && n <= A ? n : null;
+  };
+  const svK = (R) => owSq(R.make) + "|" + owSq(R.model) + "|" + Number(R.year);
+  const accF = (f, R) => {
+    const O = okr.current,
+      nm = owSq(R.make),
+      nd = owSq(R.model),
+      sv = O.sv && c && O.sv.k === svK(c) ? O.sv : null;
+    if (f === "make") {
+      if (!nm) return null;
+      if (O.mk === nm) return O.mu ? "u" : "l";
+      if (c && owSq(c.make) === nm)
+        return sv && sv.mu && !c.verified_at ? "u" : "l";
+      return null;
+    }
+    if (!nd || !accF("make", R)) return null;
+    const y = yrV(R);
+    if (O.md === nd && O.ym === nm && O.yy === (y || 0))
+      return O.du ? "u" : "l";
+    if (y && c && svK(R) === svK(c))
+      return sv && sv.du && !c.verified_at ? "u" : "l";
+    return null;
+  };
+  const mkA = accF("make", r),
+    mdA = mkA ? accF("model", r) : null;
+  const svk = c ? svK(c) : "";
+  l.useEffect(() => {
+    if (!c) return;
+    let live = !0;
+    const y = Number(c.year),
+      k = svK(c);
+    (async () => {
+      const mx = await owExact("make", "", c.make, 0);
+      if (!live) return;
+      let du = null;
+      if (mx.ok) {
+        const dx = await owExact("model", c.make, c.model, y);
+        if (!live) return;
+        du = dx.ok ? !1 : dx.err ? null : !0;
+      } else if (!mx.err) du = !0;
+      setOk({ sv: { k: k, mu: !mx.ok && !mx.err, du: du === !0 } });
+    })();
+    return () => {
+      live = !1;
+    };
+  }, [svk]);
+  const ctxK =
+    owSq(r.make) +
+    "|" +
+    owSq(r.model) +
+    "|" +
+    (yrV(r) || 0) +
+    "|" +
+    (mkA || "") +
+    "|" +
+    (mdA || "");
+  const recModel = (R, x, gen) => {
+    if (mg.current !== gen) return "stale";
+    const y = yrV(R) || 0;
+    if (x.ok) {
+      mdk.current = owSq(R.make);
+      setOk({ md: owSq(x.label), du: !1, ym: owSq(R.make), yy: y });
+      if (x.label !== R.model) {
+        p((f) =>
+          owSq(f.model) === owSq(R.model) ? { ...f, model: x.label } : f,
+        );
+        if (owSq(rr.current.model) === owSq(R.model))
+          rr.current = { ...rr.current, model: x.label };
+      }
+      return "ok";
+    }
+    if (x.err) return "err";
+    if (mdMk() !== owSq(R.make)) {
+      mdk.current = owSq(R.make);
+      setOk({ md: "", du: !1 });
+      p((f) => (owSq(f.model) === owSq(R.model) ? { ...f, model: "" } : f));
+      if (owSq(rr.current.model) === owSq(R.model))
+        rr.current = { ...rr.current, model: "" };
+      return "cleared";
+    }
+    return "nomatch";
+  };
+  l.useEffect(() => {
+    const gen = ++mg.current;
+    if (mkA !== "l" || mdA || !owSq(r.model)) return;
+    const R = rr.current,
+      y = yrV(R) || 0;
+    const tm = setTimeout(() => {
+      owExact("model", R.make, R.model, y).then((x) => {
+        recModel(R, x, gen);
+      });
+    }, 200);
+    return () => clearTimeout(tm);
+  }, [ctxK]);
+  const pickMake = (o) => {
+    const nk = owSq(o.label);
+    rv.current++;
+    setOk({ mk: nk, mu: !1 });
+    p((f) => ({ ...f, make: o.label }));
+    rr.current = { ...rr.current, make: o.label };
+    h(!1);
+    d(null);
+  };
+  const notMake = (tx) => {
+    const nk = owSq(tx);
+    if (owSq(rr.current.make) !== nk) return;
+    rv.current++;
+    const keep =
+      !owSq(rr.current.model) ||
+      mdMk() === nk ||
+      (okr.current.mk === nk && okr.current.mu);
+    if (keep) setOk({ mk: nk, mu: !0 });
+    else {
+      mdk.current = nk;
+      setOk({ mk: nk, mu: !0, md: "", du: !1 });
+      p((f) => ({ ...f, make: tx, model: "" }));
+      rr.current = { ...rr.current, make: tx, model: "" };
+    }
+    h(!1);
+    d(null);
+  };
+  const pickModel = (o) => {
+    rv.current++;
+    mg.current++;
+    mdk.current = owSq(rr.current.make);
+    setOk({
+      md: owSq(o.label),
+      du: !1,
+      ym: owSq(rr.current.make),
+      yy: yrV(rr.current) || 0,
+    });
+    p((f) => ({ ...f, model: o.label }));
+    rr.current = { ...rr.current, model: o.label };
+    h(!1);
+    d(null);
+  };
+  const notModel = (tx) => {
+    if (owSq(rr.current.model) !== owSq(tx)) return;
+    rv.current++;
+    mg.current++;
+    mdk.current = owSq(rr.current.make);
+    setOk({
+      md: owSq(tx),
+      du: !0,
+      ym: owSq(rr.current.make),
+      yy: yrV(rr.current) || 0,
+    });
+    h(!1);
+    d(null);
+  };
+  const owGate = async () => {
+    const R = rr.current,
+      rev = rv.current,
+      y = yrV(R),
+      chg = () =>
+        t(
+          e,
+          "The form changed. Check it and save again.",
+          "El formulario cambió. Revíselo y guarde de nuevo.",
+        );
+    let m1 = accF("make", R);
+    if (!m1) {
+      const x = await owExact("make", "", R.make, 0);
+      if (rv.current !== rev) return chg();
+      if (x.ok) {
+        setOk({ mk: owSq(x.label), mu: !1 });
+        p((f) => ({ ...f, make: x.label }));
+        rr.current = { ...rr.current, make: x.label };
+        m1 = "l";
+      } else if (x.err) {
+        setOk({ rt: !0 });
+        return x.missing
+          ? t(
+              e,
+              "The make list is not available. Nothing was saved. Choose Not listed - ask admin, or try again.",
+              "La lista de marcas no está disponible. No se guardó nada. Elija No aparece - preguntar al administrador, o intente de nuevo.",
+            )
+          : t(
+              e,
+              "We could not check the make. Nothing was saved. Try again.",
+              "No pudimos revisar la marca. No se guardó nada. Intente de nuevo.",
+            );
+      } else
+        return t(
+          e,
+          "Pick the make from the list, or choose Not listed - ask admin.",
+          "Elija la marca de la lista, o elija No aparece - preguntar al administrador.",
+        );
+    }
+    const R2 = rr.current;
+    let m2 = accF("model", R2);
+    if (!m2) {
+      if (m1 === "u")
+        return t(
+          e,
+          "Pick the model from the list, or choose Not listed - ask admin.",
+          "Elija el modelo de la lista, o elija No aparece - preguntar al administrador.",
+        );
+      const gen = mg.current,
+        x = await owExact("model", R2.make, R2.model, y),
+        rc = recModel(R2, x, gen);
+      if (rv.current !== rev || rc === "stale") return chg();
+      if (x.ok) {
+        m2 = "l";
+      } else if (x.err) {
+        setOk({ rt: !0 });
+        return x.missing
+          ? t(
+              e,
+              "The model list is not available. Nothing was saved. Choose Not listed - ask admin, or try again.",
+              "La lista de modelos no está disponible. No se guardó nada. Elija No aparece - preguntar al administrador, o intente de nuevo.",
+            )
+          : t(
+              e,
+              "We could not check the model. Nothing was saved. Try again.",
+              "No pudimos revisar el modelo. No se guardó nada. Intente de nuevo.",
+            );
+      } else
+        return t(
+          e,
+          "Pick the model from the list, or choose Not listed - ask admin.",
+          "Elija el modelo de la lista, o elija No aparece - preguntar al administrador.",
+        );
+    }
+    const R3 = rr.current;
+    if (!accF("make", R3) || !accF("model", R3))
+      return t(
+        e,
+        "Check the make and model and save again.",
+        "Revise la marca y el modelo y guarde de nuevo.",
+      );
+    return null;
+  };
+  async function _(s) {
+    if ((s == null || s.preventDefault(), i)) return;
+    if (owUnk) return;
+    if (!o) return (I(r), u(F("/rides/vehicle", "save-car")));
+    const n = Number(r.year);
+    if (![r.make, r.model, r.colour, r.plate].every((f) => f.trim()))
+      return d(t(e, "Fill in every field.", "Complete todos los campos."));
+    if (!owAcF && !(c && c.ac_confirmed_at))
+      return d(t(e, "Confirm that your car has air conditioning.", "Confirme que su carro tiene aire acondicionado."));
+    if (!Number.isInteger(n) || n < 1980 || n > A)
+      return d(
+        t(
+          e,
+          "Enter a year between 1980 and next year.",
+          "Escriba un año entre 1980 y el próximo año.",
+        ),
+      );
+    if (!/^[A-Z0-9-]{2,12}$/.test(O(r.plate)))
+      return d(
+        t(
+          e,
+          "Use 2 to 12 letters or numbers for the plate.",
+          "La placa debe tener de 2 a 12 letras o números.",
+        ),
+      );
+    (v(!0), d(null), setOk({ rt: !1 }));
+    try {
+      const gm = await owGate();
+      if (gm) {
+        d(gm);
+        return;
+      }
+      const sv = await owSaveCar(
+        o,
+        {
+          year: n,
+          make: rr.current.make,
+          model: rr.current.model,
+          colour: r.colour,
+          plate: r.plate,
+          serviceType: "private",
+          ac: true,
+        },
+        c && c.id ? c : null,
+      );
+      if (sv.t === "exists" || sv.t === "other") {
+        /* a car is already saved on this account (it appeared in another place): show that car, write nothing over it */
+        owOther(sv.row);
+        setOWN(
+          t(
+            e,
+            "A car is already saved on your account. Nothing was changed. This is its current summary.",
+            "Ya hay un carro guardado en su cuenta. No se cambió nada. Este es su resumen actual.",
+          ),
+        );
+        return;
+      }
+      if (sv.t === "newer") {
+        svHold.current = false;
+        owOther(sv.row);
+        setOWN(
+          t(
+            e,
+            "This car changed, or your change did not go through. Nothing was overwritten. This is its current summary.",
+            "Este carro cambió, o su cambio no se aplicó. No se sobrescribió nada. Este es su resumen actual.",
+          ),
+        );
+        return;
+      }
+      if (sv.t === "unconfirmed") {
+        /* the write may have gone through but the owner's row could not be read: hold every write behind a read-only "Check again" */
+        rmT.current = sv.id || (c && c.id) || null;
+        owSvAt.current = sv.att || null;
+        svHold.current = true;
+        owRMK("unknown");
+        setRME(owSvUnkTxt());
+        return;
+      }
+      if (sv.t === "gone" || sv.t === "absent") {
+        owGone();
+        setOWN(
+          t(
+            e,
+            "That car was removed in another place. Nothing was saved. Add your car again.",
+            "Ese carro se quitó en otro lugar. No se guardó nada. Agregue su carro de nuevo.",
+          ),
+        );
+        return;
+      }
+      svHold.current = false;
+      G("driver");
+      const f2 = sv.row;
+      if (!f2) throw new Error("no row");
+      (m(f2), p(k(f2)), h(!0), I(null), setOWED(!1), setOWN(null));
+    } catch {
+      d(
+        t(
+          e,
+          "That did not save. Try again.",
+          "No se guardó. Intente de nuevo.",
+        ),
+      );
+    } finally {
+      v(!1);
+    }
+  }
+  const owStillTxt = () =>
+    t(
+      e,
+      "We could not remove your car. Your car is still saved. Try again.",
+      "No pudimos quitar su carro. Su carro sigue guardado. Intente de nuevo.",
+    );
+  const owSvUnkTxt = () =>
+    t(
+      e,
+      "We could not confirm whether your car was saved. Check again before you try anything else.",
+      "No pudimos confirmar si su carro se guardó. Revise de nuevo antes de intentar otra cosa.",
+    );
+  const owUnkTxt = () =>
+    t(
+      e,
+      "We could not confirm whether your car was removed. Check again before you try anything else.",
+      "No pudimos confirmar si su carro se quitó. Revise de nuevo antes de intentar otra cosa.",
+    );
+  /* RMK: null | "present" (the server says the car is still saved) | "unknown" (we could not tell). Only "unknown" blocks other writes. */
+  const owRMK = (kind) => {
+    setRMK(kind);
+    owRmSet(kind === "unknown" ? o : null, kind === "unknown" ? rmT.current : null);
+  };
+  const owGone = () => (m(null), p(C), y(!1), h(!1), setRME(null), owRMK(null));
+  /* the server shows a DIFFERENT car than the one we tried to remove: the removed car is gone, and this is a new car */
+  const owOther = (cur) => (m(cur), p(k(cur)), y(!1), h(!1), setOWED(!1), d(null), setRME(null), owRMK(null));
+  async function P() {
+    const tid = c && c.id;
+    if (!o || !tid || rmR.current) return;
+    rmR.current = !0;
+    rmT.current = tid;
+    (v(!0), setRME(null), owRMK(null), setOWN(null));
+    try {
+      let n = -1,
+        okD = !0;
+      try {
+        n = await owDelCar(o, tid);
+      } catch {
+        okD = !1;
+      }
+      /* the owner's row is ALWAYS read back, whatever the delete said (receipt, zero rows, error or a held reply): only a confirmed
+         absence may show Add; a different car on the account is shown as that car; a failed read keeps the write lock */
+      let st = "unknown",
+        cur = null;
+      try {
+        cur = await E(o);
+        st = !cur ? "missing" : cur.id === tid ? "present" : "other";
+      } catch {}
+      if (st === "missing") owGone();
+      else if (st === "other") {
+        owOther(cur);
+        setOWN(
+          t(
+            e,
+            "Your car was removed, and a different car is saved on your account now. This is its current summary.",
+            "Su carro se quitó, y ahora hay un carro distinto guardado en su cuenta. Este es su resumen actual.",
+          ),
+        );
+      } else if (st === "present") (owRMK("present"), setRME(owStillTxt()));
+      else (owRMK("unknown"), setRME(owUnkTxt()));
+    } finally {
+      rmR.current = !1;
+      v(!1);
+    }
+  }
+  /* read-only: never deletes, only looks. It checks for the exact car the removal was about. */
+  async function PC() {
+    if (!o || rmR.current) return;
+    rmR.current = !0;
+    v(!0);
+    try {
+      const tid = rmT.current || (c && c.id);
+      let cur;
+      const sh = svHold.current;
+      try {
+        cur = await E(o);
+      } catch {
+        owRMK("unknown");
+        setRME(sh ? owSvUnkTxt() : owUnkTxt());
+        return;
+      }
+      const at = sh ? owSvAt.current : null;
+      if (sh) owSvAt.current = null;
+      const fm = (x, f) =>
+        !!(x && f && x.year === f.year && x.make === f.make && x.model === f.model && x.colour === f.colour && x.plate === f.plate && x.service_type === f.service_type);
+      /* confirmed only when the row is exactly what the attempt says: a positive receipt on the same id, or every normalized field on the
+         same id (edit) / on the row now there (add). A lost add without an id never confirms an arbitrary row. */
+      const okAt = !at || (at.rc === "pos" ? !!cur && !!at.id && cur.id === at.id : at.kind === "edit" ? !!cur && cur.id === at.id && fm(cur, at.fields) : fm(cur, at.fields));
+      if (!cur) (svHold.current = false, owGone());
+      else if (sh && !okAt) {
+        svHold.current = false;
+        owOther(cur);
+        setOWN(
+          at.id && cur.id === at.id
+            ? t(
+                e,
+                "This car changed, or your change did not go through. Nothing was overwritten. This is its current summary.",
+                "Este carro cambió, o su cambio no se aplicó. No se sobrescribió nada. Este es su resumen actual.",
+              )
+            : t(
+                e,
+                "A different car is saved on your account. Nothing was changed. This is its current summary.",
+                "Hay un carro distinto guardado en su cuenta. No se cambió nada. Este es su resumen actual.",
+              ),
+        );
+      } else if (tid && cur.id !== tid) {
+        svHold.current = false;
+        owOther(cur);
+        setOWN(
+          sh
+            ? t(
+                e,
+                "A different car is saved on your account. Nothing was changed. This is its current summary.",
+                "Hay un carro distinto guardado en su cuenta. No se cambió nada. Este es su resumen actual.",
+              )
+            : t(
+                e,
+                "Your car was removed, and a different car is saved on your account now. This is its current summary.",
+                "Su carro se quitó, y ahora hay un carro distinto guardado en su cuenta. Este es su resumen actual.",
+              ),
+        );
+      } else if (sh) {
+        /* the same car is there: the save is confirmed */
+        svHold.current = false;
+        owRMK(null);
+        setRME(null);
+        G("driver");
+        (m(cur), p(k(cur)), h(!0), I(null), setOWED(!1), setOWN(null));
+      } else (owRMK("present"), setRME(owStillTxt()));
+    } finally {
+      rmR.current = !1;
+      v(!1);
+    }
+  }
+  const owUnk = RMK === "unknown";
+  const b = (s, n, f = {}) =>
+    a.jsxs("div", {
+      className: "min-w-0",
+      children: [
+        a.jsx("label", {
+          htmlFor: `ride-${s}`,
+          className: "mb-1.5 block text-[14px] font-semibold opacity-70",
+          children: n,
+        }),
+        a.jsx("input", {
+          id: `ride-${s}`,
+          className: "input w-full text-base",
+          value: r[s],
+          onChange: (R) => L(s, R.target.value),
+          ...f,
+        }),
+      ],
+    });
+  return (
+    B(
+      "save-car",
+      () => {
+        S() && _();
+      },
+      c !== void 0,
+    ),
+    a.jsxs("div", {
+      className: "pb-10",
+      children: [
+        j,
+        a.jsx("div", {
+          className: "mb-2",
+          children: a.jsx(OWBL, {
+            to: PP("oneride", ""),
+            label: t(e, "Back", "Atrás"),
+          }),
+        }),
+        a.jsx(D, { children: t(e, "Driver profile setup", "Configuración del perfil de conductor") }),
+        owUnk && !w && (c || svHold.current)
+          ? a.jsxs("div", {
+              role: "alert",
+              "data-ow": "ride-remove-unresolved",
+              className: "card mt-4 !p-4",
+              children: [
+                a.jsx("p", {
+                  className: "text-[13.5px] font-semibold leading-snug",
+                  children: RME,
+                }),
+                a.jsx("button", {
+                  type: "button",
+                  disabled: i,
+                  onClick: PC,
+                  "data-ow": "ride-remove-check-top",
+                  className: "ow-tap ow-edge mt-3 min-h-[44px] w-full rounded-xl border text-[14px] font-bold disabled:opacity-50",
+                  children: t(e, "Check again", "Revisar de nuevo"),
+                }),
+              ],
+            })
+          : null,
+        OWN && c !== void 0
+          ? a.jsx("p", {
+              role: "status",
+              "data-ow": "ride-car-note",
+              className: "card mt-4 !p-4 text-[13.5px] font-semibold leading-snug",
+              children: OWN,
+            })
+          : null,
+        c === void 0
+          ? LE
+            ? a.jsxs("div", {
+                role: "alert",
+                "data-ow": "ride-car-load-err",
+                className: "card mt-4 !p-4",
+                children: [
+                  a.jsx("p", {
+                    className: "text-[13.5px] font-semibold leading-snug",
+                    children: t(
+                      e,
+                      "We could not load your car. Nothing was changed. Try again.",
+                      "No pudimos cargar su carro. No se cambió nada. Intente de nuevo.",
+                    ),
+                  }),
+                  a.jsx("button", {
+                    type: "button",
+                    onClick: () => (setLE(0), setOWLK((q) => q + 1)),
+                    className: "btn-primary mt-3 block w-full text-center",
+                    children: t(e, "Try again", "Intentar de nuevo"),
+                  }),
+                ],
+              })
+            : a.jsx("div", { className: "card ow-shimmer mt-4 h-72" })
+          : c && !OWED
+            ? a.jsxs(a.Fragment, {
+                children: [
+                  a.jsx(OwAcPrompt, { e: e, c: c, o: o }, "ac|" + c.id),
+                  a.jsx(OwSummary, {
+                e: e,
+                c: c,
+                MK: MK,
+                N: N,
+                locked: owUnk,
+                reqSlot: owUnk
+                  ? a.jsx("div", { inert: "", "aria-disabled": "true", "data-ow": "ride-req-locked", style: { opacity: 0.5 }, children: a.jsx(OwReq, { e: e, c: c, o: o, inline: !0 }, o + "|" + c.id) })
+                  : a.jsx(OwReq, { e: e, c: c, o: o, inline: !0 }, o + "|" + c.id),
+                onEdit: () => {
+                  if (owUnk) return;
+                  (p(k(c)), setOWED(!0), d(null), h(!1));
+                },
+              }),
+                ],
+              })
+            : a.jsxs("form", {
+              onSubmit: _,
+              className: "card mt-4 !p-4",
+              children: [
+                c &&
+                  a.jsx("p", {
+                    className: "mb-3",
+                    children: c.verified_at
+                      ? a.jsx("span", {
+                          className:
+                            "rounded-full bg-teal/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-wide text-teal-deep dark:text-teal",
+                          children: t(e, "Verified", "Verificado"),
+                        })
+                      : a.jsx("span", {
+                          className: "text-[12.5px] font-semibold opacity-60",
+                          children: t(
+                            e,
+                            "Not verified yet",
+                            "Aún sin verificar",
+                          ),
+                        }),
+                  }),
+                a.jsxs("fieldset", {
+                  disabled: i || owUnk,
+                  className: "min-w-0 space-y-4 disabled:opacity-60",
+                  children: [
+                    a.jsx("p", {
+                      "data-ow": "ride-car-howto",
+                      className: "text-[13.5px] leading-snug opacity-75",
+                      children: t(
+                        e,
+                        "Add the year, make and model. We pick the type for you.",
+                        "Escriba el año, la marca y el modelo. Nosotros elegimos el tipo.",
+                      ),
+                    }),
+                    b("year", t(e, "Year", "Año"), {
+                      inputMode: "numeric",
+                      maxLength: 4,
+                      autoComplete: "off",
+                      placeholder: String(A - 3),
+                    }),
+                    a.jsx(OwPick, {
+                      e: e,
+                      id: "ride-make",
+                      label: t(e, "Make", "Marca"),
+                      value: r.make,
+                      placeholder: "Toyota",
+                      accepted: !!mkA,
+                      unlisted: mkA === "u",
+                      kindKey: "make",
+                      loadFn: (q) => owPickLoad("make", "", 0, q),
+                      onText: (v) => L("make", v),
+                      onPick: pickMake,
+                      onNot: notMake,
+                      needMsg: t(
+                        e,
+                        "Pick from the list, or choose Not listed - ask admin.",
+                        "Elija de la lista, o elija No aparece - preguntar al administrador.",
+                      ),
+                    }),
+                    a.jsx(OwPick, {
+                      e: e,
+                      id: "ride-model",
+                      label: t(e, "Model", "Modelo"),
+                      value: r.model,
+                      placeholder: mkA
+                        ? "Corolla"
+                        : t(e, "Pick the make first", "Primero elija la marca"),
+                      disabled: !mkA,
+                      accepted: !!mdA,
+                      unlisted: mdA === "u",
+                      kindKey:
+                        "model|" +
+                        owSq(r.make) +
+                        "|" +
+                        (yrV(r) || 0) +
+                        "|" +
+                        (mkA === "u" ? "u" : "l"),
+                      loadFn: (q) =>
+                        mkA === "u"
+                          ? Promise.resolve({ items: [] })
+                          : owPickLoad("model", r.make, yrV(r), q),
+                      onText: (v) => L("model", v),
+                      onPick: pickModel,
+                      onNot: notModel,
+                      needMsg: t(
+                        e,
+                        "Pick from the list, or choose Not listed - ask admin.",
+                        "Elija de la lista, o elija No aparece - preguntar al administrador.",
+                      ),
+                    }),
+                    b("colour", t(e, "Color", "Color"), {
+                      maxLength: 30,
+                      autoComplete: "off",
+                      placeholder: t(e, "White", "Blanco"),
+                    }),
+                    a.jsx(OwType, {
+                      e: e,
+                      r: {
+                        ...r,
+                        make: mkA ? r.make : "",
+                        model: mdA ? r.model : "",
+                      },
+                      MK: MK,
+                      c: c,
+                    }),
+                    a.jsxs("div", {
+                      children: [
+                        b("plate", t(e, "Plate", "Placa"), {
+                          maxLength: 14,
+                          autoComplete: "off",
+                          autoCapitalize: "characters",
+                          placeholder: "ABC123",
+                          className:
+                            "input w-full text-base uppercase tracking-wider",
+                        }),
+                        a.jsx("p", {
+                          className:
+                            "mt-1.5 text-[12.5px] leading-snug opacity-60",
+                          children: t(
+                            e,
+                            "Only you can see the plate. A rider sees it once you accept their ride.",
+                            "Solo usted ve la placa. Un pasajero la ve cuando usted acepta su viaje.",
+                          ),
+                        }),
+                      ],
+                    }),
+                    a.jsx(OwAcBox, { e: e, checked: owAcF || !!(c && c.ac_confirmed_at), locked: !!(c && c.ac_confirmed_at), onChange: setOwAcF }),
+                    x &&
+                      a.jsxs("div", {
+                        children: [
+                          a.jsx("p", {
+                            role: "alert",
+                            className:
+                              "text-sm font-bold text-rose-600 dark:text-rose-300",
+                            children: x,
+                          }),
+                          okm.rt
+                            ? a.jsx("button", {
+                                type: "button",
+                                "data-ow": "ride-pick-retry",
+                                onClick: () => _(),
+                                className:
+                                  "ow-tap mt-2 min-h-11 rounded-xl border px-4 text-[14px] font-bold",
+                                children: t(e, "Try again", "Reintentar"),
+                              })
+                            : null,
+                        ],
+                      }),
+                    a.jsx("button", {
+                      type: "submit",
+                      "aria-busy": i,
+                      className: "btn-primary w-full disabled:opacity-50",
+                      children: i
+                        ? t(e, "Saving…", "Guardando…")
+                        : t(e, "Save car", "Guardar carro"),
+                    }),
+                    c &&
+                      a.jsx("button", {
+                        type: "button",
+                        "data-ow": "ride-car-edit-cancel",
+                        onClick: () => {
+                          (p(k(c)), setOWED(!1), d(null), h(!1));
+                        },
+                        className: "ow-tap ow-edge min-h-[44px] w-full rounded-xl border text-[14px] font-bold",
+                        children: t(e, "Cancel", "Cancelar"),
+                      }),
+                  ],
+                }),
+              ],
+            }),
+        c && OWED && a.jsx("div", owUnk ? { inert: "", "aria-disabled": "true", "data-ow": "ride-req-locked", style: { opacity: 0.5 }, children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) } : { children: a.jsx(OwReq, { e: e, c: c, o: o }, o + "|" + c.id) }, "ow-req"),
+        c && a.jsx(OwPayout, { e: e }),
+        c && a.jsx("style", { children: OWSTEP_CSS }),
+        c &&
+          a.jsxs("section", {
+            "data-ow": "ride-get-approved",
+            className: "mt-5",
+            children: [
+              a.jsx("h2", {
+                className: "text-[19px] font-extrabold leading-tight",
+                children: t(e, "Get approved", "Obtenga su aprobación"),
+              }),
+              a.jsx(OwStep, { e: e, n: 1, en: "ID verification", es: "Verificación de ID" }),
+              a.jsx("div", { "data-ow": "ride-driver-id-slot", className: "empty:hidden", children: a.jsx(OWDID, { lang: e, uid: o }) }),
+              !OWID_ON &&
+                a.jsxs("div", {
+                  "data-ow": "ride-driver-id-preview",
+                  className: "card mt-2 !p-4",
+                  children: [
+                    a.jsxs("p", {
+                      className: "flex items-center gap-2 text-[15px] font-extrabold",
+                      children: [
+                        t(e, "ID verification", "Verificación de ID"),
+                        
+                      ],
+                    }),
+                    a.jsx("p", {
+                      className: "mt-1 text-[13px] leading-snug opacity-70",
+                      children: t(
+                        e,
+                        "You will scan your ID and take a selfie, then come straight back here.",
+                        "Escaneará su ID y se tomará una selfie, y volverá aquí de inmediato.",
+                      ),
+                    }),
+                  ],
+                }),
+            ],
+          }),
+        c &&
+          !c.verified_at &&
+          a.jsxs("div", {
+            "data-ow": "ride-step2-wrap",
+            children: [
+              a.jsx(OwStep, { e: e, n: 2, en: "Your car photos", es: "Las fotos de su carro" }),
+              a.jsx(ee, {
+                key: "ee" + c.id,
+                held: owUnk,
+                car: c,
+                lang: e,
+                onApproved: () =>
+                  o &&
+                  void E(o).then((s) => {
+                    s && (m(s), p(k(s)));
+                  }),
+              }),
+            ],
+          }),
+        c && a.jsx(OwStep, { e: e, n: 3, en: "Driving history", es: "Historial de manejo" }),
+        c && a.jsx(OwHoldBox, { locked: owUnk, children: a.jsx(OWX2, { lang: e, uid: o, vid: c.id }) }, "x2" + c.id),
+        c && a.jsx(OwHoldBox, { locked: owUnk, children: a.jsx(OwApply, { e: e, c: c, uid: o }) }, "ow-apply"),
+        c &&
+          !w &&
+          a.jsx("button", {
+            type: "button",
+            onClick: () => y(!0),
+            className:
+              "ow-tap mt-3 w-full rounded-xl border border-rose-500/50 py-3 text-[14px] font-bold text-rose-600 dark:text-rose-300",
+            children: t(e, "Remove car", "Quitar carro"),
+          }),
+        c &&
+          w &&
+          a.jsxs("div", {
+            className: "card mt-3 !p-4",
+            children: [
+              a.jsx("p", {
+                className: "text-[13.5px] leading-snug",
+                children: t(
+                  e,
+                  "Remove your " +
+                    OWNM(c) +
+                    (c.plate ? " (plate " + c.plate + ")" : "") +
+                    "? Riders will no longer see you as a driver.",
+                  "¿Quitar su " +
+                    OWNM(c) +
+                    (c.plate ? " (placa " + c.plate + ")" : "") +
+                    "? Los pasajeros ya no lo verán como conductor.",
+                ),
+              }),
+              a.jsxs("div", {
+                className: "mt-3 grid grid-cols-2 gap-2",
+                children: [
+                  a.jsx("button", {
+                    type: "button",
+                    disabled: i,
+                    onClick: () => (owUnk ? y(!1) : (setRME(null), owRMK(null), y(!1))),
+                    className:
+                      "ow-tap ow-edge rounded-xl border py-3 text-[14px] font-bold",
+                    children: t(e, "Keep", "Conservar"),
+                  }),
+                  a.jsx("button", {
+                    type: "button",
+                    disabled: i,
+                    onClick: RMK === "unknown" ? PC : P,
+                    "data-ow": RMK === "unknown" ? "ride-remove-check" : "ride-remove-go",
+                    className:
+                      RMK === "unknown"
+                        ? "ow-tap ow-edge rounded-xl border py-3 text-[14px] font-bold disabled:opacity-50"
+                        : "ow-tap rounded-xl bg-rose-600 py-3 text-[14px] font-bold text-white disabled:opacity-50",
+                    children:
+                      RMK === "unknown"
+                        ? t(e, "Check again", "Revisar de nuevo")
+                        : RME
+                          ? t(e, "Try again", "Intentar de nuevo")
+                          : t(e, "Remove", "Quitar"),
+                  }),
+                ],
+              }),
+              RME &&
+                a.jsx("p", {
+                  role: "alert",
+                  "data-ow": "ride-remove-err",
+                  className:
+                    "mt-3 text-[13px] font-semibold text-rose-600 dark:text-rose-300",
+                  children: RME,
+                }),
+            ],
+          }),
+      ],
+    })
+  );
+}
+const OWE = (m) => {
+  const r = new Error(m);
+  r.ow = 1;
+  return r;
+};
+const OWPL = [
+  ["uber", "Uber"],
+  ["didi", "DiDi"],
+  ["rappi", "Rappi"],
+  ["indrive", "inDrive"],
+];
+const OWDH_WHY = {
+  not_platform: [
+    "That screen isn't from this app. Send the right two screens.",
+    "Esa pantalla no es de esta app. Envíe las dos pantallas correctas.",
+  ],
+  same_screen: [
+    "Both pictures are the same screen. Send one account screen and one rating screen.",
+    "Las dos fotos son la misma pantalla. Envíe una de su cuenta y una de su calificación.",
+  ],
+  public_page: [
+    "The account screen must be your private account page, not a public page.",
+    "La pantalla de cuenta debe ser su página privada, no una pública.",
+  ],
+  upload_missing: [
+    "A picture didn't finish uploading. Try again.",
+    "Una foto no terminó de subir. Intente de nuevo.",
+  ],
+  image_too_large: [
+    "A picture is too big. Try again.",
+    "Una foto es muy grande. Intente de nuevo.",
+  ],
+  timeout: [
+    "The last check didn't finish. Try again.",
+    "La última revisión no terminó. Intente de nuevo.",
+  ],
+  admin_rejected: [
+    "Our team couldn't confirm these screens. Send clearer ones.",
+    "Nuestro equipo no pudo confirmar estas pantallas. Envíe unas más claras.",
+  ],
+  not_driver: ["Add your car first.", "Primero agregue su carro."],
+};
+function owDhImg(f) {
+  return new Promise((ok, no) => {
+    const u = URL.createObjectURL(f),
+      im = new Image();
+    im.onload = () => {
+      try {
+        const s = Math.min(
+            1,
+            1600 / Math.max(im.naturalWidth, im.naturalHeight),
+          ),
+          w = Math.max(1, Math.round(im.naturalWidth * s)),
+          h = Math.max(1, Math.round(im.naturalHeight * s)),
+          c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        c.getContext("2d").drawImage(im, 0, 0, w, h);
+        c.toBlob(
+          (b) => {
+            URL.revokeObjectURL(u);
+            b ? ok(b) : no(new Error("img"));
+          },
+          "image/jpeg",
+          0.85,
+        );
+      } catch (x) {
+        URL.revokeObjectURL(u);
+        no(x);
+      }
+    };
+    im.onerror = () => {
+      URL.revokeObjectURL(u);
+      no(new Error("img"));
+    };
+    im.src = u;
+  });
+}
+const owDhNum = (x, d) =>
+  x == null ? "" : Number(x).toLocaleString(d, { maximumFractionDigits: 2 });
+const owDhHash = (s) => {
+  let h1 = 3735928559,
+    h2 = 1103547991;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 2654435761);
+    h2 = Math.imul(h2 ^ c, 1597334677);
+  }
+  h1 =
+    Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^
+    Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 =
+    Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^
+    Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (
+    (h2 >>> 0).toString(36).padStart(7, "0") +
+    (h1 >>> 0).toString(36).padStart(7, "0")
+  );
+};
+const owDhFs = (f) =>
+  f ? [f.name, f.size, f.lastModified, f.type].join("|") : "";
+const owDhOpen = (s) => s === "checking" || s === "pending_review";
+function OWX2({ lang: e, uid: o, vid: vidP }) {
+  const es = e === "es" || e === "co" || /^es/i.test(String(e)),
+    T = (en, sp) => (es ? sp : en),
+    loc = es ? "es-CO" : "en-US";
+  const [ds, setDs] = l.useState(""),
+    [og, setOg] = l.useState(null),
+    [px, setPx] = l.useState({}),
+    [ls, setLs] = l.useState("loading"),
+    [busy, setBusy] = l.useState(false),
+    [msg, setMsg] = l.useState(null),
+    [tick, setTick] = l.useState(0),
+    [open, setOpen] = l.useState(null),
+    [fl, setFl] = l.useState({}),
+    [pf, setPf] = l.useState({}),
+    [pk, setPk] = l.useState(0),
+    [hyd, setHyd] = l.useState("loading"),
+    [hk, setHk] = l.useState(0),
+    [sub, setSub] = l.useState({});
+  const [opK, setOpK] = l.useState(null),
+    opR = l.useRef(null),
+    opSeq = l.useRef(0),
+    openR = l.useRef(null),
+    dsR = l.useRef("");
+  openR.current = open;
+  dsR.current = ds;
+  const inf = l.useRef(false),
+    sinf = l.useRef({}),
+    dsT = l.useRef(false),
+    seq = l.useRef(0),
+    alive = l.useRef(false),
+    uidR = l.useRef(o),
+    pref = l.useRef({});
+  const flR = l.useRef({}),
+    selfR = l.useRef(null),
+    okR = l.useRef({}),
+    hydR = l.useRef(false),
+    savedR = l.useRef({}),
+    revR = l.useRef({}),
+    keyR = l.useRef({}),
+    attR = l.useRef({}),
+    dlR = l.useRef({}),
+    outR = l.useRef({}),
+    snapR = l.useRef({});
+  flR.current = fl;
+  async function load() {
+    const my = ++seq.current;
+    try {
+      const r = await OWSB.from("ride_vehicles")
+        .select("driving_since")
+        .eq("owner_id", o)
+        .maybeSingle();
+      const v = await OWSB.from("ride_driver_platforms")
+        .select("platform,rating,trips,member_since,status,verified_at")
+        .eq("driver_id", o)
+        .eq("status", "verified");
+      const q = await OWSB.from("ride_platform_proofs")
+        .select(
+          "platform,status,reason_code,created_at,updated_at,submission_key",
+        )
+        .eq("driver_id", o)
+        .order("created_at", { ascending: false })
+        .limit(40);
+      if (
+        r.error ||
+        v.error ||
+        q.error ||
+        !r.data ||
+        !Array.isArray(v.data) ||
+        !Array.isArray(q.data)
+      )
+        throw new Error("read");
+      if (my !== seq.current || !alive.current || uidR.current !== o)
+        return "stale";
+      const d0 = r.data.driving_since
+          ? String(r.data.driving_since).slice(0, 10)
+          : "",
+        m = {};
+      v.data.forEach((x) => {
+        m[x.platform] = { v: x, all: [] };
+      });
+      q.data.forEach((x) => {
+        const c = m[x.platform] || (m[x.platform] = { all: [] });
+        c.all.push(x);
+        if (!c.p) c.p = x;
+      });
+      if (!dsT.current) setDs(d0);
+      setOg((g) => (g && dsT.current ? g : { since: d0 }));
+      pref.current = m;
+      setPx(m);
+      setLs("ready");
+      return "ok";
+    } catch {
+      if (my === seq.current && alive.current)
+        setLs((s) => (s === "ready" ? s : "error"));
+      return my === seq.current ? "fail" : "stale";
+    }
+  }
+  l.useEffect(() => {
+    uidR.current = o;
+    opR.current = null;
+    setOpK(null);
+    dsT.current = false;
+    setPx({});
+    setFl({});
+    savedR.current = {};
+    revR.current = {};
+    keyR.current = {};
+    attR.current = {};
+    dlR.current = {};
+    setPf({});
+    outR.current = {};
+    setHyd("loading");
+    setSub({});
+    setOpen(null);
+    setOg(null);
+    setMsg(null);
+    setLs("loading");
+  }, [o]);
+  l.useEffect(() => {
+    let live = true,
+      tm = 0;
+    hydR.current = false;
+    setHyd("loading");
+    tm = setTimeout(() => {
+      if (live && !hydR.current) setHyd("unavailable");
+    }, 8000);
+    OWDLX(o).then((r) => {
+      if (!live || uidR.current !== o) return;
+      clearTimeout(tm);
+      const m = r.map || {};
+      for (const k of Object.keys(m)) {
+        if (!(k in flR.current) && !(k in savedR.current)) {
+          savedR.current[k] = m[k];
+          revR.current[k] = (r.rev || {})[k] || "";
+        }
+      }
+      setFl((s) => {
+        const n = { ...s };
+        for (const k of Object.keys(m)) if (!(k in s)) n[k] = m[k];
+        return n;
+      });
+      hydR.current = true;
+      setHyd(r.ok ? "ready" : "unavailable");
+    });
+    return () => {
+      live = false;
+      clearTimeout(tm);
+    };
+  }, [o, hk]);
+  /* Per-platform changed-record writes. Never rewrites the whole owner. Only a committed write counts as saved. */
+  const owSg = (f) => owDhFs(f.a) + "#" + owDhFs(f.r);
+  const pfClr = (k) =>
+    setPf((s) => {
+      if (!s[k]) return s;
+      const n = { ...s };
+      delete n[k];
+      return n;
+    });
+  async function pull(uid, k) {
+    const r = await OWDG(uid, k);
+    if (uidR.current !== uid) return;
+    if (r.rev && revR.current[k] === r.rev) return;
+    if (!r.ok && !r.d) return;
+    if (r.d) {
+      savedR.current[k] = r.d;
+      revR.current[k] = r.rev;
+      setFl((s) => ({ ...s, [k]: r.d }));
+    } else {
+      delete savedR.current[k];
+      delete revR.current[k];
+      setFl((s) => {
+        if (!s[k]) return s;
+        const n = { ...s };
+        delete n[k];
+        return n;
+      });
+    }
+  }
+  l.useEffect(() => {
+    if (!hydR.current) return;
+    const uid = o,
+      sv = savedR.current,
+      at = attR.current,
+      dl = dlR.current;
+    for (const k of Object.keys(fl)) {
+      const cur = fl[k];
+      if (!cur || !(cur.a || cur.r)) continue;
+      const was = sv[k];
+      if (was && was.a === cur.a && was.r === cur.r) continue;
+      if (at[k] && at[k].v === cur) continue;
+      at[k] = { v: cur };
+      delete dl[k];
+      OWDP(uid, k, cur, cur.a && cur.r ? owSg(cur) : "").then((r) => {
+        if (uidR.current !== uid) return;
+        if (!at[k] || at[k].v !== cur) {
+          const nw = flR.current[k];
+          if (r.s === "committed" && !(nw && (nw.a || nw.r))) OWDD(uid, k, r.rev);
+          return;
+        }
+        if (r.s === "committed") {
+          sv[k] = cur;
+          revR.current[k] = r.rev;
+          delete at[k];
+          pfClr(k);
+        } else {
+          setPf((s) => ({ ...s, [k]: { t: "put" } }));
+        }
+      });
+    }
+    for (const k of Object.keys(at)) {
+      if (!fl[k] || !(fl[k].a || fl[k].r)) {
+        delete at[k];
+        pfClr(k);
+      }
+    }
+    for (const k of Object.keys(sv)) {
+      if (fl[k] && (fl[k].a || fl[k].r)) continue;
+      if (dl[k]) continue;
+      const rv = revR.current[k];
+      dl[k] = { rv };
+      OWDD(uid, k, rv).then((r) => {
+        if (uidR.current !== uid || !dl[k] || dl[k].rv !== rv) return;
+        if (r === "committed") {
+          delete sv[k];
+          delete revR.current[k];
+          delete dl[k];
+          pfClr(k);
+        } else if (r === "stale") {
+          delete dl[k];
+          pull(uid, k);
+        } else {
+          setPf((s) => ({ ...s, [k]: { t: "del" } }));
+        }
+      });
+    }
+  }, [fl, pk]);
+  function retryPf(k) {
+    delete attR.current[k];
+    delete dlR.current[k];
+    pfClr(k);
+    setPk((x) => x + 1);
+  }
+  /* Another tab changed one platform: read only that record. */
+  l.useEffect(() => {
+    if (!o) return;
+    const uid = o;
+    return OWDSUB(uid, async (m) => {
+      if (uidR.current !== uid || !hydR.current) return;
+      const k = m.k;
+      if (m.rev && revR.current[k] === m.rev) return;
+      await pull(uid, k);
+    });
+  }, [o]);
+  l.useEffect(() => {
+    alive.current = true;
+    load();
+    return () => {
+      alive.current = false;
+      seq.current++;
+    };
+  }, [o, tick]);
+  const waiting = OWPL.some(([k]) => {
+    const p = (px[k] || {}).p;
+    return p && owDhOpen(p.status);
+  });
+  l.useEffect(() => {
+    const go = () => {
+      if (document.visibilityState === "visible" && alive.current) load();
+    };
+    const id = waiting ? setInterval(go, 8e3) : 0;
+    document.addEventListener("visibilitychange", go);
+    window.addEventListener("focus", go);
+    return () => {
+      id && clearInterval(id);
+      document.removeEventListener("visibilitychange", go);
+      window.removeEventListener("focus", go);
+    };
+  }, [o, waiting]);
+  async function saveSince(pin) {
+    const dv = pin === void 0 ? ds : pin;
+    if (ls !== "ready" || !og || inf.current) return false;
+    if (dv === og.since) return true;
+    inf.current = true;
+    let okS = false;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const today = OWTD();
+      if (dv && (dv > today || dv < "1950-01-01"))
+        throw OWE(
+          T(
+            "Check the date you started driving.",
+            "Revise la fecha en que empezó a manejar.",
+          ),
+        );
+      const sent = dv;
+      let good = false;
+      try {
+        const rs = await OWSB.rpc("ride_driver_extras_save", {
+          p_set_since: true,
+          p_since: sent || null,
+          p_upsert: [],
+          p_remove: [],
+        });
+        good = !rs.error;
+      } catch {
+        good = false;
+      }
+      if (!good) {
+        let rb = null;
+        try {
+          const rd = await OWSB.from("ride_vehicles")
+            .select("driving_since")
+            .eq("owner_id", o)
+            .maybeSingle();
+          if (!rd.error && rd.data)
+            rb = rd.data.driving_since
+              ? String(rd.data.driving_since).slice(0, 10)
+              : "";
+        } catch {}
+        if (rb === null)
+          throw OWE(
+            T(
+              "We couldn't confirm the date was saved. Check it and try again.",
+              "No pudimos confirmar que la fecha se guardó. Revísela e intente de nuevo.",
+            ),
+          );
+        if (rb !== sent) throw new Error("save");
+      }
+      setOg({ since: sent });
+      okS = true;
+      setMsg({
+        ok: true,
+        t:
+          dsR.current !== sent
+            ? T(
+                "Saved. You changed it while saving. Save again to keep it.",
+                "Guardado. Lo cambió mientras guardaba. Guarde de nuevo para conservarlo.",
+              )
+            : T("Saved", "Guardado"),
+      });
+    } catch (x) {
+      setMsg({
+        ok: false,
+        t:
+          x && x.ow
+            ? x.message
+            : T(
+                "We couldn't save this. Nothing was changed. Try again in a moment.",
+                "No pudimos guardar. No se cambió nada. Intente de nuevo en un momento.",
+              ),
+      });
+    }
+    inf.current = false;
+    setBusy(false);
+    return okS;
+  }
+  const setErr = (k, t) => setSub((s) => ({ ...s, [k]: { err: t } }));
+  const done = (k, op) => {
+    if (op && (opR.current !== op || !alive.current || uidR.current !== op.uid))
+      return;
+    okR.current[k] = true;
+    delete keyR.current[k];
+    OWAC(o, k);
+    setSub((s) => {
+      const n = { ...s };
+      delete n[k];
+      return n;
+    });
+    setFl((s) => {
+      const cu = s[k];
+      if (op && op.a && cu && (cu.a !== op.a || cu.r !== op.r)) return s;
+      const n = { ...s };
+      delete n[k];
+      return n;
+    });
+    setOpen((p) => (p === k ? null : p));
+    setTick((x) => x + 1);
+  };
+  function keyFor(k, fa, fr) {
+    const pre = "d" + owDhHash(owDhFs(fa) + "#" + owDhFs(fr) + "#" + k),
+      all = ((px[k] || {}).all || []).filter(
+        (x) => String(x.submission_key || "").indexOf(pre + "-") === 0,
+      ),
+      openOne = all.find((x) => x.status === "checking");
+    return openOne ? openOne.submission_key : pre + "-" + all.length;
+  }
+  const owOutOf = (st) =>
+    st === "verified" || st === "approved"
+      ? "verified"
+      : st === "rejected" || st === "unsupported"
+        ? "rejected"
+        : st === "pending_review" || st === "checking" || st === "needs_review"
+          ? "pending"
+          : "";
+  async function readBack() {
+    let r = await load();
+    if (r === "stale") r = await load();
+    return r;
+  }
+  async function finishCall(k, key, op) {
+    let res;
+    try {
+      res = await OWSB.functions.invoke("ride-platform-verify", {
+        body: {
+          platform: k,
+          submission_key: key,
+          account_path: o + "/" + k + "/" + key + "-a.jpg",
+          rating_path: o + "/" + k + "/" + key + "-r.jpg",
+        },
+      });
+    } catch (x) {
+      res = { error: x };
+    }
+    if (!res.error && res.data && res.data.status) {
+      let ty = owOutOf(res.data.status);
+      const rb = await readBack();
+      if (rb === "ok") {
+        const row = ((pref.current[k] || {}).all || []).find(
+          (x) => x.submission_key === key,
+        );
+        if (row && owOutOf(row.status)) ty = owOutOf(row.status);
+      }
+      if (!ty) ty = "unknown";
+      if (ty === "unknown") {
+        setErr(
+          k,
+          T(
+            "We couldn't confirm what happened. Your pictures are saved. Press Submit again. Nothing is sent twice.",
+            "No pudimos confirmar qué pasó. Sus fotos están guardadas. Oprima Enviar de nuevo. Nada se envía dos veces.",
+          ),
+        );
+        return { t: "unknown" };
+      }
+      OWAC(o, k, key);
+      done(k, op);
+      return { t: ty };
+    }
+    let st = 0,
+      bd = null;
+    try {
+      st = res.error && res.error.context && res.error.context.status;
+      bd = res.error && res.error.context && (await res.error.context.json());
+    } catch {}
+    const er = bd && bd.error;
+    if (st === 429 || er === "too_many_attempts") {
+      setErr(
+        k,
+        T(
+          "You've tried five times today. Try again tomorrow.",
+          "Ya lo intentó cinco veces hoy. Intente de nuevo mañana.",
+        ),
+      );
+      return { t: "blocked" };
+    } else if (st === 409 || er === "already_open") {
+      setErr(
+        k,
+        T(
+          "We're already checking your screens.",
+          "Ya estamos revisando sus pantallas.",
+        ),
+      );
+      setTick((x) => x + 1);
+      return { t: "blocked" };
+    } else if (st === 403 || er === "not_driver") {
+      setErr(k, T("Add your car first.", "Primero agregue su carro."));
+      return { t: "blocked" };
+    }
+    const rb = await readBack();
+    if (rb === "ok") {
+      const row = ((pref.current[k] || {}).all || []).find(
+        (x) => x.submission_key === key,
+      );
+      if (row) {
+        const ty2 = owOutOf(row.status);
+        if (!ty2) {
+          setErr(
+            k,
+            T(
+              "We couldn't confirm what happened. Your pictures are saved. Press Submit again. Nothing is sent twice.",
+              "No pudimos confirmar qué pasó. Sus fotos están guardadas. Oprima Enviar de nuevo. Nada se envía dos veces.",
+            ),
+          );
+          return { t: "unknown" };
+        }
+        OWAC(o, k, key);
+        done(k, op);
+        return { t: ty2 };
+      }
+      setErr(
+        k,
+        T(
+          "It did not go through. Your pictures are saved. Press Submit again.",
+          "No se envió. Sus fotos están guardadas. Oprima Enviar de nuevo.",
+        ),
+      );
+      return { t: "notsent" };
+    }
+    setErr(
+      k,
+      T(
+        "We couldn't confirm it went through. It may have. Your pictures are saved. Press Submit again. Nothing is sent twice.",
+        "No pudimos confirmar que se envió. Puede que sí. Sus fotos están guardadas. Oprima Enviar de nuevo. Nada se envía dos veces.",
+      ),
+    );
+    return { t: "unknown" };
+  }
+  async function send(k, op, pf) {
+    const f = pf || fl[k] || {};
+    if (!f.a || !f.r || sinf.current[k]) return { t: "skip" };
+    sinf.current[k] = true;
+    setSub((s) => ({ ...s, [k]: { busy: true } }));
+    const sg = op && op.sg ? op.sg : owDhFs(f.a) + "#" + owDhFs(f.r),
+      kk = keyR.current[k];
+    let key = kk && kk.sig === sg ? kk.key : "";
+    if (!key) {
+      /* the unresolved attempt lives in this platform's draft record: it survives reload and is the same in every tab */
+      const sa = await OWAG(o, k);
+      key = sa.ok && sa.att && sa.att.sig === sg ? sa.att.key : keyFor(k, f.a, f.r);
+    }
+    /* the revision is the one captured with the displayed files when the press began (not the stale memo) */
+    const pk2 = await OWAS(o, k, { sig: sg, key: key, rev: op && typeof op.rv === "string" ? op.rv : OWRV(o, k) });
+    if (pk2.s !== "committed" && pk2.s !== "existing") {
+      /* nothing is uploaded or submitted unless this attempt is safely stored first, so a reload can never start a second one */
+      setErr(
+        k,
+        pk2.s === "nodraft" || pk2.s === "stale"
+          ? T(
+              "Your saved pictures changed. Nothing was sent. Check them and press Submit again.",
+              "Sus fotos guardadas cambiaron. No se envió nada. Revíselas y oprima Enviar de nuevo.",
+            )
+          : T(
+              "We couldn't save this send safely on your phone. Nothing was sent. Press Submit again.",
+              "No pudimos guardar este envío de forma segura en su teléfono. No se envió nada. Oprima Enviar de nuevo.",
+            ),
+      );
+      sinf.current[k] = false;
+      outR.current[k] = { t: "notsent" };
+      /* refresh the visible snapshot from the stored draft so the retry uses what is really saved */
+      if (pk2.s === "stale") {
+        try {
+          await pull(o, k);
+        } catch {}
+      }
+      return outR.current[k];
+    }
+    key = pk2.key;
+    keyR.current[k] = { sig: sg, key: key };
+    const pa = o + "/" + k + "/" + key + "-a.jpg",
+      pr = o + "/" + k + "/" + key + "-r.jpg";
+    let stage = 0;
+    try {
+      const A = await owDhImg(f.a),
+        R = await owDhImg(f.r);
+      for (const [p, b] of [
+        [pa, A],
+        [pr, R],
+      ]) {
+        const up = await OWSB.storage
+          .from("ride-platform-proofs")
+          .upload(p, b, { contentType: "image/jpeg", upsert: false });
+        if (
+          up.error &&
+          !/duplicate|already exists|exists/i.test(
+            String(up.error.message || "") +
+              String(up.error.statusCode || "") +
+              String(up.error.error || ""),
+          )
+        )
+          throw new Error("up");
+        stage++;
+      }
+    } catch {
+      setErr(
+        k,
+        stage >= 1
+          ? T(
+              "The first picture is saved, but the second didn't upload. Nothing was submitted yet. Press Submit to finish.",
+              "La primera foto está guardada, pero la segunda no subió. Aún no se envió nada. Oprima Enviar para terminar.",
+            )
+          : T(
+              "We couldn't upload the pictures. Nothing was submitted. Try again.",
+              "No pudimos subir las fotos. No se envió nada. Intente de nuevo.",
+            ),
+      );
+      sinf.current[k] = false;
+      outR.current[k] = { t: "notsent" };
+      return outR.current[k];
+    }
+    const oc = await finishCall(k, key, op);
+    sinf.current[k] = false;
+    outR.current[k] = oc;
+    setSub((s) =>
+      s[k] && s[k].busy
+        ? (() => {
+            const n = { ...s };
+            delete n[k];
+            return n;
+          })()
+        : s,
+    );
+    return oc;
+  }
+  async function resume(k, key) {
+    if (sinf.current[k] || opR.current || inf.current) return;
+    const op = { id: ++opSeq.current, k: k, uid: o };
+    opR.current = op;
+    setOpK(k);
+    sinf.current[k] = true;
+    setSub((s) => ({ ...s, [k]: { busy: true } }));
+    try {
+      await finishCall(k, key, op);
+    } finally {
+      sinf.current[k] = false;
+      if (opR.current === op) {
+        opR.current = null;
+        setOpK(null);
+      }
+    }
+    setSub((s) =>
+      s[k] && s[k].busy
+        ? (() => {
+            const n = { ...s };
+            delete n[k];
+            return n;
+          })()
+        : s,
+    );
+  }
+  async function sendPackage(k) {
+    if (opR.current || inf.current || sinf.current[k]) return;
+    const f0 = fl[k] || {};
+    if (!f0.a || !f0.r) return;
+    const op = { id: ++opSeq.current, k: k, uid: o, ds: ds, a: f0.a, r: f0.r, rv: revR.current[k] || "", sg: owDhFs(f0.a) + "#" + owDhFs(f0.r) };
+    opR.current = op;
+    setOpK(k);
+    try {
+      if (op.ds !== (og && og.since)) {
+        const okS = await saveSince(op.ds);
+        if (!okS) return;
+        if (
+          opR.current !== op ||
+          !alive.current ||
+          uidR.current !== op.uid ||
+          openR.current !== k
+        )
+          return;
+      }
+      await send(k, op, { a: op.a, r: op.r });
+    } finally {
+      if (opR.current === op) {
+        opR.current = null;
+        setOpK(null);
+      }
+    }
+  }
+  async function sendDraft(k) {
+    okR.current[k] = false;
+    outR.current[k] = null;
+    const f0 = flR.current[k] || {};
+    if (!f0.a || !f0.r) return { t: "skip" };
+    if (opR.current || inf.current || sinf.current[k]) return { t: "skip" };
+    const op = {
+      id: ++opSeq.current,
+      k: k,
+      uid: o,
+      ds: dsR.current,
+      a: f0.a,
+      r: f0.r,
+      rv: revR.current[k] || "",
+      sg: owDhFs(f0.a) + "#" + owDhFs(f0.r),
+    };
+    opR.current = op;
+    setOpK(k);
+    try {
+      if (op.ds !== (og && og.since)) {
+        const okS = await saveSince(op.ds);
+        if (!okS) return { t: "skip" };
+        if (opR.current !== op || !alive.current || uidR.current !== op.uid)
+          return { t: "skip" };
+      }
+      outR.current[k] = await send(k, op, { a: op.a, r: op.r });
+    } finally {
+      if (opR.current === op) {
+        opR.current = null;
+        setOpK(null);
+      }
+    }
+    return outR.current[k] || { t: "unknown" };
+  }
+  selfR.current = { sendDraft: sendDraft };
+  l.useEffect(() => {
+    const rdy = OWPL.filter(([k]) => {
+        const f = fl[k] || {},
+          p = (px[k] || {}).p;
+        return f.a && f.r && !(p && owDhOpen(p.status));
+      }),
+      bk = rdy.map((x) => x[0]).join(",") + "/" + OWPL.filter(([k]) => { const c = px[k] || {}; return !!c.v || !!(c.p && owDhOpen(c.p.status)); }).length;
+    const sigs = {};
+    rdy.forEach(([k]) => {
+      const f = fl[k] || {};
+      sigs[k] = owDhFs(f.a) + "#" + owDhFs(f.r);
+    });
+    OWRS("apps", {
+      sig:
+        bk +
+        "|" +
+        (opK || "") +
+        "|" +
+        (busy ? 1 : 0) +
+        "|" +
+        ls +
+        "|" +
+        hyd +
+        "|" +
+        (o || "") +
+        "|" +
+        (vidP || "") +
+        "|" +
+        Object.keys(sigs)
+          .map((k) => k + sigs[k])
+          .join("~"),
+      uid: o,
+      vid: vidP,
+      hyd: hyd,
+      ls: ls,
+      settled: hyd === "ready" && ls === "ready",
+      ready: rdy,
+      sigs: sigs,
+      rev: (k) => revR.current[k] || "",
+      busy: !!opK || busy,
+      sent: OWPL.filter(([k]) => {
+        const c = px[k] || {};
+        return !!c.v || !!(c.p && owDhOpen(c.p.status));
+      }).length,
+      send: (k) => selfR.current.sendDraft(k),
+      retryHyd: () => setHk((x) => x + 1),
+    });
+  });
+  l.useEffect(
+    () => () => {
+      OWRS("apps", null);
+    },
+    [],
+  );
+  const hd = a.jsx("h2", {
+    className: "text-[15px] font-extrabold",
+    children: T("Driving history", "Historial de manejo"),
+  });
+  if (ls === "loading") return null;
+  if (ls === "error")
+    return a.jsxs("section", {
+      className: "card mt-3 !p-4",
+      "data-ow": "ride-driver-extras",
+      role: "alert",
+      children: [
+        hd,
+        a.jsx("p", {
+          className: "mt-1 text-[13px] leading-snug",
+          children: T(
+            "We couldn't load these details, so nothing can be saved yet.",
+            "No pudimos cargar estos datos, así que aún no se puede guardar.",
+          ),
+        }),
+        a.jsx("button", {
+          type: "button",
+          "data-ow": "driver-extras-retry",
+          onClick: () => setTick((x) => x + 1),
+          className: "btn-secondary mt-3 min-h-[44px] w-full",
+          children: T("Try again", "Intentar de nuevo"),
+        }),
+      ],
+    });
+  return a.jsxs("section", {
+    className: "card mt-3 !p-4",
+    "data-ow": "ride-driver-extras",
+    children: [
+      hd,
+      a.jsx("p", {
+        className: "mt-1 text-[13px] leading-snug opacity-70",
+        children: T(
+          "Riders see ratings we verified from your screenshots. You can't type a rating.",
+          "Los pasajeros ven calificaciones que verificamos con sus capturas. No se puede escribir una calificación.",
+        ),
+      }),
+      a.jsxs("label", {
+        className: "mt-3 block text-[13px] font-bold",
+        children: [
+          T("Driving since", "Maneja desde"),
+          a.jsx(OWD, {
+            lang: e,
+            dataOw: "driving-since",
+            disabled: busy || !!opK,
+            value: ds,
+            min: "1950-01-01",
+            max: "today",
+            clearable: !0,
+            title: T("Driving since", "Maneja desde"),
+            onChange: (v) => {
+              dsT.current = true;
+              setDs(v);
+            },
+          }),
+        ],
+      }),
+      ds !== (og && og.since) &&
+        a.jsx("button", {
+          type: "button",
+          disabled: busy || ls !== "ready" || !!opK,
+          onClick: () => void saveSince(),
+          "aria-busy": busy,
+          "data-ow": "driver-extras-save",
+          className: "btn-primary mt-3 min-h-[44px] w-full disabled:opacity-50",
+          children: busy
+            ? T("Saving…", "Guardando…")
+            : T("Save date", "Guardar fecha"),
+        }),
+      msg &&
+        a.jsx("p", {
+          role: msg.ok ? "status" : "alert",
+          className:
+            "mt-3 text-sm font-bold " +
+            (msg.ok ? "" : "text-rose-600 dark:text-rose-300"),
+          children: msg.t,
+        }),
+      a.jsx("h3", {
+        className: "mt-4 text-[14px] font-extrabold",
+        children: T("Ride apps", "Apps de viajes"),
+      }),
+      OWPL.map(([k, n]) => {
+        const c = px[k] || {},
+          v = c.v,
+          p = c.p,
+          wait = p && owDhOpen(p.status),
+          stale =
+            p &&
+            p.status === "checking" &&
+            Date.now() - Date.parse(p.updated_at || p.created_at) > 15e4,
+          rej =
+            p &&
+            p.status === "rejected" &&
+            (!v || Date.parse(p.created_at) > Date.parse(v.verified_at || 0)),
+          sb = sub[k] || {},
+          f = fl[k] || {},
+          isOpen = open === k && !wait,
+          gb = busy || !!opK,
+          zb = !!sb.busy || gb;
+        const why =
+          rej && p.reason_code && OWDH_WHY[p.reason_code]
+            ? T(OWDH_WHY[p.reason_code][0], OWDH_WHY[p.reason_code][1])
+            : rej
+              ? T(
+                  "We couldn't confirm these screens. Try again with clearer ones.",
+                  "No pudimos confirmar estas pantallas. Intente de nuevo con unas más claras.",
+                )
+              : null;
+        return a.jsxs(
+          "div",
+          {
+            className: "mt-1.5 rounded-xl border px-3 py-1.5 ow-edge",
+            "data-ow": "platform-" + k,
+            "data-state": v
+              ? "verified"
+              : wait
+                ? "pending"
+                : rej
+                  ? "rejected"
+                  : "none",
+            "data-recheck": v && wait ? "1" : "0",
+            children: [
+              a.jsxs("div", {
+                className:
+                  "flex min-h-[44px] items-center gap-3 text-[14px] font-bold",
+                children: [
+                  a.jsx("span", { children: n }),
+                  !wait && !isOpen && !(f.a && f.r)
+                    ? a.jsx("button", {
+                        type: "button",
+                        "data-ow": "proof-open-" + k,
+                        disabled: gb,
+                        onClick: () => {
+                          snapR.current[k] = fl[k] || null;
+                          setOpen(k);
+                        },
+                        className:
+                          "ow-tap ml-auto min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-3 text-[13px] font-bold text-teal-deep disabled:opacity-50 dark:text-teal",
+                        style: {
+                          background: "rgba(20,184,166,.18)",
+                          border: "1px solid rgba(20,184,166,.42)",
+                        },
+                        children: v
+                          ? T("Update my rating", "Actualizar mi calificación")
+                          : T("Add my screenshots", "Agregar mis capturas"),
+                      })
+                    : a.jsx("span", {
+                        className:
+                          "ml-auto rounded-full px-2.5 py-0.5 text-right text-[11.5px] font-bold " +
+                          (v || wait || (f.a && f.r) ? "bg-teal/15 text-teal-deep dark:text-teal" : ""),
+                        children: v
+                          ? T("Verified", "Verificado")
+                          : wait
+                            ? T("Sent", "Enviado")
+                            : f.a && f.r
+                              ? T("Added", "Agregado")
+                              : "",
+                      }),
+                ],
+              }),
+              pf[k] &&
+                a.jsxs("div", {
+                  role: "alert",
+                  "data-ow": "proof-persist-err-" + k,
+                  className: "mt-1 rounded-xl bg-amber-500/10 p-3 text-[13px] font-semibold leading-snug",
+                  children: [
+                    pf[k].t === "del"
+                      ? T(
+                          "We couldn't remove the saved copy of these screenshots. It may come back after you reload.",
+                          "No pudimos quitar la copia guardada de estas capturas. Puede volver a aparecer al recargar.",
+                        )
+                      : T(
+                          "We couldn't save these screenshots on this phone. If you close or reload this page you will need to add them again.",
+                          "No pudimos guardar estas capturas en este teléfono. Si cierra o recarga esta página tendrá que agregarlas de nuevo.",
+                        ),
+                    a.jsx("button", {
+                      type: "button",
+                      "data-ow": "proof-persist-retry-" + k,
+                      disabled: zb,
+                      onClick: () => retryPf(k),
+                      className:
+                        "ow-tap ow-edge mt-2 min-h-[44px] w-full rounded-xl border text-[14px] font-bold disabled:opacity-50",
+                      children: T("Try saving again", "Intentar guardar de nuevo"),
+                    }),
+                  ],
+                }),
+              v &&
+                a.jsx("p", {
+                  className: "text-[13px] leading-snug",
+                  "data-ow": "platform-" + k + "-facts",
+                  children: [
+                    owDhNum(v.rating, loc) + " ★",
+                    v.trips != null
+                      ? owDhNum(v.trips, loc) + " " + T("trips", "viajes")
+                      : null,
+                    v.member_since
+                      ? T("since ", "desde ") +
+                        String(v.member_since).slice(0, 4)
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
+                }),
+              wait &&
+                p.status !== "pending_review" &&
+                a.jsx("p", {
+                  className: "text-[13px] leading-snug opacity-80",
+                  "data-ow": "platform-" + k + "-wait",
+                  children:
+                    p.status === "pending_review"
+                      ? T(
+                          "A person on our team is reviewing your screens. This updates here by itself.",
+                          "Una persona de nuestro equipo está revisando sus pantallas. Esto se actualiza solo.",
+                        )
+                      : stale
+                        ? T(
+                            "This check didn't finish.",
+                            "Esta revisión no terminó.",
+                          )
+                        : T(
+                            "We're receiving your screens. This updates here by itself.",
+                            "Estamos recibiendo sus pantallas. Esto se actualiza solo.",
+                          ),
+                }),
+              stale &&
+                a.jsx("button", {
+                  type: "button",
+                  "data-ow": "proof-resume-" + k,
+                  disabled: zb,
+                  onClick: () => void resume(k, p.submission_key),
+                  className: "btn-secondary mt-2 min-h-[44px] w-full",
+                  children: sb.busy
+                    ? T("Checking…", "Revisando…")
+                    : T("Try again", "Intentar de nuevo"),
+                }),
+              stale &&
+                sb.err &&
+                a.jsx("p", {
+                  role: "alert",
+                  className:
+                    "mt-2 text-[13px] font-bold text-rose-600 dark:text-rose-300",
+                  children: sb.err,
+                }),
+              why &&
+                a.jsx("p", {
+                  role: "alert",
+                  "data-ow": "platform-" + k + "-why",
+                  className:
+                    "mt-1 text-[13px] leading-snug text-rose-600 dark:text-rose-300",
+                  children: why,
+                }),
+              !wait &&
+                !isOpen &&
+                f.a &&
+                f.r &&
+                a.jsxs("div", {
+                  "data-ow": "proof-added-" + k,
+                  className: "mt-2 rounded-xl bg-teal/10 p-3",
+                  style: { border: "1px solid rgba(20,184,166,.22)" },
+                  children: [
+                    a.jsx("p", {
+                      role: "status",
+                      className: "text-[13px] font-bold",
+                      children: T(
+                        "Added · 2 screenshots",
+                        "Agregadas · 2 capturas",
+                      ),
+                    }),
+                    a.jsx("p", {
+                      className: "mt-0.5 text-[12px] leading-snug opacity-70",
+                      children: T(
+                        "They go with your application when you submit it below.",
+                        "Van con su solicitud cuando la envíe abajo.",
+                      ),
+                    }),
+                    sb.err &&
+                      a.jsx("p", {
+                        role: "alert",
+                        "data-ow": "proof-err-" + k,
+                        className:
+                          "mt-2 text-[13px] font-bold text-rose-600 dark:text-rose-300",
+                        children: sb.err,
+                      }),
+                    a.jsxs("div", {
+                      className: "mt-2 grid grid-cols-2 gap-2",
+                      children: [
+                        a.jsx("button", {
+                          type: "button",
+                          "data-ow": "proof-change-" + k,
+                          disabled: gb,
+                          onClick: () => {
+                            snapR.current[k] = fl[k] || null;
+                            setOpen(k);
+                          },
+                          className: "ow-tap ow-edge min-h-[44px] rounded-xl border text-[14px] font-bold",
+                          children: T("Change", "Cambiar"),
+                        }),
+                        a.jsx("button", {
+                          type: "button",
+                          "data-ow": "proof-remove-" + k,
+                          disabled: gb,
+                          onClick: () => {
+                            setFl((s) => {
+                              const n = { ...s };
+                              delete n[k];
+                              return n;
+                            });
+                            setSub((s) => {
+                              const n = { ...s };
+                              delete n[k];
+                              return n;
+                            });
+                          },
+                          className: "ow-tap ow-edge min-h-[44px] rounded-xl border text-[14px] font-bold",
+                          children: T("Remove", "Quitar"),
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+              isOpen &&
+                a.jsxs("div", {
+                  className: "mt-2",
+                  "data-ow": "proof-form-" + k,
+                  children: [
+                    a.jsx("style", {
+                      children:
+                        ".ow-file-pill:focus-within{outline:2px solid #14B8A6;outline-offset:2px}.ow-ra-add{background:#0F766E;color:#fff;border:0;box-shadow:0 1px 2px rgba(15,118,110,.35)}.dark .ow-ra-add{background:#14B8A6;color:#0B0F1A}.ow-ra-add:disabled{opacity:.5}",
+                    }),
+                    a.jsx("p", {
+                      className: "text-[12.5px] leading-snug opacity-75",
+                      children: T(
+                        "Add 2 screenshots from the " + n + " driver app.",
+                        "Agregue 2 capturas de la app de conductor de " + n + ".",
+                      ),
+                    }),
+                    [
+                      [
+                        "a",
+                        T(
+                          "1. Account screen (shows your name)",
+                          "1. Pantalla de cuenta (muestra su nombre)",
+                        ),
+                      ],
+                      [
+                        "r",
+                        T(
+                          "2. Rating screen (rating, trips, since when)",
+                          "2. Pantalla de calificación (nota, viajes, desde cuándo)",
+                        ),
+                      ],
+                    ].map(([w, lb]) =>
+                      a.jsxs(
+                        "label",
+                        {
+                          className: "mt-5 block text-[13px] font-bold",
+                          children: [
+                            a.jsx("span", {
+                              className: "block leading-snug",
+                              children: lb,
+                            }),
+                            a.jsxs("span", {
+                              className: "ow-file-pill ow-edge ow-tap",
+                              style: {
+                                position: "relative",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                marginTop: 10,
+                                minHeight: 40,
+                                padding: "0 18px",
+                                border: "1.5px solid rgba(20,184,166,.7)",
+                                background: "rgba(20,184,166,.10)",
+                                borderRadius: 9999,
+                                fontSize: 13,
+                                fontWeight: 700,
+                                cursor: zb ? "default" : "pointer",
+                                opacity: zb ? 0.6 : 1,
+                              },
+                              children: [
+                                a.jsx("input", {
+                                  type: "file",
+                                  accept: "image/jpeg,image/png,image/webp",
+                                  "data-ow": "proof-file-" + w + "-" + k,
+                                  disabled: zb,
+                                  onChange: (r) => {
+                                    const g =
+                                      r.target.files && r.target.files[0];
+                                    setFl((s) => ({
+                                      ...s,
+                                      [k]: { ...(s[k] || {}), [w]: g || null },
+                                    }));
+                                    setSub((s) => {
+                                      const x = { ...s };
+                                      delete x[k];
+                                      return x;
+                                    });
+                                  },
+                                  style: {
+                                    position: "absolute",
+                                    width: 1,
+                                    height: 1,
+                                    opacity: 0,
+                                    overflow: "hidden",
+                                    clipPath: "inset(50%)",
+                                  },
+                                }),
+                                f[w]
+                                  ? T("Change file", "Cambiar archivo")
+                                  : T("Choose file", "Elegir archivo"),
+                              ],
+                            }),
+                            f[w] &&
+                              a.jsx("span", {
+                                className:
+                                  "mt-2 block truncate text-[12px] font-semibold opacity-70",
+                                children: f[w].name,
+                              }),
+                          ],
+                        },
+                        w,
+                      ),
+                    ),
+                    !stale &&
+                      sb.err &&
+                      a.jsx("p", {
+                        role: "alert",
+                        "data-ow": "proof-err-" + k,
+                        className:
+                          "mt-2 text-[13px] font-bold text-rose-600 dark:text-rose-300",
+                        children: sb.err,
+                      }),
+                    a.jsxs("div", {
+                      style: { display: "flex", flexDirection: "column-reverse", gap: 8, marginTop: 18 },
+                      children: [
+                        a.jsx("button", {
+                          type: "button",
+                          disabled: zb,
+                          onClick: () => {
+                            if (opR.current) return;
+                            setFl((s) => {
+                              const n = { ...s };
+                              snapR.current[k]
+                                ? (n[k] = snapR.current[k])
+                                : delete n[k];
+                              return n;
+                            });
+                            setOpen(null);
+                            setSub((s) => {
+                              const x = { ...s };
+                              delete x[k];
+                              return x;
+                            });
+                          },
+                          className: "btn-secondary min-h-[44px]",
+                          children: T("Cancel", "Cancelar"),
+                        }),
+                        a.jsx("button", {
+                          type: "button",
+                          "data-ow": "proof-add-" + k,
+                          disabled: !f.a || !f.r || zb,
+                          onClick: () => {
+                            if (opR.current) return;
+                            setOpen(null);
+                          },
+                          className:
+                            "ow-ra-add ow-tap min-h-[44px] w-full whitespace-nowrap rounded-xl px-4 text-[14px] font-bold disabled:opacity-50",
+                          children: T(
+                            "Add to my application",
+                            "Agregar a mi solicitud",
+                          ),
+                        }),
+                      ],
+                    }),
+                  ],
+                }),
+            ],
+          },
+          k,
+        );
+      }),
+      OWPL.some(([k]) => {
+        const p = (px[k] || {}).p;
+        return !!p && p.status === "pending_review";
+      }) &&
+        a.jsx("p", {
+          role: "status",
+          "data-ow": "platform-review-note",
+          className: "mt-2 text-[13px] leading-snug opacity-80",
+          children: T(
+            "A person on our team is reviewing your screens. This updates here by itself.",
+            "Una persona de nuestro equipo está revisando sus pantallas. Esto se actualiza solo.",
+          ),
+        }),
+    ],
+  });
+}
+const M = 3,
+  Z = 8;
+function X(e, o) {
+  switch (o) {
+    case "not_a_car":
+      return t(
+        e,
+        "We couldn't see a car in these photos.",
+        "No pudimos ver un carro en estas fotos.",
+      );
+    case "edited":
+      return t(
+        e,
+        "These photos look edited. Send photos straight from your camera.",
+        "Estas fotos parecen editadas. Envíe fotos tomadas directamente con su cámara.",
+      );
+    case "same_photo":
+      return t(
+        e,
+        "Some photos are the same. Take each one from a different side.",
+        "Algunas fotos son iguales. Tome cada una desde un lado distinto.",
+      );
+    case "make_model":
+      return t(
+        e,
+        "The car in the photos doesn't look like the make and model above.",
+        "El carro de las fotos no parece de la marca y el modelo de arriba.",
+      );
+    case "colour":
+      return t(
+        e,
+        "The color in the photos doesn't match the color above.",
+        "El color de las fotos no coincide con el color de arriba.",
+      );
+    case "plate_not_visible":
+      return t(
+        e,
+        "Add a photo where the plate can be read.",
+        "Agregue una foto donde se pueda leer la placa.",
+      );
+    case "plate_mismatch":
+      return t(
+        e,
+        "The plate in the photos doesn't match the plate above.",
+        "La placa de las fotos no coincide con la placa de arriba.",
+      );
+    case "need_inside_and_outside":
+      return t(
+        e,
+        "Add at least one photo from outside and one of the seats inside.",
+        "Agregue al menos una foto por fuera y una de los asientos por dentro.",
+      );
+    case "too_many_attempts":
+      return t(
+        e,
+        "You've tried five times today. Try again tomorrow.",
+        "Ya lo intentó cinco veces hoy. Intente de nuevo mañana.",
+      );
+    default:
+      return t(
+        e,
+        "We couldn't decide from these photos.",
+        "No pudimos decidir con estas fotos.",
+      );
+  }
+}
+function ee({ car: e, lang: o, onApproved: g, held: owHeld }) {
+  const [c, m] = l.useState(!1),
+    [r, p] = l.useState(() => owPhGet(e.id, "o")),
+    [i, v] = l.useState(null),
+    [x, d] = l.useState(!1),
+    [N, h] = l.useState(null),
+    [owIn, owSetIn] = l.useState(() => owPhGet(e.id, "i")),
+    [owRv, owSetRv] = l.useState(!1),
+    owW = l.useRef(0),
+    owA = l.useRef(0),
+    [owUnk, owSetUnk] = l.useState(!1),
+    [owCf, owSetCf] = l.useState(!1),
+    owEl = l.useRef(!1),
+    owRes = l.useRef(null),
+    owHR = l.useRef(!1),
+    [owPd, owSetPd] = l.useState(() => owPendGet(e.id));
+  owHR.current = !!owHeld;
+  const owRdy =
+      !x && !owRv && !owUnk && !owHeld && !owPd && owCf && r.length >= M && owIn.length >= M,
+    owRvw = (i == null ? void 0 : i.status) === "needs_review";
+  l.useEffect(() => {
+    owPhSet(e.id, r, owIn);
+  }, [r, owIn]);
+  l.useEffect(() => {
+    OWRS("car", {
+      /* the ordered photo identities and the vehicle/owner are part of what was authorized, not just the counts */
+      sig: [
+        owRdy,
+        x,
+        owRvw,
+        !!owPd,
+        owUnk || !!owHeld,
+        owRv,
+        r.length,
+        owIn.length,
+        e.id,
+        e.owner_id || "",
+        r.map(String).join(","),
+        owIn.map(String).join(","),
+      ].join("|"),
+      vid: e.id,
+      ready: owRdy,
+      busy: x || owRv,
+      review: owRvw,
+      pend: !!owPd,
+      unk: owUnk || !!owHeld,
+      out: r.length,
+      ins: owIn.length,
+      send: async () => {
+        owRes.current = null;
+        await w();
+        return owRes.current;
+      },
+    });
+  });
+  l.useEffect(
+    () => () => {
+      OWRS("car", null);
+    },
+    [],
+  );
+  if (
+    (l.useEffect(() => {
+      const s = document.querySelector('[data-ow="ride-car-photos"]');
+      if (!s) return;
+      const ok = owEl.current;
+      s.querySelectorAll('input[type="file"]').forEach((i) => {
+        ok
+          ? i.getAttribute("data-ow-g") === "1" &&
+            (i.removeAttribute("data-ow-g"),
+            (() => {
+              const k = Object.keys(i).find(
+                  (x) => x.indexOf("__reactProps$") === 0,
+                ),
+                d = k ? !!i[k].disabled : !0;
+              ((i.disabled = d), i.removeAttribute("aria-disabled"));
+            })())
+          : ((i.disabled = !0),
+            i.setAttribute("aria-disabled", "true"),
+            i.setAttribute("data-ow-g", "1"));
+      });
+    }),
+    l.useEffect(() => {
+      const s = document.querySelector('[data-ow=\"ride-car-photos\"]');
+      if (!s || typeof MutationObserver !== "function") return;
+      const fx = () => {
+        owEl.current ||
+          s.querySelectorAll('input[type=\"file\"]').forEach((i) => {
+            (i.disabled || (i.disabled = !0),
+              i.setAttribute("aria-disabled", "true"),
+              i.setAttribute("data-ow-g", "1"));
+          });
+      };
+      const mo = new MutationObserver(fx);
+      mo.observe(s, {
+        subtree: !0,
+        childList: !0,
+        attributes: !0,
+        attributeFilter: ["disabled"],
+      });
+      fx();
+      return () => mo.disconnect();
+    }),
+    l.useEffect(() => {
+      let u = !0;
+      return (
+        J().then((j) => {
+          u && m(j);
+        }),
+        () => {
+          u = !1;
+        }
+      );
+    }, []),
+    l.useEffect(() => {
+      if (!c) return;
+      let u = !0;
+      owSetCf(!1);
+      const t0 = ++owW.current;
+      return (
+        owRdT(e.id).then(
+          (j) => {
+            u && owGot(t0, j);
+          },
+          () => {
+            u && owA.current === 0 && owSetUnk(!0);
+          },
+        ),
+        () => {
+          u = !1;
+        }
+      );
+    }, [c, e.id]),
+    !c)
+  )
+    return null;
+  function owGot(n, j) {
+    if (n > owA.current) {
+      owA.current = n;
+      const pn = owPendGet(e.id);
+      if (pn && !(j && j.id && j.id !== pn.prev)) {
+        owSetPd(pn);
+        owSetUnk(!1);
+        owSetCf(!0);
+        return;
+      }
+      pn &&
+        (owPendSet(e.id, null), owSetPd(null), (owSub = { sig: "", key: "" }));
+      v(j);
+      owSetUnk(!1);
+      owSetCf(!0);
+      j &&
+        (j.status === "needs_review" || j.status === "rejected") &&
+        (p([]), owSetIn([]));
+      pn && j && j.status === "approved" && g();
+    }
+  }
+  function owGd() {
+    return owEl.current === !0;
+  }
+  function owBlk(e) {
+    owGd() || (e.stopPropagation(), e.preventDefault());
+  }
+  /* a photo list change is applied only while the section is open for THIS car right now (an upload that finished during a hold is dropped) */
+  const owGp = (f) => (nv) => {
+    if (owEl.current === !0) f(nv);
+  };
+  function owChk() {
+    const n = ++owW.current;
+    (owSetRv(!0),
+      h(null),
+      owRdT(e.id)
+        .then(
+          (j) => owGot(n, j),
+          () => {
+            owPendGet(e.id)
+              ? h(
+                  t(
+                    o,
+                    "Still can't reach the check. Try again in a moment.",
+                    "Aún no se puede conectar con la revisión. Intente de nuevo en un momento.",
+                  ),
+                )
+              : owA.current === 0 && owSetUnk(!0);
+          },
+        )
+        .then(() => owSetRv(!1)));
+  }
+  async function w(pr) {
+    const rs = pr && pr.key ? pr : null;
+    if (
+      rs
+        ? x || owRv || owHR.current
+        : !owGd() ||
+          x ||
+          owRv ||
+          owUnk ||
+          owHR.current ||
+          owPd ||
+          !owCf ||
+          r.length < M ||
+          owIn.length < M
+    )
+      return;
+    const ph = rs ? rs.ph : r.concat(owIn),
+      out = rs ? rs.out : r.length,
+      key = rs ? rs.key : owKey(ph.join("|") + "#" + out),
+      rec = rs || {
+        key,
+        ph,
+        out,
+        prev: i ? i.id || i.check_id || null : null,
+        since: Date.now(),
+      },
+      MS = t(
+        o,
+        "The check isn't answering right now. Try again in a moment.",
+        "La revisión no responde en este momento. Intente de nuevo en un momento.",
+      );
+    (owRes.current = null, d(!0), h(null));
+    owPendSet(e.id, rec);
+    owSetPd(rec);
+    try {
+      const u = await owCheck(ph, out, key);
+      owRes.current = { ok: u.status !== "error", status: u.status };
+      owPendSet(e.id, null);
+      owSetPd(null);
+      owA.current = ++owW.current;
+      owSetUnk(!1);
+      owSetCf(!0);
+      v(u);
+      (u.status === "needs_review" ||
+        (u.status === "rejected" && u.reason !== "too_many_attempts")) &&
+        (p([]), owSetIn([]));
+      u.status === "approved" ? g() : u.status === "error" && h(MS);
+    } catch (er) {
+      if (er && er.definite) {
+        owPendSet(e.id, null);
+        owSetPd(null);
+        h(MS);
+      } else {
+        h(MS);
+        owSetRv(!0);
+        const t1 = ++owW.current;
+        owRdT(e.id)
+          .then(
+            (j) => owGot(t1, j),
+            () => {},
+          )
+          .then(() => owSetRv(!1));
+      }
+    } finally {
+      d(!1);
+    }
+  }
+  const y = (i == null ? void 0 : i.status) === "needs_review",
+    owOk = owCf && !owUnk && !owHeld && !owRv && !y && !owPd;
+  owEl.current = owOk;
+  const owDk = (el) =>
+    a.jsx("fieldset", {
+      disabled: !owOk,
+      inert: owOk ? void 0 : "",
+      "aria-disabled": !owOk,
+      "aria-busy": !owOk,
+      "data-ow-guard": owOk ? "open" : "closed",
+      className: "m-0 min-w-0 border-0 p-0 disabled:opacity-60",
+      onChangeCapture: owBlk,
+      onInputCapture: owBlk,
+      onClickCapture: owBlk,
+      onDropCapture: owBlk,
+      onPasteCapture: owBlk,
+      onDragOverCapture: owBlk,
+      children: el,
+    });
+  return a.jsxs("section", {
+    className: "card mt-3 !p-4",
+    "data-ow": "ride-car-photos",
+    children: [
+      a.jsx("h2", {
+        className: "text-[15px] font-extrabold",
+        children: t(o, "Get your car approved", "Apruebe su carro"),
+      }),
+      a.jsx("p", {
+        className: "mt-1 text-[13px] leading-snug opacity-70",
+        children: t(
+          o,
+          "Add at least 3 photos of the outside and at least 3 of the inside. More is better, up to 4 each.",
+          "Agregue al menos 3 fotos por fuera y al menos 3 por dentro. Más es mejor, hasta 4 de cada una.",
+        ),
+      }),
+      y &&
+        a.jsx("p", {
+          className:
+            "mt-3 rounded-xl bg-amber-500/10 p-3 text-[13px] font-semibold leading-snug",
+          "aria-live": "polite",
+          children: t(
+            o,
+            "Your photos are with OneRide support. You'll get an alert when your car is approved.",
+            "Sus fotos están con soporte de OneRide. Le llegará un aviso cuando su carro quede aprobado.",
+          ),
+        }),
+      (i == null ? void 0 : i.status) === "rejected" &&
+        a.jsx("p", {
+          role: "alert",
+          className:
+            "mt-3 rounded-xl bg-rose-500/10 p-3 text-[13px] font-semibold leading-snug",
+          children:
+            X(o, i.reason) +
+            " " +
+            t(
+              o,
+              "Add your photos again: 3 outside and 3 inside.",
+              "Agregue sus fotos de nuevo: 3 por fuera y 3 por dentro.",
+            ),
+        }),
+      owUnk &&
+        a.jsxs("div", {
+          role: "status",
+          className:
+            "mt-3 rounded-xl bg-amber-500/10 p-3 text-[13px] font-semibold leading-snug",
+          children: [
+            t(
+              o,
+              "We couldn't confirm the status of your photos. Check again before sending more.",
+              "No pudimos confirmar el estado de sus fotos. Revise de nuevo antes de enviar más.",
+            ),
+            a.jsx("button", {
+              type: "button",
+              onClick: owChk,
+              disabled: owRv,
+              className:
+                "btn-secondary mt-2 min-h-[44px] w-full disabled:opacity-50",
+              children: owRv
+                ? t(o, "Checking…", "Revisando…")
+                : t(o, "Check again", "Revisar de nuevo"),
+            }),
+          ],
+        }),
+      owPd &&
+        a.jsxs("div", {
+          role: "status",
+          "data-ow": "ride-car-pending",
+          className:
+            "mt-3 rounded-xl bg-amber-500/10 p-3 text-[13px] font-semibold leading-snug",
+          children: [
+            t(
+              o,
+              "We sent your photos but didn't get the answer. Check again. If it still isn't there, retry: they won't be counted twice.",
+              "Enviamos sus fotos pero no recibimos la respuesta. Revise de nuevo. Si aún no aparece, reintente: no se contarán dos veces.",
+            ),
+            a.jsxs("div", {
+              className: "mt-2 flex gap-2",
+              children: [
+                a.jsx("button", {
+                  type: "button",
+                  "data-ow": "ride-car-check-again",
+                  onClick: owChk,
+                  disabled: owRv || x,
+                  className:
+                    "btn-secondary min-h-[44px] flex-1 disabled:opacity-50",
+                  children: owRv
+                    ? t(o, "Checking…", "Revisando…")
+                    : t(o, "Check again", "Revisar de nuevo"),
+                }),
+                a.jsx("button", {
+                  type: "button",
+                  "data-ow": "ride-car-retry",
+                  onClick: () => void w(owPd),
+                  disabled: owRv || x,
+                  className:
+                    "btn-primary min-h-[44px] flex-1 disabled:opacity-50",
+                  children: x
+                    ? t(o, "Sending…", "Enviando…")
+                    : t(o, "Retry", "Reintentar"),
+                }),
+              ],
+            }),
+          ],
+        }),
+      !y &&
+        a.jsxs(a.Fragment, {
+          children: [
+            !owOk &&
+              !owUnk &&
+              !owPd &&
+              a.jsx("p", {
+                role: "status",
+                "data-ow": "ride-car-checking",
+                className: "mt-3 text-[13px] font-semibold opacity-70",
+                children: t(o, "Checking photos…", "Revisando fotos…"),
+              }),
+            a.jsxs("div", {
+              className: "mt-3",
+              "data-ow": "ride-car-outside",
+              children: [
+                a.jsx("h3", {
+                  className: "mb-2 text-[14px] font-extrabold",
+                  children:
+                    t(o, "Outside (at least 3)", "Por fuera (al menos 3)") +
+                    " · " +
+                    r.length,
+                }),
+                owDk(
+                  a.jsx(W, {
+                    photos: r,
+                    onChange: owGp(p),
+                    folder: "car",
+                    privateBucket: "ride-vehicle-photos",
+                    lang: o,
+                    max: 4,
+                    emptyHint: t(
+                      o,
+                      "Start with the front, plate showing. Then the back and each side.",
+                      "Empiece por el frente, con la placa visible. Luego atrás y cada lado.",
+                    ),
+                  }),
+                ),
+              ],
+            }),
+            a.jsxs("div", {
+              className: "mt-4",
+              "data-ow": "ride-car-inside",
+              children: [
+                a.jsx("h3", {
+                  className: "mb-2 text-[14px] font-extrabold",
+                  children:
+                    t(o, "Inside (at least 3)", "Por dentro (al menos 3)") +
+                    " · " +
+                    owIn.length,
+                }),
+                owDk(
+                  a.jsx(W, {
+                    photos: owIn,
+                    onChange: owGp(owSetIn),
+                    folder: "car",
+                    privateBucket: "ride-vehicle-photos",
+                    lang: o,
+                    max: 4,
+                    emptyHint: t(
+                      o,
+                      "Front seats, back seats, and the dashboard.",
+                      "Asientos delanteros, asientos de atrás y el tablero.",
+                    ),
+                  }),
+                ),
+              ],
+            }),
+            N &&
+              a.jsx("p", {
+                role: "alert",
+                className:
+                  "mt-2 text-sm font-bold text-rose-600 dark:text-rose-300",
+                children: N,
+              }),
+            a.jsx("p", {
+              role: "status",
+              "data-ow": "ride-car-photos-count",
+              className: "mt-3 text-[13px] font-semibold opacity-80",
+              children:
+                x || owRv
+                  ? t(o, "Checking photos…", "Revisando fotos…")
+                  : r.length >= M && owIn.length >= M
+                    ? t(
+                        o,
+                        "Photos added. Submit them with your application below.",
+                        "Fotos agregadas. Envíelas con su solicitud, abajo.",
+                      )
+                    : t(
+                        o,
+                        "Outside " + Math.min(r.length, M) + " of " + M + " \u00b7 Inside " + Math.min(owIn.length, M) + " of " + M,
+                        "Por fuera " + Math.min(r.length, M) + " de " + M + " \u00b7 Por dentro " + Math.min(owIn.length, M) + " de " + M,
+                      ),
+            }),
+            a.jsx("p", {
+              className: "mt-2 text-[12px] leading-snug opacity-55",
+              children: t(
+                o,
+                "An automatic check compares the photos with the details above. They're private and only used to approve your car.",
+                "Una revisión automática compara las fotos con los datos de arriba. Son privadas y solo se usan para aprobar su carro.",
+              ),
+            }),
+          ],
+        }),
+    ],
+  });
+}
+export { ie as default };
