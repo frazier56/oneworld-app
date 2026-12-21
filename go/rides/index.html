@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es-CO" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FAFAF8">
+<title>OneRide · One World</title>
+<meta name="description" content="OneRide: viajes privados, precio acordado. Descargue la app One World o abra OneRide en el navegador.">
+<link rel="icon" href="/mark-oneride.png">
+<script>
+/* qr1: the flyer QR lands here. Inside the installed app, go straight to OneRide. */
+(function(){try{if(window.Capacitor){try{if(localStorage.getItem("oneworld-lang")==null)localStorage.setItem("oneworld-lang","co")}catch(e){}location.replace("/rides");}}catch(e){}})();
+</script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#FAFAF8;color:#0B0F1A;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:440px;margin:0 auto;padding:20px 20px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:2px;text-decoration:none;color:#0B0F1A}
+.brand img{width:34px;height:auto;display:block}
+.brand b{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.tag{margin:6px 0 0;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:#4A5160}
+.lang{display:flex;border:1px solid #808F9F;border-radius:999px;overflow:hidden;flex:none}
+.lang button{border:0;background:transparent;font:600 13px/1 inherit;font-family:inherit;padding:9px 12px;color:#4A5160;cursor:pointer;min-height:36px}
+.lang button[aria-pressed="true"]{background:#14B8A6;color:#fff}
+.card{margin-top:22px;background:#fff;border:1px solid #DDE3E8;border-radius:20px;padding:22px 20px;box-shadow:0 6px 24px rgba(11,15,26,.06)}
+h1{font-size:24px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+p{margin:0 0 14px;font-size:16px;line-height:1.5;color:#2B3240}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;background:#14B8A6;color:#fff;font-weight:700;font-size:17px;text-decoration:none;padding:12px 16px;text-align:center}
+.btn img{width:22px;height:22px;filter:brightness(0) invert(1)}
+.btn2{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:1.5px solid #808F9F;color:#0B0F1A;font-weight:600;font-size:16px;text-decoration:none;padding:10px 16px;text-align:center;background:#fff}
+.lnk{display:block;text-align:center;margin-top:14px;color:#0D9488;font-weight:600;font-size:15px;text-decoration:underline;padding:6px}
+ol{margin:18px 0 4px;padding:0;list-style:none;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;font-size:15.5px;line-height:1.45;color:#2B3240}
+ol li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:#E6F7F5;color:#0D9488;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.note{font-size:14px;color:#4A5160;margin:14px 0 0}
+.hide{display:none}
+.both .card+.card{margin-top:16px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0D9488;margin:0 0 8px}
+footer{margin-top:26px;text-align:center;font-size:12.5px;color:#6B7280}
+footer a{color:#4A5160}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <a class="brand" href="/rides" data-go="/rides" aria-label="OneRide"><img src="/mark-oneride.png" alt=""><b>neRide</b></a>
+      <div class="tag" data-t="tag"></div>
+    </div>
+    <div class="lang" role="group" aria-label="Idioma / Language">
+      <button type="button" data-lang="co" aria-pressed="true">ES</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <div id="cards">
+    <section class="card" id="android">
+      <div class="kicker hide" data-t="kAndroid"></div>
+      <h1 data-t="aH"></h1>
+      <p data-t="aP"></p>
+      <a class="btn" id="play" href="#"><img src="/brand/stores/android-robot.svg" alt=""><span data-t="aBtn"></span></a>
+      <ol>
+        <li data-t="s1"></li>
+        <li data-t="s2"></li>
+        <li data-t="s3"></li>
+      </ol>
+      <a class="btn2" id="openapp" href="#" data-t="aHave"></a>
+      <a class="lnk" href="/rides" data-go="/rides" data-t="aWeb"></a>
+    </section>
+
+    <section class="card" id="iphone">
+      <div class="kicker hide" data-t="kIphone"></div>
+      <h1 data-t="iH"></h1>
+      <p data-t="iP"></p>
+      <a class="btn" href="/rides" data-go="/rides" data-t="iBtn"></a>
+      <p class="note" data-t="iTip"></p>
+    </section>
+  </div>
+
+  <footer><span data-t="foot"></span> · <a href="/privacy/" data-t="priv"></a></footer>
+</div>
+<script>
+(function(){
+  var REF="utm_source%3Dflyer%26utm_medium%3Dprint%26utm_campaign%3Ddrivers";
+  var PLAY="https://play.google.com/store/apps/details?id=ai.oneworldlabs.app&referrer="+REF;
+  var INTENT="intent://app.oneworldlabs.ai/rides#Intent;scheme=https;package=ai.oneworldlabs.app;S.browser_fallback_url="+encodeURIComponent(PLAY)+";end";
+  var T={
+    co:{tag:"Viajes privados, precio acordado",kAndroid:"Teléfonos Android",kIphone:"iPhone",
+      aH:"Descargue One World",aP:"Con la app recibe al instante los avisos de sus viajes.",aBtn:"Descargar en Google Play",
+      s1:"Descárguela en Google Play.",s2:"Abra la app y cree su cuenta.",s3:"Toque OneRide y elija pedir un viaje o conducir.",
+      aHave:"Ya tengo la app",aWeb:"Seguir en el navegador",
+      iH:"OneRide en su iPhone",iP:"La app para iPhone llega pronto. Mientras tanto, use OneRide en el navegador: pida un viaje o toque Cambiar a conducir para registrarse como conductor.",
+      iBtn:"Abrir OneRide",iTip:"Consejo: en Safari toque Compartir y luego Agregar a inicio para tenerla a mano.",
+      foot:"One World Labs · Medellín",priv:"Privacidad"},
+    en:{tag:"Private rides, agreed price",kAndroid:"Android phones",kIphone:"iPhone",
+      aH:"Get the One World app",aP:"With the app you get your ride alerts instantly.",aBtn:"Get it on Google Play",
+      s1:"Download it from Google Play.",s2:"Open the app and create your account.",s3:"Tap OneRide and choose request a ride or drive.",
+      aHave:"I already have the app",aWeb:"Continue in the browser",
+      iH:"OneRide on your iPhone",iP:"The iPhone app is coming soon. Until then, use OneRide in your browser: request a ride, or tap Switch to driving to sign up as a driver.",
+      iBtn:"Open OneRide",iTip:"Tip: in Safari tap Share, then Add to Home Screen to keep it handy.",
+      foot:"One World Labs · Medellín",priv:"Privacy"}
+  };
+  var q=new URLSearchParams(location.search);
+  var lang=(q.get("lang")==="en")?"en":"co";
+  function paint(){
+    var t=T[lang];document.documentElement.lang=lang==="en"?"en":"es-CO";
+    document.querySelectorAll("[data-t]").forEach(function(el){var k=el.getAttribute("data-t");if(t[k]!=null)el.textContent=t[k];});
+    document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-lang")===lang?"true":"false");});
+  }
+  document.querySelectorAll(".lang button").forEach(function(b){b.addEventListener("click",function(){lang=b.getAttribute("data-lang");paint();});});
+  /* web links open OneRide in the language shown here */
+  document.querySelectorAll("[data-go]").forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("oneworld-lang",lang)}catch(e){}});});
+  var ua=navigator.userAgent||"";
+  var isAndroid=/Android/i.test(ua);
+  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  document.getElementById("play").href=PLAY;
+  var oa=document.getElementById("openapp");
+  if(isAndroid){oa.href=INTENT;document.getElementById("iphone").classList.add("hide");}
+  else{oa.classList.add("hide");}
+  if(isIOS){document.getElementById("android").classList.add("hide");}
+  if(!isAndroid&&!isIOS){document.getElementById("cards").classList.add("both");document.querySelectorAll(".kicker").forEach(function(k){k.classList.remove("hide")});}
+  paint();
+})();
+</script>
+</body>
+</html>
