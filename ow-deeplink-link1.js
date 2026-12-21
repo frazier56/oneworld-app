@@ -61,5 +61,7 @@
       }
     } catch {}
   };
+  // push1: the phone-notification module opens a tapped ride through this same router.
+  try { window.owDeepLinkGo = go; } catch {}
   start();
 })();
