@@ -1,10 +1,10 @@
 const e=`# One World Labs Terms of Service
 
-Effective October 22, 2026 · Updated October 29, 2026 to add payments in Colombian pesos through Wompi · Version OWL-2026-10-29.1 · The previous version (OWL-2026-09-06.1) remains available at /terms/2026-09-06.
+Effective October 22, 2026 · Updated October 29, 2026 to add payments in Colombian pesos through Wompi · Company name corrected in December 2026 · Version OWL-2026-10-29.1 · The previous version (OWL-2026-09-06.1) remains available at /terms/2026-09-06.
 
 ## 1. Who we are and what these terms cover
 
-These Terms are between you and One World Labs AI, Inc. (One World, we, us), 16192 Coastal Highway, Lewes, DE 19958, USA. Contact support@oneworldlabs.ai or +1 (855) 770-0200 for account, transaction, privacy or legal questions.
+These Terms are between you and One World Labs, Inc. (One World, we, us), 16192 Coastal Highway, Lewes, DE 19958, USA. Contact support@oneworldlabs.ai or +1 (855) 770-0200 for account, transaction, privacy or legal questions.
 
 One ID is your shared account for the One World applications and services you choose to use, including OneJob, OneHome, OneEvent, OneScore and OneSocial. Creating an account does not purchase a subscription or authorize a payment. These Terms cover the shared platform. A listing, order, checkout or signed agreement may contain additional transaction-specific conditions. OneHome host and tenant submissions also use the separate OneHome Rental Terms. Mandatory consumer and landlord-tenant rights prevail over conflicting terms.
 
@@ -56,9 +56,9 @@ Contact support first where practicable so we can review the issue. Unresolved c
 
 ## Español — Términos de servicio
 
-Vigentes desde el 22 de octubre de 2026 · Versión OWL-2026-10-22.1 · La versión anterior (OWL-2026-09-06.1) sigue disponible en /terms/2026-09-06.
+Vigentes desde el 22 de octubre de 2026 · Actualizados el 29 de octubre de 2026 para incluir pagos en pesos colombianos por medio de Wompi · Nombre de la empresa corregido en diciembre de 2026 · Versión OWL-2026-10-29.1 · La versión anterior (OWL-2026-09-06.1) sigue disponible en /terms/2026-09-06.
 
-Estos términos son entre usted y One World Labs AI, Inc., 16192 Coastal Highway, Lewes, DE 19958, Estados Unidos. Para asuntos de cuenta, pagos, privacidad o derechos, escriba a support@oneworldlabs.ai o llame al +1 (855) 770-0200.
+Estos términos son entre usted y One World Labs, Inc., 16192 Coastal Highway, Lewes, DE 19958, Estados Unidos. Para asuntos de cuenta, pagos, privacidad o derechos, escriba a support@oneworldlabs.ai o llame al +1 (855) 770-0200.
 
 One ID es una cuenta compartida para los productos que usted elija usar, incluidos OneJob, OneHome, OneEvent, OneScore y OneSocial. Crear una cuenta no compra una suscripción ni autoriza un pago. Los anuncios, pedidos, pagos y contratos pueden tener condiciones específicas. Las solicitudes de anfitriones e inquilinos de OneHome también están sujetas a los Términos de arriendo de OneHome. Los derechos obligatorios del consumidor y del arrendatario prevalecen.
 
