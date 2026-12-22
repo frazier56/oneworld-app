@@ -1,10 +1,10 @@
 const e=`# One World Labs Privacy Policy
 
-Effective October 22, 2026 · Updated October 29, 2026 to add payments in Colombian pesos through Wompi · Version OWL-2026-10-29.1 · The previous version (OWL-2026-09-06.1) remains available at /privacy/2026-09-06.
+Effective October 22, 2026 · Updated October 29, 2026 to add payments in Colombian pesos through Wompi · Company name corrected in December 2026 · Version OWL-2026-10-29.1 · The previous version (OWL-2026-09-06.1) remains available at /privacy/2026-09-06.
 
 ## 1. Who handles your information
 
-One World Labs AI, Inc. operates the shared One ID account and One World platform. Our contact address is 16192 Coastal Highway, Lewes, DE 19958, USA; email support@oneworldlabs.ai with “Privacy” in the subject, or call +1 (855) 770-0200. This policy covers information handled through our platform. A host, organizer or business may separately handle information you provide to it and is responsible for its own lawful use and notices.
+One World Labs, Inc. operates the shared One ID account and One World platform. Our contact address is 16192 Coastal Highway, Lewes, DE 19958, USA; email support@oneworldlabs.ai with “Privacy” in the subject, or call +1 (855) 770-0200. This policy covers information handled through our platform. A host, organizer or business may separately handle information you provide to it and is responsible for its own lawful use and notices.
 
 ## 2. Information and purposes
 
@@ -52,9 +52,9 @@ Revisions identify their effective date. Material changes receive the notice and
 
 ## Español — Política de privacidad
 
-Vigente desde el 22 de octubre de 2026 · Versión OWL-2026-10-22.1 · La versión anterior (OWL-2026-09-06.1) sigue disponible en /privacy/2026-09-06.
+Vigente desde el 22 de octubre de 2026 · Actualizada el 29 de octubre de 2026 para incluir pagos en pesos colombianos por medio de Wompi · Nombre de la empresa corregido en diciembre de 2026 · Versión OWL-2026-10-29.1 · La versión anterior (OWL-2026-09-06.1) sigue disponible en /privacy/2026-09-06.
 
-One World Labs AI, Inc. opera One ID y la plataforma. Dirección: 16192 Coastal Highway, Lewes, DE 19958, Estados Unidos. Escriba a support@oneworldlabs.ai con “Privacidad” en el asunto o llame al +1 (855) 770-0200. Un anfitrión, organizador o negocio que trate datos por separado es responsable de su propio uso legal y sus avisos.
+One World Labs, Inc. opera One ID y la plataforma. Dirección: 16192 Coastal Highway, Lewes, DE 19958, Estados Unidos. Escriba a support@oneworldlabs.ai con “Privacidad” en el asunto o llame al +1 (855) 770-0200. Un anfitrión, organizador o negocio que trate datos por separado es responsable de su propio uso legal y sus avisos.
 
 Tratamos datos de contacto y perfil (correo, teléfono, nombre, ubicación general, contenido opcional y preferencias), ingreso y seguridad, consentimientos, aceptaciones y actividad necesaria para operar el servicio. La cuenta se comparte entre los productos que use. Según la función, tratamos mensajes, eventos, trabajos, anuncios, solicitudes de arriendo, contratos, firmas, fotos y videos del estado del inmueble, referencias de pago, comprobantes y comunicaciones de soporte. No publique documentos privados en perfiles, anuncios o publicaciones. La búsqueda de ciudad envía el texto a Google Places. Puede rechazar o revocar permisos de ubicación y notificaciones. Si permite notificaciones en la app móvil, guardamos un identificador del dispositivo con la plataforma, el nombre del dispositivo, la versión de la app y la zona horaria para enviarle notificaciones a través de Google Firebase Cloud Messaging y, en iPhone, Apple Push Notification service; puede desactivarlas en los ajustes del teléfono. La app usa la cámara solo cuando usted toma una foto o video, y el micrófono solo cuando graba una nota de voz o dicta texto. Al dictar, el audio se envía a la API Gemini de Google para convertirlo en texto; no conservamos el audio. El texto que pide redactar o mejorar a nuestro asistente se procesa igual. Con su permiso, algunas funciones usan la ubicación precisa del dispositivo: mostrar a qué distancia están los eventos y compartir un lugar en Mensajes, que envía sus coordenadas como un enlace de mapa visible para las personas de esa conversación. Para convertir la ubicación en el nombre de una ciudad, las funciones de eventos envían las coordenadas a un servicio de geocodificación inversa. Registramos nuestros propios eventos de uso (por ejemplo, qué pantallas se abren) con su dirección IP, ciudad y país aproximados, tipo de dispositivo y navegador y, si ha iniciado sesión, su cuenta, para operar, proteger y mejorar el servicio. No los vendemos. No se registran cuando su navegador envía la señal Do Not Track o Global Privacy Control.
 
