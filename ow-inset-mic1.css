@@ -56,3 +56,110 @@ html.ow-native-android{--ow-sat:max(32px,env(safe-area-inset-top,0px),var(--safe
 body:has(.ow-onboarding) [data-ow-nudge]{display:none}
 .ow-ob-top{top:0;height:var(--ow-sat)}
 .ow-ob-bot{bottom:0;height:var(--ow-sab)}
+
+/* SAFE1:BEGIN */
+/* SAFE1 22 Dec 2026 - one shared rule set that keeps every control clear of the phone's own bars.
+   Android 15+ with a current WebView draws the page edge to edge, UNDER the status bar and the
+   navigation buttons, and 100vh / 100dvh count that hidden space too. The app is told the bar heights
+   twice: env(safe-area-inset-*) and --safe-area-inset-* (set on <html> by the installed app).
+   --ow-sat = height of the top bar, --ow-sab = height of the bottom bar. Exact values: 0 when the phone
+   has no bar over the page, so nothing is wasted. The 32/48px are used only until the app reports.
+   NEW LAYERS: a "fixed inset-0" layer, a sheet, a dialog or a "fixed inset-x-0 bottom-0" bar is covered
+   by this file. A layer that sets its own safe-area inset is left alone. */
+html.ow-native-android{
+--ow-sat:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,32px));
+--ow-sab:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,48px))}
+
+/* 1. Full-screen layers. A see-through border keeps the layer's colour behind the bars and moves its
+   content between them, whatever padding it already has. */
+.fixed.inset-0,[style*="position: fixed"][style*="inset: 0px"]{--ow-bt:var(--ow-sat);--ow-bb:var(--ow-sab);
+border-top:var(--ow-bt) solid transparent!important;border-bottom:var(--ow-bb) solid transparent!important}
+/* its own inset, or one inside it, already does the job */
+.fixed.inset-0:is([class*="safe-area-inset-top"],[class*="--ow-sat"],[style*="safe-area-inset-top"],[style*="--ow-sat"],.ow-onboarding,.-z-10),
+.fixed.inset-0:has([class*="safe-area-inset-top"],[class*="--ow-sat"],[style*="safe-area-inset-top"],[style*="--ow-sat"],[class*="--ow-head"]),
+[style*="position: fixed"][style*="inset: 0px"]:is([style*="safe-area-inset-top"],[style*="--ow-sat"]),
+[style*="position: fixed"][style*="inset: 0px"]:has([style*="safe-area-inset-top"],[style*="--ow-sat"],[class*="safe-area-inset-top"]){--ow-bt:0px}
+.fixed.inset-0:is([class*="safe-area-inset-bottom"],[class*="--ow-sab"],[class*="--ow-tabs"],[style*="safe-area-inset-bottom"],[style*="--ow-sab"],.ow-onboarding,.-z-10),
+.fixed.inset-0:has([class*="safe-area-inset-bottom"],[class*="--ow-sab"],[style*="safe-area-inset-bottom"],[style*="--ow-sab"]),
+[style*="position: fixed"][style*="inset: 0px"]:is([style*="safe-area-inset-bottom"],[style*="--ow-sab"]),
+[style*="position: fixed"][style*="inset: 0px"]:has([style*="safe-area-inset-bottom"],[style*="--ow-sab"],[class*="safe-area-inset-bottom"]){--ow-bb:0px}
+/* dim backdrops inside a layer still reach both edges of the glass */
+.fixed.inset-0>.absolute.inset-0{top:calc(-1*var(--ow-bt,0px));bottom:calc(-1*var(--ow-bb,0px))}
+[style*="position: fixed"][style*="inset: 0px"]>[style*="position: absolute"][style*="inset: 0px"]{top:calc(-1*var(--ow-bt,0px))!important;bottom:calc(-1*var(--ow-bb,0px))!important}
+
+/* a centred panel in a layer that starts at the top edge but stops above the tab bar */
+.fixed.inset-x-0.top-0[class*="bottom-["]:not(.inset-0,[class*="safe-area-inset-top"],[style*="safe-area-inset-top"],[style*="--ow-sat"]){border-top:var(--ow-sat) solid transparent}
+.fixed.inset-x-0.top-0.items-center.overflow-y-auto{align-items:safe center}
+/* pages without the app header (they start 24px from the edges) */
+.min-h-screen>main.py-6:only-child{border-top:max(0px,var(--ow-sat) - 12px) solid transparent}
+.min-h-screen>main.py-6:only-child:not([style*="padding-bottom"]){border-bottom:max(0px,var(--ow-sab) - 12px) solid transparent}
+
+/* 2. Bottom sheets that sit flush on the bottom edge: the sheet keeps touching the edge and its own
+   content ends above the buttons. */
+@media (max-width:639.98px){
+.fixed.inset-0:is(.items-end,.place-items-end,.justify-end):has(>[class*="rounded-t-"]){--ow-bb:0px}
+.fixed.inset-0:is(.items-end,.place-items-end,.justify-end)>[class*="rounded-t-"]:not([class*="safe-area-inset-bottom"],[class*="--ow-sab"],[style*="safe-area-inset-bottom"],[style*="--ow-sab"],:has([class*="safe-area-inset-bottom"],[class*="--ow-sab"],[style*="safe-area-inset-bottom"],[style*="--ow-sab"])){border-bottom:var(--ow-sab) solid transparent}
+/* sheets the MIC1 rule above already pads (20px, or bar + 16px) must not be moved twice */
+.fixed.inset-0.items-end>:is(.rounded-t-3xl,.rounded-t-\[28px\]):not([class*="pb-"]){border-bottom-width:0}
+}
+
+/* 3. Bars and buttons fixed to the bottom edge with no inset of their own. */
+.fixed.inset-x-0.bottom-0:not(.inset-0,[class*="safe-area-inset-bottom"],[class*="--ow-sab"],[style*="safe-area-inset-bottom"],[style*="--ow-sab"]){border-bottom:var(--ow-sab) solid transparent}
+.fixed.bottom-24,.fixed.bottom-\[86px\]{margin-bottom:var(--ow-sab)}
+
+[style*="position: fixed"][style*="bottom: 20px"]{margin-bottom:var(--ow-sab)}
+/* the folded ride sheet: keep the full 84px of content showing above the buttons */
+[style*="position: fixed"][style*="bottom: 0px"][style*="max-height: 84px"]{max-height:calc(84px + var(--ow-sab))!important}
+
+/* the app measures its tab bar once; if the phone reports its bars after that, cards above the tab bar sat too low */
+:root{--ow-tabs:max(var(--ow-tabs-rest),57px + max(0px,var(--ow-sab) - 12px))}
+:root[data-ow-chrome-hidden]{--ow-tabs:max(var(--ow-tabs-away),8px + max(0px,var(--ow-sab) - 12px))}
+
+/* 4. The side menu: top and bottom on screen, the list scrolls, Sign out stays put. */
+.ow-drawer-glass{max-height:calc(100dvh - 24px - var(--ow-sat) - var(--ow-sab))!important}
+.ow-drawer-glass>.overflow-y-auto{padding-bottom:12px;-webkit-mask-image:linear-gradient(to top,transparent,#000 16px);mask-image:linear-gradient(to top,transparent,#000 16px)}
+
+/* 5. Heights written as a share of the screen, less the bars. */
+@media (max-width:639.98px),(max-height:520px){
+.max-h-\[70vh\]{max-height:min(70vh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[72dvh\]{max-height:min(72dvh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[72svh\]{max-height:min(72svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[78svh\]{max-height:min(78svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[80svh\]{max-height:min(80svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[85svh\]{max-height:min(85svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[86dvh\]{max-height:min(86dvh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[86svh\]{max-height:min(86svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[86vh\]{max-height:min(86vh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[88svh\]{max-height:min(88svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[88vh\]{max-height:min(88vh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[90svh\]{max-height:min(90svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[90vh\]{max-height:min(90vh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[92svh\]{max-height:min(92svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[92vh\]{max-height:min(92vh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[94svh\]{max-height:min(94svh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+.max-h-\[calc\(100dvh-100px\)\]{max-height:calc(100dvh - 100px - var(--ow-sat) - var(--ow-sab))}
+.max-h-\[calc\(100dvh-env\(safe-area-inset-bottom\)-120px\)\]{max-height:calc(100dvh - var(--ow-sat) - var(--ow-sab) - 120px)}
+.max-h-\[calc\(100dvh-var\(--safe-area-inset-bottom\,env\(safe-area-inset-bottom\,0px\)\)-120px\)\]{max-height:calc(100dvh - var(--ow-sat) - var(--ow-sab) - 120px)}
+.max-h-\[calc\(100svh-1\.5rem\)\]{max-height:calc(100svh - 1.5rem - var(--ow-sat) - var(--ow-sab))}
+.max-h-\[calc\(100vh-24px\)\]{max-height:calc(100vh - 24px - var(--ow-sat) - var(--ow-sab))}
+.max-h-\[min\(78vh\,620px\)\]{max-height:min(min(78vh,620px),calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))}
+}
+[style*="max-height: calc(100dvh - 24px)"],[style*="max-height: calc(-24px + 100dvh)"]{max-height:calc(100dvh - 24px - var(--ow-sat) - var(--ow-sab))!important}
+[style*="max-height: calc(100dvh - 16px)"],[style*="max-height: calc(-16px + 100dvh)"]{max-height:calc(100dvh - 16px - var(--ow-sat) - var(--ow-sab))!important}
+[style*="max-height: calc(100dvh - 16px - env(safe-area-inset-bottom"],[style*="max-height: calc(100dvh - 16px - var(--safe-area-inset-bottom"]{max-height:calc(100dvh - 16px - var(--ow-sat) - var(--ow-sab))!important}
+[style*="max-height: 92vh"]{max-height:min(92vh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))!important}
+[style*="max-height: 85vh"]{max-height:min(85vh,calc(100dvh - var(--ow-sat) - var(--ow-sab) - 24px))!important}
+/* 6. Inset spacing the app's code asks for but no stylesheet ever defined, so it did nothing. */
+.pb-\[max\(0\.75rem\,env\(safe-area-inset-bottom\)\)\]{padding-bottom:max(0.75rem,var(--ow-sab))}
+/* 7. Profile card (My World, Passport, Connections, One Score) on the narrowest phones: all four rows
+   tighten together so "Connections (1,234)" stays on one line, whole, with the switches in one column. */
+@media (max-width:350px){
+.ow-passport .min-h-\[44px\]:is(.py-1){column-gap:4px}
+.ow-passport .min-h-\[44px\] .text-sm.font-bold,.ow-passport .min-h-\[44px\].text-sm,.ow-passport button.text-sm.font-bold{font-size:12.5px;letter-spacing:-.02em}
+.ow-passport .min-h-\[44px\]>.min-w-0{column-gap:6px}
+.ow-passport [data-ow="connections-count"]{font-size:11px;letter-spacing:-.02em;margin-left:-3px}
+.ow-passport .min-h-\[44px\]>.shrink-0{column-gap:6px}
+.ow-passport button[role="switch"]{column-gap:4px}
+.ow-passport button[role="switch"]>span:first-child{font-size:8px;letter-spacing:0}
+}
+/* SAFE1:END */
