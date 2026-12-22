@@ -1,0 +1,177 @@
+PASS en-US 390 light newdb opens with brands, no typing 
+PASS en-US 390 light newdb last brand reachable by scroll 
+PASS en-US 390 light newdb no sideways overflow 
+PASS es-CO 320 dark newdb opens with brands, no typing 
+PASS es-CO 320 dark newdb last brand reachable by scroll 
+PASS es-CO 320 dark newdb no sideways overflow 
+PASS en-US 390 light newdb "Tesla" finds Tesla 
+PASS es-CO 320 dark newdb "Tesla" finds Tesla 
+PASS en-US 390 light newdb "chevr" finds Chevrolet 
+PASS es-CO 320 dark newdb "chevr" finds Chevrolet 
+PASS en-US 390 light newdb "Mazda" finds Mazda 
+PASS es-CO 320 dark newdb "Mazda" finds Mazda 
+PASS en-US 390 light newdb "toy" finds Toyota 
+PASS es-CO 320 dark newdb "toy" finds Toyota 
+PASS en-US 390 light newdb "Chevy" finds Chevrolet 
+PASS es-CO 320 dark newdb "Chevy" finds Chevrolet 
+PASS en-US 390 light newdb "VW" finds Volkswagen 
+PASS es-CO 320 dark newdb "VW" finds Volkswagen 
+PASS en-US 390 light newdb "mercedes-b" finds Mercedes-Benz 
+PASS es-CO 320 dark newdb "mercedes-b" finds Mercedes-Benz 
+PASS en-US 390 light newdb "Beemer" finds BMW 
+PASS es-CO 320 dark newdb "Beemer" finds BMW 
+PASS en-US 390 light newdb "Citroën" finds Citroen 
+PASS es-CO 320 dark newdb "Citroën" finds Citroen 
+PASS en-US 390 light newdb "Škoda" finds Skoda 
+PASS es-CO 320 dark newdb "Škoda" finds Skoda 
+PASS en-US 390 light newdb "Plymouth" finds Plymouth 
+PASS es-CO 320 dark newdb "Plymouth" finds Plymouth 
+PASS en-US 390 light newdb "vinfast" finds VinFast 
+PASS es-CO 320 dark newdb "vinfast" finds VinFast 
+PASS en-US 390 light newdb "nio" finds NIO 
+PASS es-CO 320 dark newdb "nio" finds NIO 
+PASS en-US 390 light newdb "jaecoo" finds Jaecoo 
+PASS es-CO 320 dark newdb "jaecoo" finds Jaecoo 
+PASS en-US 390 light newdb "bugatti" finds Bugatti 
+PASS es-CO 320 dark newdb "bugatti" finds Bugatti 
+PASS en-US 390 light newdb "jundai" finds Hyundai 
+PASS es-CO 320 dark newdb "jundai" finds Hyundai 
+PASS en-US 390 light newdb Tesla models show on open 
+PASS es-CO 320 dark newdb Tesla models show on open 
+PASS en-US 390 light newdb Tesla Model Y listed 
+PASS en-US 390 light newdb Tesla Model Y picked 
+PASS es-CO 320 dark newdb Tesla Model Y listed 
+PASS es-CO 320 dark newdb Tesla Model Y picked 
+PASS en-US 390 light newdb Chevrolet models show on open 
+PASS es-CO 320 dark newdb Chevrolet models show on open 
+PASS en-US 390 light newdb Chevrolet Tahoe listed 
+PASS en-US 390 light newdb Chevrolet Tahoe picked 
+PASS es-CO 320 dark newdb Chevrolet Tahoe listed 
+PASS es-CO 320 dark newdb Chevrolet Tahoe picked 
+PASS en-US 390 light newdb Mazda models show on open 
+PASS es-CO 320 dark newdb Mazda models show on open 
+PASS en-US 390 light newdb Mazda CX-5 listed 
+PASS en-US 390 light newdb Mazda CX-5 picked 
+PASS es-CO 320 dark newdb Mazda CX-5 listed 
+PASS es-CO 320 dark newdb Mazda CX-5 picked 
+PASS en-US 390 light newdb Toyota models show on open 
+PASS es-CO 320 dark newdb Toyota models show on open 
+PASS en-US 390 light newdb Toyota 4Runner listed 
+PASS en-US 390 light newdb Toyota 4Runner picked 
+PASS es-CO 320 dark newdb Toyota 4Runner listed 
+PASS es-CO 320 dark newdb Toyota 4Runner picked 
+PASS en-US 390 light newdb Zotye keeps Not listed 
+PASS es-CO 320 dark newdb Zotye keeps Not listed 
+PASS en-US 390 light newdb near match still offers Not listed 
+PASS es-CO 320 dark newdb near match still offers Not listed 
+PASS en-US 390 light newdb failure 503 is clear, not "not listed" 
+PASS es-CO 320 dark newdb failure 503 is clear, not "not listed" 
+PASS en-US 390 light newdb failure 404 is clear, not "not listed" 
+PASS es-CO 320 dark newdb failure 404 is clear, not "not listed" 
+PASS en-US 390 light newdb failure 401 is clear, not "not listed" 
+PASS es-CO 320 dark newdb failure 401 is clear, not "not listed" 
+PASS en-US 390 light newdb Try again recovers 
+PASS es-CO 320 dark newdb Try again recovers 
+PASS es-CO 320 dark newdb no page errors 
+PASS en-US 390 light newdb no answer becomes Try again 
+PASS en-US 390 light newdb no page errors 
+PASS en-US 320 dark newdb opens with brands, no typing 
+PASS en-US 320 dark newdb last brand reachable by scroll 
+PASS en-US 320 dark newdb no sideways overflow 
+PASS en-US 390 light postgres opens with brands, no typing 
+PASS es-CO 390 light newdb opens with brands, no typing 
+PASS es-CO 390 light newdb last brand reachable by scroll 
+PASS es-CO 390 light newdb no sideways overflow 
+PASS en-US 320 dark newdb "Tesla" finds Tesla 
+PASS en-US 390 light postgres "Tesla" finds Tesla 
+PASS es-CO 390 light newdb "Tesla" finds Tesla 
+PASS en-US 320 dark newdb "chevr" finds Chevrolet 
+PASS en-US 390 light postgres "chevr" finds Chevrolet 
+PASS es-CO 390 light newdb "chevr" finds Chevrolet 
+PASS en-US 320 dark newdb "Mazda" finds Mazda 
+PASS en-US 390 light postgres "Mazda" finds Mazda 
+PASS es-CO 390 light newdb "Mazda" finds Mazda 
+PASS en-US 320 dark newdb "toy" finds Toyota 
+PASS en-US 390 light postgres "toy" finds Toyota 
+PASS es-CO 390 light newdb "toy" finds Toyota 
+PASS en-US 320 dark newdb "Chevy" finds Chevrolet 
+PASS es-CO 390 light newdb "Chevy" finds Chevrolet 
+PASS en-US 320 dark newdb "VW" finds Volkswagen 
+PASS en-US 390 light postgres Tesla models show on open 
+PASS es-CO 390 light newdb "VW" finds Volkswagen 
+PASS en-US 320 dark newdb "mercedes-b" finds Mercedes-Benz 
+PASS en-US 390 light postgres Tesla Model Y listed 
+PASS es-CO 390 light newdb "mercedes-b" finds Mercedes-Benz 
+PASS en-US 390 light postgres Tesla Model Y picked 
+PASS en-US 320 dark newdb "Beemer" finds BMW 
+PASS es-CO 390 light newdb "Beemer" finds BMW 
+PASS en-US 320 dark newdb "Citroën" finds Citroen 
+PASS es-CO 390 light newdb "Citroën" finds Citroen 
+PASS en-US 320 dark newdb "Škoda" finds Skoda 
+PASS en-US 390 light postgres Chevrolet models show on open 
+PASS es-CO 390 light newdb "Škoda" finds Skoda 
+PASS en-US 390 light postgres Chevrolet Tahoe listed 
+PASS en-US 320 dark newdb "Plymouth" finds Plymouth 
+PASS en-US 390 light postgres Chevrolet Tahoe picked 
+PASS es-CO 390 light newdb "Plymouth" finds Plymouth 
+PASS en-US 320 dark newdb "vinfast" finds VinFast 
+PASS es-CO 390 light newdb "vinfast" finds VinFast 
+PASS en-US 320 dark newdb "nio" finds NIO 
+PASS en-US 390 light postgres Mazda models show on open 
+PASS es-CO 390 light newdb "nio" finds NIO 
+PASS en-US 320 dark newdb "jaecoo" finds Jaecoo 
+PASS en-US 390 light postgres Mazda CX-5 listed 
+PASS es-CO 390 light newdb "jaecoo" finds Jaecoo 
+PASS en-US 390 light postgres Mazda CX-5 picked 
+PASS en-US 320 dark newdb "bugatti" finds Bugatti 
+PASS es-CO 390 light newdb "bugatti" finds Bugatti 
+PASS en-US 320 dark newdb "jundai" finds Hyundai 
+PASS es-CO 390 light newdb "jundai" finds Hyundai 
+PASS en-US 390 light postgres Toyota models show on open 
+PASS en-US 390 light postgres Toyota 4runner listed 
+PASS en-US 320 dark newdb Tesla models show on open 
+PASS en-US 390 light postgres Toyota 4runner picked 
+PASS es-CO 390 light newdb Tesla models show on open 
+PASS en-US 320 dark newdb Tesla Model Y listed 
+PASS en-US 390 light postgres failure 503 is clear, not "not listed" 
+PASS en-US 320 dark newdb Tesla Model Y picked 
+PASS es-CO 390 light newdb Tesla Model Y listed 
+PASS es-CO 390 light newdb Tesla Model Y picked 
+PASS en-US 390 light postgres failure 404 is clear, not "not listed" 
+PASS en-US 390 light postgres failure 401 is clear, not "not listed" 
+PASS en-US 320 dark newdb Chevrolet models show on open 
+PASS es-CO 390 light newdb Chevrolet models show on open 
+PASS en-US 320 dark newdb Chevrolet Tahoe listed 
+PASS en-US 320 dark newdb Chevrolet Tahoe picked 
+PASS en-US 390 light postgres Try again recovers 
+PASS es-CO 390 light newdb Chevrolet Tahoe listed 
+PASS es-CO 390 light newdb Chevrolet Tahoe picked 
+PASS en-US 320 dark newdb Mazda models show on open 
+PASS es-CO 390 light newdb Mazda models show on open 
+PASS en-US 320 dark newdb Mazda CX-5 listed 
+PASS en-US 320 dark newdb Mazda CX-5 picked 
+PASS es-CO 390 light newdb Mazda CX-5 listed 
+PASS es-CO 390 light newdb Mazda CX-5 picked 
+PASS en-US 320 dark newdb Toyota models show on open 
+PASS es-CO 390 light newdb Toyota models show on open 
+PASS en-US 320 dark newdb Toyota 4Runner listed 
+PASS en-US 320 dark newdb Toyota 4Runner picked 
+PASS es-CO 390 light newdb Toyota 4Runner listed 
+PASS es-CO 390 light newdb Toyota 4Runner picked 
+PASS en-US 320 dark newdb Zotye keeps Not listed 
+PASS es-CO 390 light newdb Zotye keeps Not listed 
+PASS en-US 320 dark newdb near match still offers Not listed 
+PASS es-CO 390 light newdb near match still offers Not listed 
+PASS en-US 320 dark newdb failure 503 is clear, not "not listed" 
+PASS es-CO 390 light newdb failure 503 is clear, not "not listed" 
+PASS en-US 320 dark newdb failure 404 is clear, not "not listed" 
+PASS es-CO 390 light newdb failure 404 is clear, not "not listed" 
+PASS en-US 390 light postgres no answer becomes Try again 
+PASS en-US 390 light postgres no page errors 
+PASS en-US 320 dark newdb failure 401 is clear, not "not listed" 
+PASS es-CO 390 light newdb failure 401 is clear, not "not listed" 
+PASS en-US 320 dark newdb Try again recovers 
+PASS en-US 320 dark newdb no page errors 
+PASS es-CO 390 light newdb Try again recovers 
+PASS es-CO 390 light newdb no page errors 
+TOTAL 176 of 176
