@@ -44,3 +44,15 @@ html.ow-native-android{--ow-sab:max(48px,env(safe-area-inset-bottom,0px),var(--s
 .items-end>.rounded-t-3xl:not([class*="pb-"]),.items-end>.rounded-t-\[28px\]:not([class*="pb-"]),
 .items-end>[role=dialog].rounded-t-3xl:not([class*="pb-"]){padding-bottom:max(20px,calc(var(--ow-sab) + 16px))}
 }
+
+/* ONB1 22 Dec 2026 - onboarding: nothing sits under the phone's status icons or navigation buttons.
+   --safe-area-inset-* is set by the installed app; the fixed numbers are only for versions that report 0. */
+:root{--ow-sat:env(safe-area-inset-top,0px)}
+html.ow-native-android{--ow-sat:max(32px,env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px))}
+.ow-onboarding{padding-bottom:calc(var(--ow-sab) + 24px);scroll-padding-bottom:calc(var(--ow-sab) + 24px)}
+.ow-onboarding.ow-ob-gate{max-width:424px;padding:calc(var(--ow-sat) + 20px) 20px calc(var(--ow-sab) + 24px)}
+.ow-ob-top,.ow-ob-bot{position:fixed;left:0;right:0;z-index:40;margin:0!important;pointer-events:none;background:rgba(246,246,247,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.dark .ow-ob-top,.dark .ow-ob-bot{background:rgba(17,18,21,.94)}
+body:has(.ow-onboarding) [data-ow-nudge]{display:none}
+.ow-ob-top{top:0;height:var(--ow-sat)}
+.ow-ob-bot{bottom:0;height:var(--ow-sab)}
