@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>One World</title>
+<link rel="icon" href="/mark-oneworld.png">
+<style>
+:root{color-scheme:only light}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#FAFAF8;color:#0B0F1A;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{width:100%;max-width:400px;text-align:center}img{height:56px;width:auto}
+h1{font-size:24px;line-height:1.2;margin:18px 0 8px}p{font-size:16px;line-height:1.45;margin:0 0 22px;color:#4A5160}
+a.b{display:block;border-radius:999px;background:#0B0F1A;color:#fff;font-size:17px;font-weight:700;padding:16px 20px;text-decoration:none}
+a.s{display:inline-block;margin-top:12px;padding:12px;color:#0B0F1A;font-size:15px;font-weight:600}
+</style>
+</head>
+<body><main><img src="/mark-oneworld.png" alt="One World"><h1 id="t"></h1><p id="p"></p><a class="b" id="go"></a><a class="s" id="st"></a></main>
+<script>
+/* ret1: where the ID check comes back to. Carries only a same-site path; no code, token or session. */
+(function(){
+  var q=new URLSearchParams(location.search),n=q.get("next")||"",es=(q.get("lang")||navigator.language||"").toLowerCase().indexOf("es")===0,to="/rides/vehicle/";
+  try{if(n.charAt(0)==="/"&&n.charAt(1)!=="/"&&n.length<=260&&!/[\\\u0000-\u0020]/.test(n)){var u=new URL(n,location.origin);if(u.origin===location.origin&&!/^\/(signin|signup|join|reset|auth|id-return)(\/|$)/i.test(u.pathname))to=u.pathname+u.search}}catch(e){}
+  var C=window.Capacitor,nat=false;try{nat=!!(C&&C.isNativePlatform&&C.isNativePlatform())}catch(e){}
+  if(nat||/; wv\)/.test(navigator.userAgent)||!/Android/i.test(navigator.userAgent)){try{sessionStorage.setItem("ow:id-return",String(Date.now()))}catch(e){}location.replace(to);return}
+  document.documentElement.lang=es?"es":"en";
+  var $=function(i){return document.getElementById(i)},e=encodeURIComponent(to);
+  $("t").textContent=es?"Vuelva a la aplicación":"Go back to the app";
+  $("p").textContent=es?"Su registro sigue en One World.":"Your sign-up continues in One World.";
+  $("go").textContent=es?"Volver a One World":"Return to One World";
+  $("go").href="intent://auth/id-return?next="+e+"#Intent;scheme=ai.oneworldlabs.app;package=ai.oneworldlabs.app;end";
+  $("st").textContent=es?"Seguir en este navegador":"Stay in this browser";$("st").href=to;
+  /* Try once by itself. If the browser blocks it, the button is right there. */
+  if(!sessionStorage.getItem("ow:id-hop")){try{sessionStorage.setItem("ow:id-hop","1")}catch(x){}setTimeout(function(){location.href="ai.oneworldlabs.app://auth/id-return?next="+e},250)}
+})();
+</script></body></html>
