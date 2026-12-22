@@ -1,0 +1,153 @@
+PASS en390l grid shows 5, archived one not in it (5)
+PASS en390l photo: buttons inside 390px, 40px+ and not overlapping [] []
+PASS en390l feed switch on
+PASS en390l feed off keeps it public ('PATCH', 'eq.aaaaaaaa-0000-4000-8000-000000000001', 'eq.d0000000-0000-4000-8000-0000000000aa', {'identity': None})
+PASS en390l feed back on in the same lane {'identity': 'driver'}
+PASS en390l private; feed switch gone
+PASS en390l private: buttons inside 390px, 40px+ and not overlapping [] []
+PASS en390l archived, viewer stays, Restore shown
+PASS en390l archived: buttons inside 390px, 40px+ and not overlapping [] []
+PASS en390l left the grid
+PASS en390l archive folder has 2
+PASS en390l restore puts a private photo back as private
+PASS en390l unknown earlier state restores as private
+PASS en390l unknown restore: buttons inside 390px, 40px+ and not overlapping [] []
+PASS en390l empty archive text
+PASS en390l all 6 back
+PASS en390l video: buttons inside 390px, 40px+ and not overlapping [] []
+PASS en390l imported post has no feed switch
+PASS en390l big counts: buttons inside 390px, 40px+ and not overlapping [] []
+PASS en390l 503: says it failed, unchanged; writes 1
+PASS en390l lost reply: reads the real state
+PASS en390l public photo: back to public with the server record, private without it
+PASS en390l screen out of date (server already private): restores private
+PASS en390l made private on another phone since: restores private
+PASS en390l delete asks first
+PASS en390l Escape cancels only the question
+PASS en390l Cancel deletes nothing
+PASS en390l confirmed delete removes one (simulated)
+PASS en390l Settings row
+PASS en390l Settings opens the Archive https://app.oneworldlabs.ai/jobs/profile?archive=1
+PASS en390l own photo on ?view=public has controls
+PASS en390l own photo on own public page has controls
+PASS en390l no page errors []
+PASS en390l other person's photo: no owner controls
+PASS en390l other: buttons inside 390px, 40px+ and not overlapping [] []
+PASS en390l other's video: none
+  url https://app.oneworldlabs.ai/rentals/profile
+PASS es320d grid shows 5, archived one not in it (5)
+PASS es320d photo: buttons inside 320px, 40px+ and not overlapping [] []
+PASS es320d feed switch on
+PASS es320d feed off keeps it public ('PATCH', 'eq.aaaaaaaa-0000-4000-8000-000000000001', 'eq.d0000000-0000-4000-8000-0000000000aa', {'identity': None})
+PASS es320d feed back on in the same lane {'identity': 'driver'}
+PASS es320d private; feed switch gone
+PASS es320d private: buttons inside 320px, 40px+ and not overlapping [] []
+PASS es320d archived, viewer stays, Restore shown
+PASS es320d archived: buttons inside 320px, 40px+ and not overlapping [] []
+PASS es320d left the grid
+PASS es320d archive folder has 2
+PASS es320d restore puts a private photo back as private
+PASS es320d unknown earlier state restores as private
+PASS es320d unknown restore: buttons inside 320px, 40px+ and not overlapping [] []
+PASS es320d empty archive text
+PASS es320d all 6 back
+PASS es320d video: buttons inside 320px, 40px+ and not overlapping [] []
+PASS es320d imported post has no feed switch
+PASS es320d big counts: buttons inside 320px, 40px+ and not overlapping [] []
+PASS es320d 503: says it failed, unchanged; writes 1
+PASS es320d lost reply: reads the real state
+PASS es320d public photo: back to public with the server record, private without it
+PASS es320d screen out of date (server already private): restores private
+PASS es320d made private on another phone since: restores private
+PASS es320d delete asks first
+PASS es320d Escape cancels only the question
+PASS es320d Cancel deletes nothing
+PASS es320d confirmed delete removes one (simulated)
+PASS es320d Settings row
+PASS es320d Settings opens the Archive https://app.oneworldlabs.ai/jobs/profile?archive=1
+PASS es320d own photo on ?view=public has controls
+PASS es320d own photo on own public page has controls
+PASS es320d no page errors []
+PASS es320d other person's photo: no owner controls
+PASS es320d other: buttons inside 320px, 40px+ and not overlapping [] []
+PASS es320d other's video: none
+  url https://app.oneworldlabs.ai/rentals/profile
+PASS es390d grid shows 5, archived one not in it (5)
+PASS es390d photo: buttons inside 390px, 40px+ and not overlapping [] []
+PASS es390d feed switch on
+PASS es390d feed off keeps it public ('PATCH', 'eq.aaaaaaaa-0000-4000-8000-000000000001', 'eq.d0000000-0000-4000-8000-0000000000aa', {'identity': None})
+PASS es390d feed back on in the same lane {'identity': 'driver'}
+PASS es390d private; feed switch gone
+PASS es390d private: buttons inside 390px, 40px+ and not overlapping [] []
+PASS es390d archived, viewer stays, Restore shown
+PASS es390d archived: buttons inside 390px, 40px+ and not overlapping [] []
+PASS es390d left the grid
+PASS es390d archive folder has 2
+PASS es390d restore puts a private photo back as private
+PASS es390d unknown earlier state restores as private
+PASS es390d unknown restore: buttons inside 390px, 40px+ and not overlapping [] []
+PASS es390d empty archive text
+PASS es390d all 6 back
+PASS es390d video: buttons inside 390px, 40px+ and not overlapping [] []
+PASS es390d imported post has no feed switch
+PASS es390d big counts: buttons inside 390px, 40px+ and not overlapping [] []
+PASS es390d 503: says it failed, unchanged; writes 1
+PASS es390d lost reply: reads the real state
+PASS es390d public photo: back to public with the server record, private without it
+PASS es390d screen out of date (server already private): restores private
+PASS es390d made private on another phone since: restores private
+PASS es390d delete asks first
+PASS es390d Escape cancels only the question
+PASS es390d Cancel deletes nothing
+PASS es390d confirmed delete removes one (simulated)
+PASS es390d Settings row
+PASS es390d Settings opens the Archive https://app.oneworldlabs.ai/jobs/profile?archive=1
+PASS es390d own photo on ?view=public has controls
+PASS es390d own photo on own public page has controls
+PASS es390d no page errors []
+PASS es390d other person's photo: no owner controls
+PASS es390d other: buttons inside 390px, 40px+ and not overlapping [] []
+PASS es390d other's video: none
+  url https://app.oneworldlabs.ai/rentals/profile
+PASS en320l grid shows 5, archived one not in it (5)
+PASS en320l photo: buttons inside 320px, 40px+ and not overlapping [] []
+PASS en320l feed switch on
+PASS en320l feed off keeps it public ('PATCH', 'eq.aaaaaaaa-0000-4000-8000-000000000001', 'eq.d0000000-0000-4000-8000-0000000000aa', {'identity': None})
+PASS en320l feed back on in the same lane {'identity': 'driver'}
+PASS en320l private; feed switch gone
+PASS en320l private: buttons inside 320px, 40px+ and not overlapping [] []
+PASS en320l archived, viewer stays, Restore shown
+PASS en320l archived: buttons inside 320px, 40px+ and not overlapping [] []
+PASS en320l left the grid
+PASS en320l archive folder has 2
+PASS en320l restore puts a private photo back as private
+PASS en320l unknown earlier state restores as private
+PASS en320l unknown restore: buttons inside 320px, 40px+ and not overlapping [] []
+PASS en320l empty archive text
+PASS en320l all 6 back
+PASS en320l video: buttons inside 320px, 40px+ and not overlapping [] []
+PASS en320l imported post has no feed switch
+PASS en320l big counts: buttons inside 320px, 40px+ and not overlapping [] []
+PASS en320l 503: says it failed, unchanged; writes 1
+PASS en320l lost reply: reads the real state
+PASS en320l public photo: back to public with the server record, private without it
+PASS en320l screen out of date (server already private): restores private
+PASS en320l made private on another phone since: restores private
+PASS en320l delete asks first
+PASS en320l Escape cancels only the question
+PASS en320l Cancel deletes nothing
+PASS en320l confirmed delete removes one (simulated)
+PASS en320l Settings row
+PASS en320l Settings opens the Archive https://app.oneworldlabs.ai/jobs/profile?archive=1
+PASS en320l own photo on ?view=public has controls
+PASS en320l own photo on own public page has controls
+PASS en320l no page errors []
+PASS en320l other person's photo: no owner controls
+PASS en320l other: buttons inside 320px, 40px+ and not overlapping [] []
+PASS en320l other's video: none
+  url https://app.oneworldlabs.ai/rentals/profile
+BEFORE /jobs/profile archive 1 delete 1
+BEFORE /jobs/profile?view=public archive 0 delete 0
+BEFORE /jobs/p/d0000000-0000-4000-8000-0000000000aa archive 0 delete 0
+144 of 144
+[]

@@ -1,0 +1,63 @@
+PASS es390 start: photo and small copy open for anyone
+PASS es390 Private: both saved links stop opening
+PASS es390 app says closed only after checking: closed
+PASS es390 owner still sees it in the viewer
+PASS es390 owner sees every tile after reload, hidden ones included
+PASS es390 owner opens the hidden photo after reload
+PASS es390 the hidden photo is shown through a short-lived link
+PASS es390 an expired link renews itself
+PASS es390 Private to Archive: still closed
+PASS es390 Restore of a private photo: private, still closed
+PASS es390 public again: both links open
+PASS es390 grid fine after making it public
+PASS es390 double tap on Archive: one change (1)
+PASS es390 Archive folder shows the photos
+PASS es390 restore of a public photo: private (record missing)
+PASS es390 video: file and its picture both closed
+PASS es390 owner can still play the hidden video
+PASS es390 lost reply: reads the real state
+PASS es390 helper down: off the profile, and says the link is NOT closed: Oculta de su perfil y del feed. Sus enlaces guardados aún pueden abrir. Los estamos cerrando.
+PASS es390 helper back: closes by itself and the note changes
+PASS es390 one failed move: never called closed while open (open)
+PASS es390 retry finishes it
+PASS es390 link check not possible: does not claim closed
+PASS es390 file outside the owner folder: hidden, and says a saved link can still open it: Oculta de su perfil y del feed. Un enlace guardado de este archivo aún puede abrirlo.
+PASS es390 everything down: nothing changed and it says so
+PASS es390 Delete removes the row and both files
+PASS es390 Delete of a hidden photo removes both files
+PASS es390 Delete with the helper down: nothing lost, says so
+PASS es390 a post hidden before this version gets its links closed
+PASS es390 a visitor never calls the helper and gets no private links
+PASS es390 no page errors []
+PASS en320 start: photo and small copy open for anyone
+PASS en320 Private: both saved links stop opening
+PASS en320 app says closed only after checking: closed
+PASS en320 owner still sees it in the viewer
+PASS en320 owner sees every tile after reload, hidden ones included
+PASS en320 owner opens the hidden photo after reload
+PASS en320 the hidden photo is shown through a short-lived link
+PASS en320 an expired link renews itself
+PASS en320 Private to Archive: still closed
+PASS en320 Restore of a private photo: private, still closed
+PASS en320 public again: both links open
+PASS en320 grid fine after making it public
+PASS en320 double tap on Archive: one change (1)
+PASS en320 Archive folder shows the photos
+PASS en320 restore of a public photo: private (record missing)
+PASS en320 video: file and its picture both closed
+PASS en320 owner can still play the hidden video
+PASS en320 lost reply: reads the real state
+PASS en320 helper down: off the profile, and says the link is NOT closed: Hidden from your profile and the feed. Its saved links may still open. We are closing them.
+PASS en320 helper back: closes by itself and the note changes
+PASS en320 one failed move: never called closed while open (open)
+PASS en320 retry finishes it
+PASS en320 link check not possible: does not claim closed
+PASS en320 file outside the owner folder: hidden, and says a saved link can still open it: Hidden from your profile and the feed. A saved link to this file can still open it.
+PASS en320 everything down: nothing changed and it says so
+PASS en320 Delete removes the row and both files
+PASS en320 Delete of a hidden photo removes both files
+PASS en320 Delete with the helper down: nothing lost, says so
+PASS en320 a post hidden before this version gets its links closed
+PASS en320 a visitor never calls the helper and gets no private links
+PASS en320 no page errors []
+62 of 62

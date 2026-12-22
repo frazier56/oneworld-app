@@ -1,0 +1,16 @@
+BEFORE OneHome archive 0 delete 1
+PASS home_en390 controls present, 5 tiles
+PASS home_en390 archived, viewer stays
+PASS home_en390 tile gone
+PASS home_en390 Archive tab lists 2
+PASS home_en390 restored tile returns
+PASS home_en390 Settings row opens Archive https://app.oneworldlabs.ai/rentals/profile?archive=1
+PASS home_en390 no errors []
+PASS home_es320 controls present, 5 tiles
+PASS home_es320 archived, viewer stays
+PASS home_es320 tile gone
+PASS home_es320 Archive tab lists 2
+PASS home_es320 restored tile returns
+PASS home_es320 Settings row opens Archive https://app.oneworldlabs.ai/rentals/profile?archive=1
+PASS home_es320 no errors []
+14 of 14

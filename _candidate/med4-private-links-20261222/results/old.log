@@ -1,0 +1,32 @@
+PASS en390 start: photo and small copy open for anyone
+FAIL en390 Private: both saved links stop opening
+FAIL en390 app says closed only after checking: None
+PASS en390 owner still sees it in the viewer
+PASS en390 owner sees every tile after reload, hidden ones included
+FAIL en390 owner opens the hidden photo after reload
+FAIL en390 the hidden photo is shown through a short-lived link
+FAIL en390 an expired link renews itself
+FAIL en390 Private to Archive: still closed
+FAIL en390 Restore of a private photo: private, still closed
+PASS en390 public again: both links open
+PASS en390 grid fine after making it public
+FAIL en390 double tap on Archive: one change (0)
+FAIL en390 Archive folder shows the photos
+FAIL en390 restore of a public photo: private (record missing)
+FAIL en390 video: file and its picture both closed
+PASS en390 owner can still play the hidden video
+FAIL en390 lost reply: reads the real state
+FAIL en390 helper down: off the profile, and says the link is NOT closed: 
+FAIL en390 helper back: closes by itself and the note changes
+PASS en390 one failed move: never called closed while open (None)
+FAIL en390 retry finishes it
+FAIL en390 link check not possible: does not claim closed
+FAIL en390 file outside the owner folder: hidden, and says a saved link can still open it: 
+PASS en390 everything down: nothing changed and it says so
+FAIL en390 Delete removes the row and both files
+FAIL en390 Delete of a hidden photo removes both files
+FAIL en390 Delete with the helper down: nothing lost, says so
+FAIL en390 a post hidden before this version gets its links closed
+PASS en390 a visitor never calls the helper and gets no private links
+PASS en390 no page errors []
+10 of 31
