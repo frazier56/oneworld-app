@@ -1,6 +1,6 @@
 # NOTIF1: notification reminder every 10 minutes (candidate, 22 Dec 2026)
-Base: main 985eec8c. Patch: `python3 -I patch/notif1_patch.py <app-root> [--check]`, 4 edits in index-WguBc3sX.js, each must match exactly once. Build id not bumped.
-Also applies after MED5 and MED4b.
+Base: main fc4bbc53 (med5). Patch: `python3 -I patch/notif1_patch.py <app-root> [--check]`, 4 edits in index-WguBc3sX.js, each must match exactly once. Build id not bumped.
+Also applies on SAFE1 and on DRV2 (checked: 4 of 4 edits, syntax ok).
 
 Before: the card showed at most once an hour, and never in the installed app (the app has no browser Notification, so it thought notifications did not exist).
 Now: it comes back after 10 minutes of use (visible tab) since it was last shown or closed; also in the installed app, through the push plugin.
