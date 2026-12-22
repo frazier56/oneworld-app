@@ -1,0 +1,52 @@
+PASS open: registered
+PASS marked off by the server: the next open turns it back on
+PASS no repeat calls while nothing changes
+PASS session missing for 4.5 s: not treated as a sign-out
+PASS really signed out: phone turned off for that member
+PASS signed in again: back on
+PASS signed out and page left at once: the phone's address is dropped on the next page, no stale note
+PASS admin viewing as a member: the phone is not moved to that member
+PASS no token at first: asks again by itself
+PASS 1.3.3: one channel, pops up
+PASS 1.3.3 muted: list only
+PASS 1.3.5 marimba: its own channel and sound, pops up
+PASS 1.3.5 bell: its own channel and sound, pops up
+PASS 1.3.5 drops: its own channel and sound, pops up
+PASS 1.3.5 pulse: its own channel and sound, pops up
+PASS 1.3.5 vibration off: its own channel
+PASS 1.3.5 muted: pops up without sound
+PASS pop-up turned off on the phone: says so
+PASS Open settings goes to that alert type
+PASS blocked on app 26: steps, no dead button
+PASS no pop-up card over Settings
+PASS blocked on app 28: button
+PASS no pop-up card over Settings
+PASS Turn on: allowed, registered, shown as on
+PASS tap marimba: plays, selected, saved
+PASS tap bell: plays, selected, saved
+PASS tap drops: plays, selected, saved
+PASS tap pulse: plays, selected, saved
+PASS tap sunrise: plays, selected, saved
+PASS choice survives a reload
+PASS a new device gets it from the account
+PASS test alert: chosen sound and vibration
+PASS mute and vibration off: quiet, saved
+PASS only the sound fields are written
+PASS server 503: choice kept, says so
+PASS 503 and reload: still chosen
+PASS saved by itself when the server is back
+PASS before the database change: works on this device
+PASS someone who had muted stays muted
+PASS arrow keys move the choice
+PASS admin sees only their own alert, never another member's ['No answer']
+PASS every ride-alert read asks for the signed-in member only
+PASS message while the app is open: one card, one sound
+PASS ride alert from the phone service: no second card (its own card comes from the list)
+PASS a link outside One World is ignored
+PASS tap opens the conversation
+PASS already in that conversation: no card
+PASS browser open on screen: page card only
+PASS browser in the background: notification only
+PASS muted: silent notification
+PASS iPhone: always shown, as Safari requires
+TOTAL 51 FAIL 0

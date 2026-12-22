@@ -1,0 +1,17 @@
+PASS null on 1.3.3 (26) -> ride_alerts
+PASS {"alert_chime":"bell","alert_vibrate":true} on 1.3.3 (26) -> ride_alerts
+PASS {"alert_chime":"bell","alert_vibrate":true} on 1.3.5 (28) -> ow_bell
+PASS {"alert_chime":"bell","alert_vibrate":false} on 1.3.5 (28) -> ow_bell_nv
+PASS {"alert_chime":"sunrise","alert_vibrate":true} on 1.3.5 (28) -> ride_alerts
+PASS {"alert_chime":"drops","alert_muted":true} on 1.3.5 (28) -> ow_silent
+PASS {"alert_chime":"drops","alert_muted":true} on 1.3.3 (26) -> ow_quiet
+PASS {"alert_chime":"zzz"} on null -> ride_alerts
+PASS one language per device; ride alert once per device
+PASS second run sends nothing (no doubles)
+PASS mute reaches the browser
+PASS Push notifications off: nothing sent
+PASS works before the database change
+PASS dead devices are retired, the live one is kept
+PASS messages and bookings go out with the chosen sound
+PASS already read or deleted: not sent
+BAD 0

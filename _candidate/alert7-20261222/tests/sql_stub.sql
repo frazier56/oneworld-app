@@ -1,0 +1,18 @@
+create role anon; create role authenticated; create role service_role bypassrls;
+create schema auth; create schema net; create schema cron;
+create table auth.users(id uuid primary key);
+create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('request.uid',true),'')::uuid $$;
+create table net.calls(n int); create function net.http_post(url text, headers jsonb, body jsonb) returns bigint language sql as $$ insert into net.calls values(1); select 1::bigint $$;
+create table cron.job(jobname text primary key, schedule text, command text);
+create function cron.schedule(a text,b text,c text) returns bigint language sql as $$ insert into cron.job values(a,b,c) on conflict(jobname) do update set schedule=b,command=c; select 1::bigint $$;
+create function cron.unschedule(a text) returns boolean language sql as $$ delete from cron.job where jobname=a; select true $$;
+create table notification_preferences(user_id uuid primary key references auth.users(id) on delete cascade, push_new_message boolean not null default true, push_contract_received boolean not null default true, push_payment_received boolean not null default true, push_new_job_in_area boolean not null default true, push_new_event_in_area boolean not null default true, push_quiet_hours_start time default '22:00', push_quiet_hours_end time default '08:00', push_max_per_day int not null default 3, push_enabled boolean not null default true, updated_at timestamptz default now());
+alter table notification_preferences enable row level security; create policy own on notification_preferences for all using(auth.uid()=user_id) with check(auth.uid()=user_id); grant select,insert,update,delete on notification_preferences to authenticated;
+create table notifications(id uuid primary key default gen_random_uuid(), user_id uuid, type text, title text, body text, metadata jsonb, read_at timestamptz, action_url text, created_at timestamptz default now());
+create table device_tokens(user_id uuid, is_active boolean); create table web_push_subscriptions(user_id uuid, revoked_at timestamptz);
+create table conversations(id uuid primary key, participant_ids uuid[], category text);
+create table messages(id uuid primary key default gen_random_uuid(), conversation_id uuid, sender_id uuid, content text, message_type text, deleted_at timestamptz, created_at timestamptz default now());
+create table user_blocks(blocker_id uuid, blocked_id uuid); create table profiles(id uuid, full_name text);
+create table rental_conversation_tags(conversation_id uuid); create table sale_conversation_tags(conversation_id uuid);
+create table ride_alert_settings(id boolean primary key, push_url text); insert into ride_alert_settings values(true,'http://x');
+grant usage on schema public,auth to authenticated; grant execute on function auth.uid() to authenticated;

@@ -1,0 +1,27 @@
+== rolled back
+PASS rolled-back run leaves the schema identical
+== applied twice
+PASS applies, and applies again
+PASS a message reaches the others, never the sender
+PASS no phone or browser registered: nothing queued
+PASS who and where, never the words
+PASS system posts are not pushed as messages
+PASS a blocked sender does not ring
+PASS New messages off is respected
+PASS bookings, contracts, events, jobs and money are queued
+PASS ride alerts, message notices and connections are not queued here (no doubles)
+PASS 3 a day for suggestions only
+PASS at most 20 in 10 minutes
+PASS Push notifications off stops everything
+PASS quiet hours hold it until they end (bad time zone falls back)
+PASS not released early
+PASS morning: one per subject
+PASS the sender is called
+PASS older than 10 minutes is dropped
+PASS a member changes only their own sound
+PASS unknown sound refused
+PASS members cannot read the queue
+PASS members cannot queue alerts for others
+psql:/tmp/a7pg/sql_tests.sql:47: WARNING:  member_alert_message skipped: 42P01
+PASS if the alert fails the message still sends
+PASS rollback file restores the schema
