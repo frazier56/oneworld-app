@@ -4,7 +4,7 @@
 // NEEDS the database lookup first: 20261222_med4b_media_file_uses.sql. Without it nothing moves and every hide answers "pending".
 // Rollback: redeploy v5.1 (index.ts pinned to 98496db35151a3bc8e7b8fc571a9bca860d2e479, core sha256 49a43091...).
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { doStatus, doSet, doReconcile, doDelete, json, cors, UUID } from "https://raw.githubusercontent.com/frazier56/oneworld-app/__COMMIT__/_candidate/med4b-20261222/server/core.v53.ts";
+import { doStatus, doSet, doReconcile, doDelete, json, cors, UUID } from "https://raw.githubusercontent.com/frazier56/oneworld-app/8297cf28433f52f29744395bad9198259277981a/_candidate/med4b-20261222/server/core.v53.ts";
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
