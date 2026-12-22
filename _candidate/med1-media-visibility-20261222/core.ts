@@ -395,4 +395,4 @@ async function doDelete(admin: any, userId: string, ids: string[]) {
   return { deleted, cleanup_pending, failed };
 }
 
-export { doSet, doReconcile, doDelete, settle, settleDelete, ensureAt, present, json, cors, UUID, PUB, PRIV };
+export { doSet, doReconcile, doDelete, settle, settleDelete, ensureAt, json, cors, UUID, PUB, PRIV };
