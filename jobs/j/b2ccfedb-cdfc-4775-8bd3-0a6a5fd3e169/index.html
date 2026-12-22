@@ -43,6 +43,37 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      /* MIC1 (22 Dec 2026). window.__owNativeApp() is true inside the installed One World app
+         (Capacitor, or an Android WebView). Voice then skips the browser speech engine, which does not
+         work in a WebView, and records audio for server transcription instead; mic messages tell people
+         to allow the APP, not "this site". html.ow-native-android reserves the bottom inset that
+         Android edge-to-edge hides (see ow-inset-mic1.css). */
+      (function () {
+        try {
+          var nat = function () {
+            try {
+              var C = window.Capacitor;
+              if (C && C.isNativePlatform && C.isNativePlatform()) return true;
+              return /Android/.test(navigator.userAgent) && /; wv\)/.test(navigator.userAgent);
+            } catch (e) { return false; }
+          };
+          window.__owNativeApp = nat;
+          var mark = function () {
+            try {
+              if (!nat()) return;
+              var d = document.documentElement, C = window.Capacitor;
+              var plat = C && C.getPlatform ? C.getPlatform() : (/Android/.test(navigator.userAgent) ? "android" : "");
+              d.classList.add("ow-native");
+              if (plat === "android") d.classList.add("ow-native-android");
+            } catch (e) {}
+          };
+          mark();
+          document.addEventListener("DOMContentLoaded", mark);
+          window.addEventListener("load", mark);
+        } catch (e) {}
+      })();
+    </script>
     <title>Florist for Wedding Ceremony | OneJob</title>
     <!-- ── SEARCH + SHARE (SEO 1, 10 Nov 2026) ──────────────────────────────────────────────
          `robots.txt` on this host has said since 22 Sep that this file carries `noindex, follow`
@@ -116,6 +147,7 @@
       }
     </script>
     <link rel="stylesheet" crossorigin href="/index-1Hkh30z7.css">
+    <link rel="stylesheet" href="/ow-inset-mic1.css">
   <!-- ── COLD-LOAD PLACEHOLDER (ONEHOME30 overlay 34) ─────────────────────────────────────
          Before the app's script arrives — seconds on a slow phone connection — #root was empty,
          so people saw a blank white page (a white flash for anyone on dark mode). This paints
