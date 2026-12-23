@@ -1,0 +1,15 @@
+/* Save a page to the phone, and share a link. Used by the wait list and the QR screen. */
+(function(){
+var ev=null,ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|TikTok|; wv\)/i.test(ua);
+addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e});
+var S={es:{h:"Guardar en tu celular",ios:["Toca el botón de compartir de Safari (el cuadro con la flecha hacia arriba).","Baja y toca Agregar a inicio.","Toca Agregar. Queda como una app en tu pantalla."],and:["Toca los tres puntos ⋮ arriba a la derecha.","Toca Agregar a la pantalla principal.","Toca Agregar. Queda como una app en tu pantalla."],in:"Primero abre esta página en tu navegador: toca los tres puntos o el botón de compartir y elige Abrir en el navegador.",x:"Cerrar",c:"Enlace copiado."},
+en:{h:"Save to your phone",ios:["Tap the Safari share button (the square with the arrow up).","Scroll down and tap Add to Home Screen.","Tap Add. It stays on your screen like an app."],and:["Tap the three dots ⋮ at the top right.","Tap Add to Home screen.","Tap Add. It stays on your screen like an app."],in:"First open this page in your browser: tap the three dots or the share button and choose Open in browser.",x:"Close",c:"Link copied."}};
+function sheet(l,html){var last=document.activeElement,b=document.createElement("div");b.setAttribute("style","position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center");
+ b.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="ows-h" style="width:100%;max-width:480px;background:#FAFAF8;color:#0B0F1A;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));font:500 17px/1.4 Inter,system-ui,sans-serif">'+html+'<button type="button" style="width:100%;min-height:54px;border:0;border-radius:16px;margin-top:16px;background:linear-gradient(110deg,#0a5f58,#0e8177);color:#fff;font:700 17px Inter,system-ui,sans-serif">'+S[l].x+"</button></div>";
+ function off(){b.remove();removeEventListener("keydown",k);last&&last.focus&&last.focus()}function k(e){e.key==="Escape"&&off()}
+ b.onclick=function(e){(e.target===b||e.target.tagName==="BUTTON")&&off()};addEventListener("keydown",k);document.body.append(b);b.querySelector("button").focus()}
+window.OWSAVE={standalone:function(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true},
+ save:async function(l){if(ev){var e=ev;ev=null;e.prompt();try{await e.userChoice}catch(x){}return}
+  var t=S[l];sheet(l,'<h2 id="ows-h" style="font-size:22px;margin:0 0 10px">'+t.h+"</h2>"+(inapp?'<p style="margin:0 0 10px;font-weight:700">'+t.in+"</p>":"")+'<ol style="margin:0;padding-left:24px">'+(ios?t.ios:t.and).map(function(x){return'<li style="margin:0 0 8px">'+x+"</li>"}).join("")+"</ol>")},
+ share:async function(text,url){if(navigator.share){try{await navigator.share({text:text,url:url});return}catch(e){if(e&&e.name==="AbortError")return}}location.href="https://wa.me/?text="+encodeURIComponent(text+" "+url)}};
+})();

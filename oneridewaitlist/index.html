@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es-CO" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B5E6B">
+<title>OneRide · Lista de espera para conductores</title>
+<meta name="description" content="Gana más por carrera. Únete a la lista de espera de OneRide para conductores en Medellín.">
+<link rel="canonical" href="https://app.oneworldlabs.ai/oneridewaitlist/">
+<meta property="og:title" content="Gana más por carrera con OneRide">
+<meta property="og:description" content="La nueva plataforma de viajes para conductores premium. Únete a la lista de espera.">
+<meta property="og:image" content="https://app.oneworldlabs.ai/oneridewaitlist/share.jpg">
+<meta property="og:url" content="https://app.oneworldlabs.ai/oneridewaitlist/">
+<link rel="icon" href="/mark-oneride.png">
+<link rel="apple-touch-icon" href="/onerideqr/icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;background:#06141A}
+body{font:400 16.5px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#EAF5F4;background:linear-gradient(180deg,#0D9488 0,#0B6F78 420px,#0A3B47 900px,#06141A 1500px);min-height:100vh}
+.w{max-width:480px;margin:0 auto;padding:0 18px calc(34px + env(safe-area-inset-bottom));position:relative}
+.car{position:absolute;left:0;right:0;top:0;height:560px;background:linear-gradient(180deg,rgba(13,148,136,.55),rgba(11,111,120,.35)),url(car.webp) center top/cover;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.r{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:calc(16px + env(safe-area-inset-top))}
+.top img{height:62px;width:auto;display:block}
+.lang{display:flex;border-radius:999px;background:rgba(5,28,36,.6);flex:none}
+.lang button{border:0;background:none;color:#EAF5F4;font:700 14px/1 Inter,sans-serif;min-width:46px;min-height:44px;border-radius:999px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#5EEAD4;color:#06201d}
+h1{font:900 clamp(38px,11.6vw,52px)/1.02 Montserrat,Inter,sans-serif;letter-spacing:-.03em;margin:26px 0 8px;text-shadow:0 2px 16px rgba(0,0,0,.55);text-wrap:balance}
+.sub{font-weight:600;font-size:17.5px;text-shadow:0 1px 10px rgba(0,0,0,.6);max-width:330px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:150px}
+.two div{background:rgba(5,28,36,.74);border-radius:18px;padding:13px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.two b{display:block;font:900 27px/1.05 Montserrat,sans-serif;color:#5EEAD4;letter-spacing:-.03em}
+.two span{display:block;font-weight:600;font-size:14.5px;line-height:1.3;margin-top:5px}
+.form{background:#FAFAF8;color:#0B0F1A;border-radius:24px;padding:20px 18px;margin-top:14px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+h2{font:800 23px/1.15 Montserrat,Inter,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+.form p{color:#33404d;margin-top:6px;font-size:15.5px}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 6px}
+input{width:100%;min-height:54px;border-radius:14px;border:1.5px solid #8793A6;background:#fff;color:#0B0F1A;font:500 18px Inter,sans-serif;padding:0 14px;outline-offset:2px}
+input:focus{outline:3px solid rgba(20,184,166,.45);border-color:#0D9488}
+input[aria-invalid=true]{border-color:#D11A3A;background:#FFF4F5}
+.er{color:#B4112E!important;font-weight:700;font-size:14.5px!important;margin-top:6px}
+.go{width:100%;min-height:56px;border:0;border-radius:16px;margin-top:18px;background:linear-gradient(110deg,#0a5f58,#0e8177);color:#fff;font:800 18.5px Montserrat,Inter,sans-serif;cursor:pointer;box-shadow:0 10px 22px -8px rgba(10,95,88,.8);display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;text-align:center}
+.go[disabled]{opacity:.6}
+.fine{font-size:13px!important;color:#55616d!important;margin-top:10px!important}
+.fine a{color:#0a5f58;font-weight:600}
+.sec{margin-top:30px}
+.li{list-style:none;padding:0;margin-top:14px;display:grid;gap:10px}
+.li li{display:flex;gap:13px;align-items:center;background:rgba(255,255,255,.07);border-radius:18px;padding:12px 14px}
+.li img{width:52px;height:52px;flex:none}
+.li b{display:block;font:800 17px/1.2 Montserrat,sans-serif;color:#5EEAD4}
+.li span,.box p,.form p{text-wrap:pretty}
+.li span{display:block;font-size:15.5px;line-height:1.35;margin-top:2px}
+.box{background:rgba(5,28,36,.55);border-radius:20px;padding:16px;margin-top:12px}
+.box p+p{margin-top:8px}
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:16px;background:#1FAF57;color:#fff;font:800 17px Montserrat,Inter,sans-serif;text-decoration:none;margin-top:14px;padding:8px 14px;text-align:center}
+.wa{background:#0F7F3E}
+.b2{display:flex;width:100%;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:700 16.5px Inter,sans-serif;margin-top:10px;cursor:pointer;padding:8px 14px}
+.form .b2{background:#E9EDEE;color:#0B0F1A}
+.src{font-size:12.5px;opacity:.75;margin-top:22px}
+.ok{width:58px;height:58px;border-radius:50%;background:#0e8177;color:#fff;display:grid;place-items:center;font-size:30px;font-weight:900;margin-bottom:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="car" aria-hidden="true"></div>
+<main class="w">
+  <div class="r top"><img id="lg" src="logo-es.webp" alt="OneRide" height="62"><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+  <h1 class="r" data-t="h1"></h1>
+  <p class="r sub" data-t="sub"></p>
+  <div class="r two"><div><b data-t="t1"></b><span data-t="t1b"></span></div><div><b>80/20</b><span data-t="t2b"></span></div></div>
+
+  <form class="r form" id="f" novalidate>
+    <h2 data-t="fh"></h2>
+    <p data-t="fp"></p>
+    <label for="n" data-t="ln"></label>
+    <input id="n" name="given-name" autocomplete="given-name" autocapitalize="words" maxlength="60" enterkeyhint="next" aria-describedby="en">
+    <p class="er" id="en" role="alert" hidden></p>
+    <label for="p" data-t="lp"></label>
+    <input id="p" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="300 123 4567" enterkeyhint="send" aria-describedby="ep">
+    <p class="er" id="ep" role="alert" hidden></p>
+    <button class="go" id="go" type="submit" data-t="go"></button>
+    <p class="er" id="es" role="alert" hidden></p>
+    <p class="fine"><span data-t="fine"></span> <a href="/privacy" data-t="priv"></a></p>
+  </form>
+  <section class="r form" id="done" hidden tabindex="-1" role="status">
+    <div class="ok" aria-hidden="true">✓</div>
+    <h2 id="dh"></h2>
+    <p data-t="dp"></p>
+    <button class="go" type="button" data-save data-t="save"></button>
+    <button class="b2" type="button" data-share data-t="share"></button>
+  </section>
+
+  <section class="r sec">
+    <h2 data-t="bh"></h2>
+    <ul class="li" id="li"></ul>
+  </section>
+  <section class="r sec">
+    <h2 data-t="ph"></h2>
+    <div class="box"><p data-t="p1"></p><p data-t="p2"></p><p data-t="p3"></p></div>
+  </section>
+  <section class="r sec">
+    <h2 data-t="qh"></h2>
+    <a class="wa" id="wa" target="_blank" rel="noopener"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-2.970.780.790-2.900-.2-.300A8.200 8.200 0 1 1 12 20.200Zm4.500-6.140c-.25-.12-1.460-.72-1.690-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.970-.14.160-.29.180-.54.060a6.700 6.700 0 0 1-3.350-2.930c-.25-.43.25-.4.72-1.340.08-.16.040-.3-.02-.42-.06-.12-.56-1.340-.76-1.840-.2-.48-.4-.42-.56-.42h-.48c-.16 0-.43.060-.66.310-.23.250-.86.850-.86 2.070s.89 2.400 1.010 2.560c.12.170 1.750 2.670 4.240 3.740 1.570.68 2.190.74 2.980.62.480-.07 1.460-.6 1.670-1.180.2-.58.2-1.070.14-1.180-.06-.1-.22-.16-.47-.28Z"/></svg><span data-t="wa"></span></a>
+    <button class="b2" type="button" data-save data-t="save"></button>
+    <button class="b2" type="button" data-share data-t="share"></button>
+  </section>
+  <p class="r src" data-t="src"></p>
+</main>
+<script src="/onerideqr/save.js"></script>
+<script>
+(function(){
+var T={es:{
+ h1:"Gana más por carrera.",sub:"La nueva plataforma de viajes para conductores premium.",
+ t1:"Más alta",t1b:"Tarifa cerca de 10 a 15% por encima de Uber",t2b:"El 80% de cada carrera es tuyo",
+ fh:"Únete a la lista de espera",fp:"Estamos en lo último: conectar los bancos de Colombia para que te llegue la plata a tu cuenta. Apenas esté listo, te mandamos el enlace por WhatsApp.",
+ ln:"Tu nombre",lp:"Tu WhatsApp",go:"Quiero que me avisen",going:"Enviando…",
+ fine:"Solo usamos tu número para escribirte de OneRide.",priv:"Privacidad",
+ en:"Escribe tu nombre.",ep:"Revisa el número. En Colombia son 10 dígitos y empieza por 3. Si es de otro país, empieza con +.",busy:"Hay mucha gente entrando. Intenta en unos minutos.",net:"No se pudo enviar. Revisa tu conexión y toca otra vez.",
+ dh:"¡Listo, {n}! Ya estás en la lista.",dp:"Te escribimos por WhatsApp cuando puedas registrarte. Mientras tanto, guarda esta página en tu celular.",
+ save:"Guardar en mi celular",share:"Compartir con otro conductor",
+ bh:"Por qué conducir con OneRide",
+ li:[["Los clientes te eligen","Nada de asignaciones al azar. Te eligen a ti, a propósito."],["Tú decides el precio","Ves el viaje y la tarifa antes de aceptar."],["Tu carro se luce","Los clientes ven fotos reales de tu carro."],["Tu perfil, tu negocio","Tu foto, tu descripción y tu propio código QR."],["Tu propia calificación","Cada buena reseña te sube el puntaje."],["Pagos dentro de la app","El pasajero paga por la app, no en la calle."]],
+ ph:"Cómo te pagamos",p1:"El pasajero paga un poco más porque escoge a su conductor: cerca de 10 a 15% más.",p2:"De ese total, el 80% es tuyo. Por la misma carrera, te debe quedar más que en otras apps.",p3:"Te pagamos en pesos, a tu banco en Colombia. Eso es lo que estamos terminando.",
+ qh:"¿Tienes preguntas?",wa:"Escríbele a Lee, el fundador",wt:"Hola Lee, vi OneRide y me interesa conducir.",
+ sh:"Mira esto: OneRide, la nueva app para conductores premium. Únete a la lista de espera:",
+ src:"Tarifas comparadas con Uber en los mismos trayectos en Medellín, diciembre de 2026. Las tarifas cambian según la distancia, la hora y el carro. Lo que ganas depende de los viajes que hagas."
+},en:{
+ h1:"Earn more per ride.",sub:"The new ride platform for premium drivers.",
+ t1:"Higher",t1b:"Fares about 10 to 15% above Uber",t2b:"You keep 80% of every fare",
+ fh:"Join the wait list",fp:"We are on the last step: connecting Colombian banks so your money goes straight to your account. When it is ready, we send you the link on WhatsApp.",
+ ln:"First name",lp:"Your WhatsApp",go:"Notify me",going:"Sending…",
+ fine:"We only use your number to write to you about OneRide.",priv:"Privacy",
+ en:"Enter your name.",ep:"Check the number. In Colombia it has 10 digits and starts with 3. For another country, start with +.",busy:"Many people are joining right now. Try again in a few minutes.",net:"That did not go through. Check your connection and tap again.",
+ dh:"Done, {n}! You are on the list.",dp:"We will write to you on WhatsApp when you can sign up. Until then, save this page on your phone.",
+ save:"Save to my phone",share:"Share with another driver",
+ bh:"Why drive with OneRide",
+ li:[["Clients pick you","No random matches. They choose you on purpose."],["You decide the price","You see the trip and the fare before you accept."],["Show off your car","Clients see real photos of your car."],["Your profile, your business","Your photo, your description and your own QR code."],["Your own rating","Every good review raises your score."],["Payments inside the app","Riders pay in the app, not on the street."]],
+ ph:"How you get paid",p1:"Riders pay a little more because they choose their driver: about 10 to 15% more.",p2:"You keep 80% of that total. For the same ride, you should take home more than on other apps.",p3:"We pay you in pesos, to your bank in Colombia. That is the part we are finishing.",
+ qh:"Questions?",wa:"Message Lee, the founder",wt:"Hi Lee, I saw OneRide and I am interested in driving.",
+ sh:"Take a look: OneRide, the new app for premium drivers. Join the wait list:",
+ src:"Fares compared with Uber on the same trips in Medellín, December 2026. Fares change with distance, time and car. What you earn depends on the rides you do."
+}},IC=[2,3,1,0,5,4],Q=new URLSearchParams(location.search),L=Q.get("lang")==="en"?"en":Q.get("lang")==="es"?"es":"es",S=(Q.get("s")||"").replace(/[^\w-]/g,"").slice(0,40)||"link",R=(Q.get("r")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,48),$=function(i){return document.getElementById(i)},done=null,K="ow-wl";
+try{var z=localStorage.getItem(K+"-l");if(!Q.get("lang")&&(z==="en"||z==="es"))L=z;done=localStorage.getItem(K+"-n");R?localStorage.setItem(K+"-r",R):R=localStorage.getItem(K+"-r")||""}catch(e){}
+function say(id,k){var e=$(id);e.hidden=!k;e.textContent=k?T[L][k]:"";e.dataset.k=k||""}
+function draw(){var t=T[L];document.documentElement.lang=L==="es"?"es-CO":"en";document.title=L==="es"?"OneRide · Lista de espera para conductores":"OneRide · Driver wait list";
+ $("lg").src="logo-"+L+".webp";document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.dataset.t]});
+ document.querySelectorAll("[data-l]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===L)});
+ $("li").innerHTML="";t.li.forEach(function(x,i){var li=document.createElement("li"),im=new Image(),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");im.src="i"+IC[i]+".webp";im.alt="";im.width=im.height=52;im.loading="lazy";b.textContent=x[0];s.textContent=x[1];d.append(b,s);li.append(im,d);$("li").append(li)});
+ $("wa").href="https://wa.me/17705521868?text="+encodeURIComponent(t.wt);
+ ["en","ep","es"].forEach(function(i){$(i).dataset.k&&say(i,$(i).dataset.k)});
+ $("f").hidden=done!==null;$("done").hidden=done===null;if(done!==null)$("dh").textContent=t.dh.replace("{n}",done);
+}
+document.querySelectorAll("[data-l]").forEach(function(b){b.onclick=function(){L=b.dataset.l;try{localStorage.setItem(K+"-l",L)}catch(e){}draw()}});
+document.querySelectorAll("[data-save]").forEach(function(b){b.onclick=function(){OWSAVE.save(L)}});
+document.querySelectorAll("[data-share]").forEach(function(b){b.onclick=function(){OWSAVE.share(T[L].sh,"https://app.oneworldlabs.ai/oneridewaitlist/?s=share"+(R?"&r="+R:""))}});
+function digits(v){v=v.replace(/[^\d+]/g,"").replace(/^00/,"+");return v[0]==="+"?v:/^3\d{9}$/.test(v)?"+57"+v:/^573\d{9}$/.test(v)?"+"+v:v}
+var busy=false;
+$("f").onsubmit=async function(ev){ev.preventDefault();if(busy)return;var n=$("n").value.trim(),p=digits($("p").value),okN=/\p{L}/u.test(n),okP=/^\+[1-9]\d{7,14}$/.test(p)&&(!/^\+57/.test(p)||/^\+573\d{9}$/.test(p));
+ say("en",okN?"":"en");say("ep",okP?"":"ep");say("es","");$("n").setAttribute("aria-invalid",!okN);$("p").setAttribute("aria-invalid",!okP);
+ if(!okN)return $("n").focus();if(!okP)return $("p").focus();
+ busy=true;var g=$("go");g.disabled=true;g.textContent=T[L].going;var c=new AbortController(),tm=setTimeout(function(){c.abort()},15000),r=null;
+ try{var x=await fetch("https://auth.oneworldlabs.ai/rest/v1/rpc/ride_waitlist_join",{method:"POST",signal:c.signal,headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_name:n,p_phone:p,p_lang:L,p_source:S,p_ref:R||null})});r=x.ok?await x.json():null}catch(e){r=null}
+ clearTimeout(tm);busy=false;g.disabled=false;g.textContent=T[L].go;
+ if(r&&r.ok){done=n.split(/\s+/)[0].slice(0,30);try{localStorage.setItem(K+"-n",done)}catch(e){}draw();$("done").focus({preventScroll:true});$("done").scrollIntoView({block:"center",behavior:"smooth"});return}
+ if(r&&r.reason==="name"){say("en","en");$("n").setAttribute("aria-invalid",true);return $("n").focus()}
+ if(r&&r.reason==="phone"){say("ep","ep");$("p").setAttribute("aria-invalid",true);return $("p").focus()}
+ say("es",r&&r.reason==="busy"?"busy":"net")};
+["n","p"].forEach(function(i){$(i).oninput=function(){$(i).removeAttribute("aria-invalid");say("e"+i,"")}});
+var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndzZWJscnl5cXhhd3Ziam15bGJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5NDU4NjksImV4cCI6MjA5MzUyMTg2OX0.y2yfMwSC_eh_jzI5eXsp6qD5zkl0OICtESV070EhRQM";
+draw();
+})();
+</script>
+</body>
+</html>
