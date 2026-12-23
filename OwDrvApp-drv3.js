@@ -1,0 +1,266 @@
+import { a as l, j as a, W as t, s as SB } from "./index-DpAwH6VP.js";
+import { OW_DT_VERSION, OW_DT } from "./OwDriverTerms-sub1.js";
+
+/* drv2 (22 Dec 2026, Lee 13:25 and 13:34): one driver application. Fill in -> submit once -> locked while we review -> ask for an edit.
+   The server is the only thing that can say "submitted". While its functions are missing (before the migration) the page
+   behaves as it did, with no lock and no such claim. */
+
+/* Driver terms (Lee, 22 Dec 14:01: on). Required before Submit. The server's _ride_driver_terms_version() is the switch and the check:
+   null = off; otherwise it accepts exactly the version of the text in OwDriverTerms-sub1.js, the one shown here. */
+export const OWTERMS = {
+  v: OW_DT_VERSION,
+  box: [["I have read and accept the ", "OneRide Driver Terms", " and work as an independent subcontractor. My information is true, and my insurance covers carrying paying passengers."], ["Leí y acepto los ", "Términos para conductores de OneRide", " y trabajo como subcontratista independiente. Mi información es verdadera y mi seguro cubre el transporte de pasajeros que pagan."]],
+  help: ["Not sure about your insurance? Ask your insurer before you submit.", "¿No está seguro de su seguro? Pregúntele a su aseguradora antes de enviar."],
+};
+/* The full text over the page. The page underneath stays as it is, so nothing typed is lost. The phone's Back button closes it. */
+export function owTermsOpen(es) {
+  if (document.querySelector('[data-ow="ride-terms-full"]')) return;
+  const el = (n, c, x) => { const q = document.createElement(n); c && (q.className = c); x && x.split("**").forEach((s, i) => { if (!s) return; const b = i % 2 ? document.createElement("b") : document.createTextNode(s); i % 2 && (b.textContent = s); q.appendChild(b); }); return q; };
+  const back = document.activeElement, root = document.getElementById("root"), box = el("div"), bar = el("div"), x = el("button", "ow-tap"), tx = el("div");
+  box.setAttribute("data-ow", "ride-terms-full"); box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", OWTERMS.box[es ? 1 : 0][1]); box.lang = es ? "es-CO" : "en";
+  const dk = document.documentElement.classList.contains("dark");
+  box.style.cssText = "position:fixed;inset:0;z-index:2147483000;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:" + (dk ? "#0B0F1A;color:#F3F4F6" : "#FAFAF8;color:#111827");
+  bar.style.cssText = "position:sticky;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:inherit;border-bottom:1px solid rgba(128,128,128,.3)";
+  x.type = "button"; x.textContent = es ? "Volver" : "Back"; x.setAttribute("data-ow", "ride-terms-close");
+  x.style.cssText = "min-height:44px;padding:0 18px;border-radius:14px;border:1.5px solid currentColor;font-weight:800;font-size:15px;background:transparent;color:inherit";
+  tx.style.cssText = "max-width:42rem;margin:0 auto;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 48px);font-size:15.5px;line-height:1.55;overflow-wrap:anywhere";
+  let ls = null;
+  OW_DT[es ? "es" : "en"].forEach(([k, v]) => {
+    if (k === "li" || k === "ol") {
+      if (!ls || ls.k !== k) { ls = { k, n: el(k === "ol" ? "ol" : "ul") }; ls.n.style.cssText = "margin:8px 0;padding-left:22px;list-style:" + (k === "ol" ? "decimal" : "disc"); tx.appendChild(ls.n); }
+      const i = el("li", "", v); i.style.margin = "5px 0"; ls.n.appendChild(i); return;
+    }
+    ls = null;
+    const n = el(k, "", v); n.style.cssText = k === "h2" ? "font-size:21px;font-weight:800;line-height:1.25;margin:0 0 6px" : k === "h3" ? "font-size:16.5px;font-weight:800;margin:22px 0 6px" : "margin:8px 0"; tx.appendChild(n);
+  });
+  bar.appendChild(x); box.append(bar, tx);
+  let open = !0;
+  const shut = () => { if (!open) return; open = !1; removeEventListener("popstate", shut); document.removeEventListener("keydown", key, !0); box.remove(); root && root.removeAttribute("inert"); back && back.focus && back.focus({ preventScroll: !0 }); };
+  const leave = () => { history.state && history.state.owTerms ? history.back() : shut(); };
+  const key = (q) => { if (q.key === "Escape") { q.stopPropagation(); leave(); } };
+  x.onclick = leave;
+  try { history.pushState({ ...(history.state || {}), owTerms: 1 }, ""); } catch {}
+  addEventListener("popstate", shut); document.addEventListener("keydown", key, !0);
+  root && root.setAttribute("inert", ""); document.body.appendChild(box); x.focus({ preventScroll: !0 });
+}
+export const owTermsOn = () => owHas() && !!OWA.s.terms_version;
+
+export const OWA = { s: void 0, at: 0, sentAt: 0, subs: new Set(), uid: null };
+export const OWBAD = { on: !1, m: {}, subs: new Set() };
+export const OWHC = { v: null, subs: new Set() };
+const fire = (x) => x.subs.forEach((f) => { try { f(); } catch {} });
+const to = (p, ms) => Promise.race([Promise.resolve(p), new Promise((_, r) => setTimeout(() => r(new Error("timeout")), ms || 12e3))]);
+const gone = (x) => !!x && (["PGRST202", "42883"].includes(String(x.code || "")) || /could not find the function/i.test(String(x.message || "")));
+export const owHas = () => !!OWA.s && typeof OWA.s === "object";
+export const owLocked = () => owHas() && !!OWA.s.locked;
+export const owDraftMode = () => owHas() && !!OWA.s.use_draft;
+export const owHcSet = (v) => { if (OWHC.v !== v) { OWHC.v = v; fire(OWHC); } };
+export const owBadSet = (on, m) => {
+  const k = (x) => Object.keys(x).sort().map((q) => q + x[q]).join("|");
+  const nm = m || OWBAD.m, no = on && Object.keys(nm).length > 0;
+  if (no === OWBAD.on && k(nm) === k(OWBAD.m)) return;
+  OWBAD.on = no; OWBAD.m = nm; fire(OWBAD);
+};
+let seq = 0;
+/* drv3: a saved reply is newer than any read that was already on its way. Before, a read started during Submit could arrive with the old "draft" and the saved answer was dropped, so the first tap looked like nothing happened (Lee, 23 Dec 09:41). */
+const putNew = (s, at) => put(s, ++seq, at);
+function put(s, my, at) {
+  if (my < OWA.my) return; /* an older reply never replaces a newer one */
+  OWA.my = my;
+  if (s === "unk" && owHas()) return; /* a failed re-read keeps what we knew */
+  OWA.s = s; OWA.at = at; fire(OWA);
+}
+/* object = the server's answer, "none" = no such feature on the server yet, "unk" = could not read */
+export async function owAppRead() {
+  const my = ++seq, at = Date.now();
+  let s = "unk";
+  try {
+    const r = await to(SB.rpc("ride_app_my"));
+    if (r && r.error) s = gone(r.error) ? "none" : "unk";
+    else s = r && r.data && typeof r.data === "object" && r.data.status ? r.data : "none";
+  } catch {}
+  put(s, my, at);
+  return s;
+}
+export function owAppUse(uid) {
+  const [, b] = l.useState(0);
+  l.useEffect(() => {
+    const f = () => b((x) => x + 1);
+    OWA.subs.add(f);
+    return () => { OWA.subs.delete(f); };
+  }, []);
+  l.useEffect(() => {
+    if (!uid) return;
+    if (OWA.uid !== uid) { OWA.uid = uid; OWA.s = void 0; OWA.my = 0; OWA.sentAt = 0; owHcSet(null); owBadSet(!1, {}); }
+    void owAppRead();
+    const g = () => document.visibilityState === "visible" && void owAppRead(), h = () => void owAppRead(),
+      ev = ["ow:applied", "ow:licence", "ow:hist-decl", "ow:bg-consent", "ow:seats", "ow:car-saved"];
+    document.addEventListener("visibilitychange", g);
+    ev.forEach((n) => window.addEventListener(n, h));
+    return () => { document.removeEventListener("visibilitychange", g); ev.forEach((n) => window.removeEventListener(n, h)); };
+  }, [uid]);
+  return OWA.s;
+}
+/* Approved before and now editing: changes wait in a draft on the server, the live car stays as it is. */
+export async function owDraftSave(p) {
+  const at = Date.now(), r = await to(SB.rpc("ride_app_draft_save", { p }), 2e4);
+  if (r && r.error) throw r.error;
+  if (!r || !r.data || !r.data.status) throw new Error("no reply");
+  putNew(r.data, at);
+  return r.data;
+}
+export function owOver(c, s) {
+  if (!c || !s || typeof s !== "object" || !s.use_draft) return c;
+  const d = s.draft || {}, x = { ...c, owDraft: !0, owPhotos: Array.isArray(d.photos), owSeats: d.seats || null, owSig: s.version };
+  const n = ["year", "make", "model", "colour", "plate"].filter((k) => k in d);
+  n.forEach((k) => (x[k] = d[k]));
+  if (n.length) x.verified_at = null;
+  if (n.some((k) => k !== "colour" && k !== "plate")) { x.vehicle_class = void 0; x.is_luxury = !1; x.owNewCar = !0; }
+  return x;
+}
+export const owLockWord = (e, x) =>
+  x && /locked_for_review|use_draft/.test(String(x.message || ""))
+    ? t(e, "Your profile is locked while we review it. Request an edit first.", "Su perfil está bloqueado mientras lo revisamos. Pida un cambio primero.")
+    : null;
+const K = (u) => "ow-ride-submit-op:" + u;
+/* One id per submission, kept until the server confirms, so a double tap or a lost reply is the same submission. */
+export async function owAppSubmit(uid, lang) {
+  let op = "";
+  try { op = sessionStorage.getItem(K(uid)) || ""; } catch {}
+  if (!op) { op = crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)); try { sessionStorage.setItem(K(uid), op); } catch {} }
+  const done = () => { try { sessionStorage.removeItem(K(uid)); } catch {} };
+  const at = Date.now();
+  let er = null;
+  try {
+    const r = await to(SB.rpc("ride_app_submit", { p_op: op, p_terms_version: owTermsOn() ? OWTERMS.v : null, p_terms_lang: owTermsOn() ? lang : null }), 2e4);
+    if (r && r.error) er = r.error;
+    else if (r && r.data && r.data.ok) { done(); putNew(r.data, at); return { ok: !0 }; }
+    else if (r && r.data && Array.isArray(r.data.missing)) { done(); return { missing: r.data.missing }; }
+  } catch (x) { er = x; }
+  const s = await owAppRead(); /* the reply may be lost while the submission was saved */
+  if (s && typeof s === "object" && s.locked) { done(); return { ok: !0 }; }
+  return { err: !0 };
+}
+export const owWhen = (e, v) => {
+  if (!v) return "";
+  const es = e === "es" || e === "co" || /^es/i.test(String(e));
+  try { return new Date(v).toLocaleString(es ? "es-CO" : "en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).replace(/^(\d+) de /, "$1 ").replace(/\.$/, ""); } catch { return ""; }
+};
+const PAGE = '[data-k],[data-ow="ride-app-status"],[data-ow="ride-seats-box"],[data-ow="ride-terms"],[data-ow="ride-car-ac-prompt"],[data-ow="ride-finish-box"],[data-ow="ride-payout-prompt"]{scroll-margin-top:96px}' +
+  '[data-sec][data-bad="1"]>[data-k]{margin-top:0}[data-sec][data-bad="1"]{outline:2px solid #e11d48;padding-top:10px}';
+const HIDE = '[data-ow="ride-app-lock"][data-on="1"]{opacity:.68}' +
+  '[data-ow="ride-app-lock"][data-on="1"] button:not([role="radio"]),[data-ow="ride-app-lock"][data-on="1"] input[type="file"],[data-ow="ride-app-lock"][data-on="1"] label:has(input[type="file"]){display:none!important}' +
+  '[data-ow="ride-app-lock"][data-on="1"] input,[data-ow="ride-app-lock"][data-on="1"] textarea{border-style:dashed}';
+/* Read-only zone: nothing inside can be focused, tapped or typed into, and its buttons are gone. */
+export function OwLock({ on, children }) {
+  return a.jsxs("div", { "data-ow": "ride-app-lock", "data-on": on ? "1" : "0", inert: on ? "" : void 0, "aria-disabled": on ? "true" : void 0, children: [on ? a.jsx("style", { children: HIDE }) : null, children] });
+}
+function useBad() {
+  const [, b] = l.useState(0);
+  l.useEffect(() => { const f = () => b((x) => x + 1); OWBAD.subs.add(f); return () => { OWBAD.subs.delete(f); }; }, []);
+}
+/* One section of the page. Red with a short reason only after a submit that found it missing; clears by itself once fixed. */
+export function OwSec({ keys, head, children, ow }) {
+  useBad();
+  const r = OWBAD.on ? keys.map((k) => OWBAD.m[k]).filter(Boolean) : [];
+  return a.jsxs("div", {
+    "data-ow": ow || "ride-sec", "data-sec": keys[0], "data-bad": r.length ? "1" : "0",
+    className: r.length ? "-mx-2 mt-6 rounded-2xl px-2 pb-3" : "",
+    children: [
+      head,
+      r.length ? a.jsx("p", { role: "alert", "data-ow": "ride-sec-why", className: "mt-1 text-[13.5px] font-bold text-rose-600 dark:text-rose-300", children: r.join(" ") }) : null,
+      children,
+    ],
+  });
+}
+export function OwTerms({ e, on, onChange, off }) {
+  const b = OWTERMS.box[t(e, 0, 1)];
+  return a.jsx("div", { className: "mb-4", children: a.jsx(OwSec, {
+    keys: ["terms"], ow: "ride-terms",
+    head: null,
+    children: a.jsxs("div", {
+      className: "ow-edge mt-2 rounded-2xl border-2 p-3",
+      children: [
+        a.jsxs("div", {
+          className: "flex min-h-[44px] items-start gap-3",
+          children: [
+            a.jsx("input", { type: "checkbox", id: "ow-terms", "data-ow": "ride-terms-box", "aria-describedby": "ow-terms-t", "aria-label": b.join(""), checked: !!on, disabled: !!off, onChange: (x) => onChange(x.target.checked), className: "mt-0.5 h-5 w-5 shrink-0 accent-teal" }),
+            /* the link is outside every label, so tapping it can never tick the box */
+            a.jsxs("p", { id: "ow-terms-t", className: "text-[13.5px] font-semibold leading-snug", children: [
+              a.jsx("label", { htmlFor: "ow-terms", className: "cursor-pointer", children: b[0] }),
+              a.jsx("a", { href: "#driver-terms", role: "button", "data-ow": "ride-terms-link", onClick: (x) => { x.preventDefault(); x.stopPropagation(); owTermsOpen(t(e, 0, 1) === 1); }, className: "relative font-bold text-teal-deep underline underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-3 dark:text-teal", style: { fontWeight: 800 }, children: b[1] }),
+              a.jsx("label", { htmlFor: "ow-terms", className: "cursor-pointer", children: b[2] }),
+            ] }),
+          ],
+        }),
+        a.jsx("p", { className: "mt-2 pl-8 text-[12.5px] leading-snug opacity-75", children: t(e, OWTERMS.help[0], OWTERMS.help[1]) }),
+      ],
+    }),
+  }) });
+}
+/* Top of the page: where the application stands. Says nothing unless the server said it. */
+export function OwAppStatus({ e }) {
+  return a.jsxs(a.Fragment, { children: [a.jsx("style", { children: PAGE }), a.jsx(Status, { e: e })] });
+}
+function Status({ e }) {
+  const s = OWA.s, [op, setOp] = l.useState(!1), [tx, setTx] = l.useState(""), [bz, setBz] = l.useState(!1), [er, setEr] = l.useState(null), lk = l.useRef(!1);
+  if (!owHas()) return null;
+  const k = s.status, L = (x, y) => t(e, x, y), p = (x, i) => x ? a.jsx("p", { className: "mt-1 text-[14px] leading-snug", children: x }, i) : null;
+  const slim = a.jsx("p", { "data-ow": "ride-app-note", className: "mt-3 rounded-2xl px-4 py-3 text-[14px] font-bold leading-snug text-rose-600 dark:text-rose-300", style: { background: "rgba(244,63,94,.13)", border: "1.5px solid rgba(225,29,72,.4)" }, children: L("Changes go live only after you submit and we approve them.", "Los cambios se publican solo después de que usted envíe y nosotros aprobemos.") });
+  const box = (id, h, ls, kids) => a.jsxs("section", { role: "status", "data-ow": "ride-app-status", "data-state": id, className: "card mt-4 !p-4", children: [a.jsx("h2", { className: "text-[18px] font-extrabold leading-tight", children: h }), ...ls.map(p), kids || null] });
+  async function ask() {
+    if (lk.current) return;
+    if (tx.trim().length < 3) return setEr(L("Say what you need to change.", "Diga qué necesita cambiar."));
+    lk.current = !0; setBz(!0); setEr(null);
+    let ok = !1;
+    try {
+      const at = Date.now(), r = await to(SB.rpc("ride_app_edit_request", { p_reason: tx.trim() }), 2e4);
+      if (r && r.data && r.data.status && !r.error) { putNew(r.data, at); ok = r.data.status === "edit_requested"; }
+    } catch {}
+    if (!ok) { const n = await owAppRead(); ok = n && typeof n === "object" && n.status === "edit_requested"; }
+    lk.current = !1; setBz(!1);
+    if (ok) { setOp(!1); setTx(""); } else setEr(L("That did not send. Try again.", "No se envió. Intente de nuevo."));
+  }
+  const req = op
+    ? a.jsxs("div", { className: "mt-3", children: [
+        a.jsx("label", { htmlFor: "ow-edit-why", className: "block text-[14px] font-semibold", children: L("What do you need to change?", "¿Qué necesita cambiar?") }),
+        a.jsx("textarea", { id: "ow-edit-why", "data-ow": "ride-edit-why", rows: 2, maxLength: 500, value: tx, disabled: bz, onChange: (x) => { setTx(x.target.value); setEr(null); }, className: "input mt-1.5 min-h-[72px] w-full py-2 text-base" }),
+        er ? a.jsx("p", { role: "alert", "data-ow": "ride-edit-err", className: "mt-1 text-[13.5px] font-bold text-rose-600 dark:text-rose-300", children: er }) : null,
+        a.jsxs("div", { className: "mt-2 flex gap-2", children: [
+          a.jsx("button", { type: "button", disabled: bz, onClick: () => { setOp(!1); setEr(null); }, className: "ow-tap ow-edge min-h-[44px] flex-1 rounded-xl border text-[14px] font-bold", children: L("Cancel", "Cancelar") }),
+          a.jsx("button", { type: "button", "data-ow": "ride-edit-send", disabled: bz, "aria-busy": bz, onClick: () => void ask(), className: "btn-primary min-h-[44px] flex-1 disabled:opacity-50", children: bz ? L("Sending…", "Enviando…") : L("Send request", "Enviar") }),
+        ] }),
+      ] })
+    : a.jsx("button", { type: "button", "data-ow": "ride-edit-open", onClick: () => setOp(!0), className: "ow-tap ow-edge mt-3 min-h-[44px] w-full rounded-xl border text-[14.5px] font-bold", children: L("Request an edit", "Pedir un cambio") });
+  const sub = s.submitted_at ? L("Submitted ", "Enviado el ") + owWhen(e, s.submitted_at) + ". " : "", no = s.edit_decided_at && s.note && (k === "submitted" || k === "approved") ? L("Edit request declined: ", "No se aprobó el cambio: ") + s.note : null;
+  if (k === "submitted") return box(k, L("Pending review", "Pendiente de revisión"), [sub + L("Allow up to 48 hours.", "Puede tardar hasta 48 horas."), L("No changes while we review.", "No se pueden hacer cambios mientras revisamos."), no], req);
+  if (k === "approved") return box(k, L("Approved", "Aprobado"), [L("Your details are locked. To change something, request an edit.", "Sus datos están bloqueados. Para cambiar algo, pida un cambio."), no], req);
+  if (k === "edit_requested") return box(k, L("Edit requested", "Cambio solicitado"), [L("Sent ", "Enviado el ") + owWhen(e, s.edit_requested_at) + ".", s.edit_reason ? "“" + s.edit_reason + "”" : null, L("Everything stays locked until we answer.", "Todo sigue bloqueado hasta que respondamos.")]);
+  if (k === "declined") return a.jsxs("div", { children: [box(k, L("Needs changes", "Necesita cambios"), [s.note || L("Fix the section below and submit again.", "Corrija la sección de abajo y envíe de nuevo.")]), slim] });
+  if (k === "edit_granted") return a.jsxs("div", { children: [box(k, L("You can make changes", "Ya puede hacer cambios"), [s.note, L("Submit again when you finish.", "Envíe de nuevo cuando termine.")]), slim] });
+  return slim;
+}
+
+/* drv3: scrolls to where the application stands. Tries again once the page has settled, because the locked page is shorter. */
+export function owToStatus() {
+  const go = (b) => { const x = document.querySelector('[data-ow="ride-app-status"]'); x && x.scrollIntoView({ behavior: b, block: "start" }); return x; };
+  setTimeout(() => go("smooth"), 80);
+  let mv = !1;
+  const st = () => (mv = !0);
+  addEventListener("touchstart", st, { passive: !0, once: !0 }); addEventListener("wheel", st, { passive: !0, once: !0 });
+  [1100, 2200].forEach((ms) => setTimeout(() => { const x = document.querySelector('[data-ow="ride-app-status"]'); if (x && !mv) { const y = x.getBoundingClientRect().top; (y < 60 || y > 180) && go("smooth"); } }, ms));
+}
+/* drv3: the end of the page never goes blank after Submit. */
+export function OwSent({ e }) {
+  const s = OWA.s, L = (x, y) => t(e, x, y);
+  if (!owLocked()) return null;
+  const k = s.status, h = k === "approved" ? L("Approved", "Aprobado") : k === "edit_requested" ? L("Edit requested", "Cambio solicitado") : L("Submitted", "Enviado"),
+    b = k === "approved" ? L("Your driver profile is approved.", "Su perfil de conductor está aprobado.") : k === "edit_requested" ? L("We will answer your request here.", "Aquí le respondemos su solicitud.") : L("We're reviewing your profile and car. Allow up to 48 hours.", "Estamos revisando su perfil y su carro. Puede tardar hasta 48 horas.");
+  return a.jsxs("section", { role: "status", "data-ow": "ride-sent", "data-state": k, className: "card mt-7 !p-4", children: [
+    a.jsxs("div", { className: "flex items-center gap-3", children: [
+      a.jsx("span", { "aria-hidden": "true", className: "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-teal text-[17px] font-extrabold text-white", children: "✓" }),
+      a.jsxs("div", { className: "min-w-0", children: [a.jsx("h2", { className: "text-[18px] font-extrabold leading-tight", children: h }), a.jsx("p", { className: "mt-0.5 text-[14px] leading-snug opacity-80", children: b })] }),
+    ] }),
+    a.jsx("button", { type: "button", "data-ow": "ride-sent-top", onClick: owToStatus, className: "ow-tap ow-edge mt-3 min-h-[44px] w-full rounded-xl border text-[14.5px] font-bold", children: L("See my status", "Ver mi estado") }),
+  ] });
+}
