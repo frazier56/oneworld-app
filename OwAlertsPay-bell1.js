@@ -1,0 +1,1 @@
+import{j as a}from"./index-DpAwH6VP.js";import{OwAlerts as O}from"./OwAlerts-bell1.js";export default function(){return a.jsx(O,{pad:"px-4",top:null})}
