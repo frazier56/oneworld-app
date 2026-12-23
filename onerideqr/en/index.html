@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B5E6B"><meta name="robots" content="noindex">
+<script>if(location.hostname==="app.oneworldlabs.ai"&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&!/; wv\)/.test(navigator.userAgent)&&!matchMedia("(display-mode: standalone)").matches&&navigator.standalone!==true)location.replace("https://www.oneworldlabs.ai"+location.pathname+location.search)</script>
+<title>OneRide QR</title>
+<meta property="og:title" content="OneRide: QR code for drivers"><meta property="og:description" content="Save this QR on your phone and show it to a driver."><meta property="og:image" content="https://www.oneworldlabs.ai/oneridewaitlist/share-en.jpg">
+<link rel="icon" href="/onerideqr/icon-192.png"><link rel="apple-touch-icon" href="/onerideqr/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="OneRide QR"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}html,body{min-height:100%}
+body{min-height:100svh;font:500 17px/1.4 Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(180deg,#0D9488,#0B6F78 45%,#0A3B47);display:flex;justify-content:center}
+main{width:100%;max-width:460px;min-height:100svh;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center}.top img{height:54px;width:auto}
+.top button{min-width:52px;min-height:44px;border:0;border-radius:999px;background:rgba(5,28,36,.45);color:#fff;font:700 14px Inter,sans-serif}
+h1{font:900 clamp(28px,8.4vw,38px)/1.05 Montserrat,sans-serif;letter-spacing:-.03em;margin:auto 0 6px;padding-top:14px;text-wrap:balance}
+.q{background:#fff;border-radius:28px;padding:22px;width:min(100%,52svh,360px);margin:18px 0 14px;box-shadow:0 22px 50px rgba(0,0,0,.32)}.q img{display:block;width:100%;height:auto}
+.s,.me span{text-wrap:balance}.me span{display:block}
+.s{font:800 20px/1.25 Montserrat,sans-serif}.u{opacity:.85;font-size:15px;margin-top:4px;overflow-wrap:anywhere}
+.me{width:100%;background:rgba(5,28,36,.45);border-radius:18px;padding:12px 14px;margin-top:14px;font-size:15.5px}.me b{display:block;font:800 17px Montserrat,sans-serif;margin-bottom:2px}.me i{font-style:normal;font-weight:700;color:#5EEAD4;display:block;margin-top:4px}
+[hidden]{display:none!important}
+.b{width:100%;margin-top:auto;padding-top:18px;display:grid;gap:10px}
+.b button,.b a{min-height:52px;border:0;border-radius:16px;font:700 16.5px Inter,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;background:rgba(255,255,255,.17);padding:8px}
+.b .m{background:#fff;color:#0a4f49}
+@media (display-mode:standalone){.b{display:none}h1{margin-top:auto}.u{margin-bottom:auto}}
+</style>
+</head>
+<body><main>
+<div class="top"><img id="lg" src="/onerideqr/logo-es.webp" alt="OneRide"><button type="button" id="l" aria-label="Idioma / Language">EN</button></div>
+<h1 data-t="h"></h1>
+<div class="q"><img id="qi" src="/onerideqr/qr.svg" alt="Código QR de la lista de espera de OneRide"></div>
+<p class="s" data-t="s"></p><p class="u">oneridewaitlist.owai.one</p>
+<div class="me" id="me" hidden><b id="mn"></b><span id="mp"></span><i id="mc"></i></div>
+<div class="b" id="b"><button class="m" type="button" id="sv" data-t="sv"></button><button type="button" id="sh" data-t="sh"></button><a id="dl" href="/onerideqr/OneRide-QR.png" download="OneRide-QR.png" data-t="dl"></a></div>
+</main>
+<script src="/onerideqr/save.js?v=2"></script><script src="/onerideqr/qr.js"></script>
+<script>
+(function(){
+var T={es:{h:"Gana más por carrera.",s:"Escanea y únete a la lista de espera",sv:"Guardar en mi celular",sh:"Compartir este QR",dl:"Descargar la imagen",t:"Guarda este QR de OneRide en tu celular y muéstraselo a los conductores que conozcas:",
+ mn:"QR de {n}",mp:"Ganas {c} en créditos para tus viajes por cada conductor que entre con este QR y sea aprobado. Los usas cuando abran los pagos en la app.",mc:"{j} en la lista · {a} aprobados · {e} en créditos",m1:"{j} en la lista · {a} aprobado · {e} en créditos"},
+en:{h:"Earn more per ride.",s:"Scan to join the wait list",sv:"Save to my phone",sh:"Share this QR",dl:"Download the image",t:"Save this OneRide QR on your phone and show it to drivers you meet:",
+ mn:"{n}'s QR",mp:"You earn {c} in ride credit for each driver who joins with this QR and gets approved. You can use it once payments open in the app.",mc:"{j} on the list · {a} approved · {e} in credit",m1:"{j} on the list · {a} approved · {e} in credit"}},
+L=document.documentElement.lang==="en"?"en":"es",$=function(i){return document.getElementById(i)},Q=new URLSearchParams(location.search),F=(Q.get("f")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,48),me=null,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+try{if(F)localStorage.setItem("ow-qr-f",F);else F=localStorage.getItem("ow-qr-f")||"";var z=Q.get("lang")||localStorage.getItem("ow-qr-l");if(z==="en"||z==="es")L=z;me=JSON.parse(localStorage.getItem("ow-qr-me")||"null");if(me&&me.code!==F)me=null}catch(e){}
+/* iPhone keeps the address of the page it was saved from, so a friend's own code stays. Android opens the start address and finds the code on the phone. */
+if(!(ios&&F)){var ml=document.createElement("link");ml.rel="manifest";ml.href="/onerideqr/manifest.webmanifest";document.head.append(ml)}
+var link="https://www.oneworldlabs.ai/oneridewaitlist/?"+(F?"r="+F:"s=friend"),mine=function(x){var q=[];F&&q.push("f="+F);x&&q.push("save=1");return"https://www.oneworldlabs.ai/onerideqr/"+(L==="en"?"en/":"")+(q.length?"?"+q.join("&"):"")};
+{var q=qrcode(0,"M");q.addData(link);q.make();var n=q.getModuleCount(),p="";for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(q.isDark(y,x))p+="M"+x+" "+y+"h1v1h-1z";
+ $("qi").src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+" "+n+'" shape-rendering="crispEdges"><path fill="#0B0F1A" d="'+p+'"/></svg>');
+ var c=document.createElement("canvas"),k=24,o=4*k;c.width=c.height=n*k+2*o;var g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.fillStyle="#0B0F1A";for(y=0;y<n;y++)for(x=0;x<n;x++)q.isDark(y,x)&&g.fillRect(o+x*k,o+y*k,k,k);$("dl").href=c.toDataURL("image/png");$("dl").download="OneRide-QR"+(F?"-"+F:"")+".png"}
+function money(v,u){return u==="COP"?"$"+Number(v).toLocaleString("es-CO")+" COP":L==="es"?Number(v)+" dólares":"$"+Number(v)}
+function d(){var t=T[L];$("lg").src="/onerideqr/logo-"+L+".webp";document.documentElement.lang=L==="es"?"es-CO":"en";document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.dataset.t]});$("l").textContent=L==="es"?"EN":"ES";
+ $("me").hidden=!me;if(me){$("mn").textContent=t.mn.replace("{n}",me.name);$("mp").textContent=t.mp.replace("{c}",money(me.credit,me.currency));$("mc").textContent=t[me.approved==1?"m1":"mc"].replace("{j}",me.joined).replace("{a}",me.approved).replace("{e}",money(me.earned,me.currency))}}
+$("l").onclick=function(){L=L==="es"?"en":"es";try{localStorage.setItem("ow-qr-l",L)}catch(e){}d()};
+$("sv").onclick=function(){OWSAVE.save(L,mine(1))};$("sh").onclick=function(){OWSAVE.share(T[L].t,mine(0))};$("dl").onclick=async function(e){if(OWSAVE.inapp()){e.preventDefault();return OWSAVE.out(L,mine(0))}if(!ios||!navigator.canShare)return;e.preventDefault();try{var f=new File([await(await fetch($("dl").href)).blob()],"OneRide-QR.png",{type:"image/png"});if(navigator.canShare({files:[f]}))await navigator.share({files:[f]});else open($("dl").href)}catch(x){}};
+if(OWSAVE.standalone())$("b").style.display="none";d();
+if(Q.get("save")){try{history.replaceState(null,"",location.pathname+(F?"?f="+F:""))}catch(e){}if(!OWSAVE.inapp()&&!OWSAVE.standalone())OWSAVE.steps(L)}
+async function who(){if(!F||document.visibilityState!=="visible")return;try{var r=await fetch("https://auth.oneworldlabs.ai/rest/v1/rpc/ride_referrer_card",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_code:F})});if(!r.ok)return;var j=await r.json();me=j&&j.code?j:null;try{me?localStorage.setItem("ow-qr-me",JSON.stringify(me)):localStorage.removeItem("ow-qr-me")}catch(e){}d()}catch(e){}}
+var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndzZWJscnl5cXhhd3Ziam15bGJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5NDU4NjksImV4cCI6MjA5MzUyMTg2OX0.y2yfMwSC_eh_jzI5eXsp6qD5zkl0OICtESV070EhRQM";
+async function a(){try{if(document.visibilityState==="visible"&&navigator.wakeLock)await navigator.wakeLock.request("screen")}catch(e){}}
+a();who();document.addEventListener("visibilitychange",function(){a();who()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("/onerideqr/sw.js",{scope:"/onerideqr/"}).catch(function(){});
+})();
+</script></body></html>
