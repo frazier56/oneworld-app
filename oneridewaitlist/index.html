@@ -73,12 +73,13 @@ input[aria-invalid=true]{border-color:#D11A3A;background:#FFF4F5}
 .src{font-size:12.5px;opacity:.75;margin-top:22px}
 .ok{width:58px;height:58px;border-radius:50%;background:#0e8177;color:#fff;display:grid;place-items:center;font-size:30px;font-weight:900;margin-bottom:12px}
 [hidden]{display:none!important}
+.top img{min-width:0;flex:0 1 auto;object-fit:contain;object-position:left}.lgw{display:flex;flex-direction:column;align-items:center;gap:1px;flex:none}.lgs{display:flex;gap:2px}.lgs button{min-width:48px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.lgs svg{display:block;border-radius:4px;opacity:.62;box-shadow:0 1px 4px rgba(0,0,0,.35)}.lgs button[aria-pressed=true] svg{opacity:1;outline:2.5px solid #fff;outline-offset:2.5px}#lgl{font:700 12.5px/1.2 Inter,system-ui,sans-serif;color:#fff}
 </style>
 </head>
 <body>
 <div class="car" aria-hidden="true"></div>
 <main class="w">
-  <div class="r top"><img id="lg" src="/oneridewaitlist/logo-es.webp" alt="OneRide" height="62"><div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es" aria-pressed="true">ES</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+  <div class="r top"><img id="lg" src="/oneridewaitlist/logo-es.webp" alt="OneRide" height="62"><div class="lgw"><div class="lgs" role="group" aria-labelledby="lgl"><button type="button" data-l="en" lang="en" aria-label="English" aria-pressed="false"><svg viewBox="0 0 36 24" width="36" height="24" aria-hidden="true"><path fill="#fff" d="M0 0h36v24H0z"/><path stroke="#B22234" stroke-width="1.846" d="M0 .92h36M0 4.62h36M0 8.31h36M0 12h36M0 15.69h36M0 19.38h36M0 23.08h36"/><path fill="#3C3B6E" d="M0 0h15v12.92H0z"/><g fill="#fff"><circle cx="1.80" cy="1.70" r=".62"/><circle cx="4.65" cy="1.70" r=".62"/><circle cx="7.50" cy="1.70" r=".62"/><circle cx="10.35" cy="1.70" r=".62"/><circle cx="13.20" cy="1.70" r=".62"/><circle cx="1.80" cy="4.10" r=".62"/><circle cx="4.65" cy="4.10" r=".62"/><circle cx="7.50" cy="4.10" r=".62"/><circle cx="10.35" cy="4.10" r=".62"/><circle cx="13.20" cy="4.10" r=".62"/><circle cx="1.80" cy="6.50" r=".62"/><circle cx="4.65" cy="6.50" r=".62"/><circle cx="7.50" cy="6.50" r=".62"/><circle cx="10.35" cy="6.50" r=".62"/><circle cx="13.20" cy="6.50" r=".62"/><circle cx="1.80" cy="8.90" r=".62"/><circle cx="4.65" cy="8.90" r=".62"/><circle cx="7.50" cy="8.90" r=".62"/><circle cx="10.35" cy="8.90" r=".62"/><circle cx="13.20" cy="8.90" r=".62"/><circle cx="1.80" cy="11.30" r=".62"/><circle cx="4.65" cy="11.30" r=".62"/><circle cx="7.50" cy="11.30" r=".62"/><circle cx="10.35" cy="11.30" r=".62"/><circle cx="13.20" cy="11.30" r=".62"/></g></svg></button><button type="button" data-l="es" lang="es" aria-label="Español" aria-pressed="false"><svg viewBox="0 0 36 24" width="36" height="24" aria-hidden="true"><path fill="#FCD116" d="M0 0h36v12H0z"/><path fill="#003893" d="M0 12h36v6H0z"/><path fill="#CE1126" d="M0 18h36v6H0z"/></svg></button></div><span id="lgl"></span></div></div>
   <h1 class="r" data-t="h1"></h1>
   <p class="r sub" data-t="sub"></p>
   <div class="r two"><div><b data-t="t1"></b><span data-t="t1b"></span></div><div><b>80/20</b><span data-t="t2b"></span></div></div>
@@ -119,7 +120,7 @@ input[aria-invalid=true]{border-color:#D11A3A;background:#FFF4F5}
   </section>
   <p class="r src" data-t="src"></p>
 </main>
-<script src="/onerideqr/save.js?v=2"></script>
+<script src="/onerideqr/save.js?v=3"></script>
 <script src="/oneridewaitlist/phone.js"></script>
 <script>
 (function(){
@@ -131,7 +132,7 @@ var T={es:{
  fine:"Solo usamos tu número para escribirte de OneRide.",priv:"Privacidad",
  en:"Escribe tu nombre y apellido.",ep:"Revisa el número y el país. En Colombia son 10 dígitos y empieza por 3.",busy:"Hay mucha gente entrando. Intenta en unos minutos.",net:"No se pudo enviar. Revisa tu conexión y toca otra vez.",
  dh:"¡Listo, {n}! Ya estás en la lista.",dp:"Apenas la app esté lista, te escribimos por WhatsApp. También puedes guardar esta página: desde ese ícono vas a poder registrarte cuando abramos.",
- save:"Guardar en mi celular",share:"Compartir con otro conductor",
+ save:"Agregar a mi pantalla de inicio",share:"Compartir con otro conductor",
  bh:"Por qué conducir con OneRide",
  li:[["Te pagan por la app", "Se acabaron los enredos para cobrar."], ["Los clientes te eligen a ti", "Todos tienen su perfil y te eligen a ti como su conductor. Los recoges en el momento o a una hora programada."], ["Tú pones el precio", "Te llegan las solicitudes y ajustas el precio si quieres."], ["Tu carro se luce", "Los clientes ven fotos reales tuyas y de tu carro."], ["Tu propio negocio", "Tu foto, tu descripción y tu propio código QR para conseguir más clientes. Ya no necesitas tarjetas."], ["Tu propia calificación", "Cada buena reseña te sube el puntaje y te da más credibilidad."]],
  ph:"Cómo te pagamos",p1:"Las carreras valen cerca de 15% más que en otras apps de viajes, porque el cliente sabe exactamente qué conductor y qué carro le llega, **desde antes**.",p2:"El 80% de esa tarifa más alta es tuyo, así que ganas más por las mismas carreras que en las otras apps.",p3:"Te pagamos en pesos, directo a tu banco en Colombia. Es lo que estamos terminando antes de abrir.",p4:"Únete a la lista de espera para enterarte de todo.",
@@ -146,7 +147,7 @@ var T={es:{
  fine:"We only use your number to write to you about OneRide.",priv:"Privacy",
  en:"Enter your first and last name.",ep:"Check the number and the country.",busy:"Many people are joining right now. Try again in a few minutes.",net:"That did not go through. Check your connection and tap again.",
  dh:"Done, {n}! You are on the list.",dp:"When the app is ready, we write to you on WhatsApp. You can also save this page: once we open, you sign up from that icon.",
- save:"Save to my phone",share:"Share with another driver",
+ save:"Add to my home screen",share:"Share with another driver",
  bh:"Why drive with OneRide",
  li:[["Get paid through the app", "No more payments to figure out."], ["Clients choose you", "All clients have profiles and specifically choose you as their driver. Pickups happen on demand or at a scheduled time."], ["You set the price", "Requests come to you, and you adjust the price if you want."], ["Show off your car", "Clients see real photos of you and your car."], ["Your own business", "Your photo, your description and your own QR code to get more clients. No more need for business cards."], ["Your own rating", "Every good review raises your score and builds your credibility."]],
  ph:"How you get paid",p1:"Fares are about 15% higher than on other rideshare apps, because riders know exactly which driver and which car they are getting, **ahead of time**.",p2:"You keep 80% of that higher fare, so you make more money for the same rides compared to the other apps.",p3:"We pay you in pesos, directly to your local bank in Colombia. This is the part we are finishing before we go live.",p4:"Join the wait list to stay in the loop.",
@@ -158,7 +159,7 @@ try{var z=localStorage.getItem(K+"-l");if(!Q.get("lang")&&(z==="en"||z==="es"))L
 function say(id,k){var e=$(id);e.hidden=!k;e.textContent=k?T[L][k]:"";e.dataset.k=k||""}
 function draw(){var t=T[L];document.documentElement.lang=L==="es"?"es-CO":"en";document.title=L==="es"?"OneRide · Lista de espera para conductores":"OneRide · Driver wait list";
  $("lg").src="/oneridewaitlist/logo-"+L+".webp";document.querySelectorAll("[data-t]").forEach(function(e){var v=t[e.dataset.t].split("**");e.textContent=v.length>2?"":v[0];if(v.length>2)v.forEach(function(x,i){e.appendChild(i%2?Object.assign(document.createElement("b"),{textContent:x}):document.createTextNode(x))})});
- document.querySelectorAll("[data-l]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===L)});
+ document.querySelectorAll("[data-l]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===L)});var lg=document.getElementById("lgl");lg.textContent=L==="es"?"Languages":"Idiomas";lg.lang=L==="es"?"en":"es";
  $("li").innerHTML="";t.li.forEach(function(x,i){var li=document.createElement("li"),im=new Image(),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");im.src="/oneridewaitlist/i"+IC[i]+".webp";im.alt="";im.width=im.height=52;im.loading="lazy";b.textContent=x[0];s.textContent=x[1];d.append(b,s);li.append(im,d);$("li").append(li)});
  window.PHL&&PHL(L);$("wa").href="https://wa.me/17705521868?text="+encodeURIComponent(t.wt);
  ["en","ep","es"].forEach(function(i){$(i).dataset.k&&say(i,$(i).dataset.k)});
@@ -186,6 +187,7 @@ var KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6In
 draw();
 $("jump").onclick=function(e){e.preventDefault();$("join").scrollIntoView({behavior:"smooth"})};
 if(Q.get("save")){try{history.replaceState(null,"",location.pathname+(R?"?r="+R:""))}catch(e){}if(!OWSAVE.inapp()&&!OWSAVE.standalone())OWSAVE.steps(L)}
+/* scans */try{if(Q.get("r")||S==="friend"){var vi=localStorage.getItem("ow-vis");if(!vi){vi=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"v"+Date.now()+Math.random().toString(36).slice(2);localStorage.setItem("ow-vis",vi)}fetch("https://auth.oneworldlabs.ai/rest/v1/rpc/ride_referral_scan",{method:"POST",keepalive:true,headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p_ref:R||"",p_visitor:vi})}).catch(function(){})}}catch(e){}
 })();
 </script>
 </body>
