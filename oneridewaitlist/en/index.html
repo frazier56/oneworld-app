@@ -34,9 +34,9 @@ body{font:400 16.5px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,
 h1{font:900 clamp(38px,11.6vw,52px)/1.02 Montserrat,Inter,sans-serif;letter-spacing:-.03em;margin:26px 0 8px;text-shadow:0 2px 16px rgba(0,0,0,.55);text-wrap:balance}
 .sub{font-weight:600;font-size:17.5px;text-shadow:0 1px 10px rgba(0,0,0,.6);max-width:330px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:150px}
-.two div{background:rgba(5,28,36,.74);border-radius:18px;padding:13px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.two b{display:block;font:900 27px/1.05 Montserrat,sans-serif;color:#5EEAD4;letter-spacing:-.03em}
-.two span{display:block;font-weight:600;font-size:14.5px;line-height:1.3;margin-top:5px}
+.two div{background:rgba(5,28,36,.74);border-radius:18px;padding:17px 14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.two b{display:block;white-space:nowrap;font:900 clamp(19px,5.9vw,26px)/1.05 Montserrat,sans-serif;color:#5EEAD4;letter-spacing:-.03em}
+.two span{display:block;font-weight:600;font-size:14.5px;line-height:1.3;margin-top:5px;text-wrap:balance}
 .form{background:#FAFAF8;color:#0B0F1A;border-radius:24px;padding:20px 18px;margin-top:14px;box-shadow:0 18px 40px rgba(0,0,0,.3)}
 h2{font:800 23px/1.15 Montserrat,Inter,sans-serif;letter-spacing:-.02em;text-wrap:balance}
 .form p{color:#33404d;margin-top:6px;font-size:15.5px}
@@ -63,7 +63,10 @@ input[aria-invalid=true]{border-color:#D11A3A;background:#FFF4F5}
 .b2{display:flex;width:100%;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:16px;background:rgba(255,255,255,.14);color:#fff;font:700 16.5px Inter,sans-serif;margin-top:10px;cursor:pointer;padding:8px 14px}
 .form .b2{background:#E9EDEE;color:#0B0F1A}
 .who{display:flex;align-items:center;gap:16px}.who img{width:92px;height:92px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 3px rgba(94,234,212,.75)}.who p{font-size:15.5px;margin-top:4px;white-space:pre-line}.who h2{font-size:21px}
-#join{scroll-margin-top:0;margin-top:30px}#join+.form,#join+.form+.form{margin-top:0}#jump{margin-top:12px}
+#join{scroll-margin-top:0;margin-top:30px}#join+.form,#join+.form+.form{margin-top:0}.box b{font-weight:800;color:#fff}.lp a{color:#5EEAD4;font-weight:700;text-underline-offset:4px;display:inline-block;padding:8px 0}
+#jump{margin-top:26px;min-height:64px;font-size:clamp(17px,5vw,20.5px);border-radius:22px;position:relative;overflow:hidden;border:1.5px solid rgba(226,234,236,.62);background:linear-gradient(180deg,#14a596 0,#0d8a7e 46%,#07695f 54%,#0a7b70 100%);text-shadow:0 1px 2px rgba(0,40,38,.7);box-shadow:0 18px 34px -8px rgba(0,0,0,.6),0 4px 0 #054c46,0 0 26px rgba(94,234,212,.28),inset 0 2px 1px rgba(255,255,255,.6),inset 0 -10px 18px rgba(3,60,56,.45)}
+#jump::before{content:"";position:absolute;left:10px;right:10px;top:4px;height:40%;border-radius:18px 18px 40px 40px;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.02));pointer-events:none}
+#jump:active{transform:translateY(3px);box-shadow:0 8px 16px -6px rgba(0,0,0,.6),0 1px 0 #054c46,inset 0 2px 1px rgba(255,255,255,.5),inset 0 -8px 14px rgba(3,60,56,.45)}
 .nm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nm>div{min-width:0}
 .ph{display:flex;gap:8px;position:relative}.ph>input{flex:1;min-width:0}#cc{display:flex;align-items:center;gap:6px;flex:none;min-height:54px;padding:0 11px;border-radius:14px;border:1.5px solid #8793A6;background:#fff;color:#0B0F1A;font:600 17px Inter,sans-serif;cursor:pointer}#cc span:first-child{font-size:21px;line-height:1}#cc i{font-style:normal;font-size:12px;opacity:.6}
 .cm{position:absolute;left:0;right:0;bottom:62px;z-index:5;background:#fff;color:#0B0F1A;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.38);padding:10px}.cm input{min-height:48px;font-size:16px}.cm>div{max-height:248px;overflow-y:auto;overscroll-behavior:contain;margin-top:8px;font-size:15px}.cm button{display:flex;width:100%;align-items:center;gap:10px;min-height:46px;border:0;background:none;color:#0B0F1A;font:500 16px Inter,sans-serif;text-align:left;border-radius:10px;padding:4px 8px}.cm button span:nth-child(2){flex:1}.cm button span:first-child{font-size:20px}.cm button span:last-child{opacity:.6;font-size:14.5px}.cm button[aria-selected=true]{background:#E3F4F2;font-weight:700}
@@ -83,7 +86,7 @@ input[aria-invalid=true]{border-color:#D11A3A;background:#FFF4F5}
 
   <section class="r sec">
     <h2 data-t="ph"></h2>
-    <div class="box"><p data-t="p1"></p><p data-t="p2"></p><p data-t="p3"></p></div>
+    <div class="box"><p data-t="p1"></p><p data-t="p2"></p><p data-t="p3"></p><p class="lp"><a href="#join" data-t="p4"></a></p></div>
   </section>
   <section class="r sec">
     <h2 data-t="bh"></h2>
@@ -122,7 +125,7 @@ input[aria-invalid=true]{border-color:#D11A3A;background:#FFF4F5}
 (function(){
 var T={es:{
  h1:"Gana más por carrera.",sub:"La nueva plataforma de viajes para conductores premium en Medellín.",
- t1:"15% más",t1b:"por carrera que en otras apps, aprox.",t2b:"El 80% de cada carrera es tuyo",
+ t1:"~15% más",t1b:"por carrera que en otras apps de viajes",t2b:"El 80% de cada carrera es tuyo",
  fh:"Únete a la lista de espera",fp:"Sigamos en contacto. Apenas la app esté lista, te avisamos por WhatsApp.",
  ln:"Nombre",ll:"Apellido",lp:"Tu WhatsApp",go:"Quiero que me avisen",going:"Enviando…",
  fine:"Solo usamos tu número para escribirte de OneRide.",priv:"Privacidad",
@@ -131,13 +134,13 @@ var T={es:{
  save:"Guardar en mi celular",share:"Compartir con otro conductor",
  bh:"Por qué conducir con OneRide",
  li:[["Te pagan por la app", "Se acabaron los enredos para cobrar."], ["Los clientes te eligen a ti", "Todos tienen su perfil y te eligen a ti como su conductor. Los recoges en el momento o a una hora programada."], ["Tú pones el precio", "Te llegan las solicitudes y ajustas el precio si quieres."], ["Tu carro se luce", "Los clientes ven fotos reales tuyas y de tu carro."], ["Tu propio negocio", "Tu foto, tu descripción y tu propio código QR para conseguir más clientes. Ya no necesitas tarjetas."], ["Tu propia calificación", "Cada buena reseña te sube el puntaje y te da más credibilidad."]],
- ph:"Cómo te pagamos",p1:"Las carreras valen cerca de 15% más que en otras apps, porque el cliente sabe exactamente qué conductor y qué carro le llega.",p2:"El 80% del total es tuyo. Por la misma carrera, te debe quedar más que en otras apps de viajes.",p3:"Te pagamos en pesos, a tu banco en Colombia. Es lo que estamos terminando antes de abrir.",
+ ph:"Cómo te pagamos",p1:"Las carreras valen cerca de 15% más que en otras apps de viajes, porque el cliente sabe exactamente qué conductor y qué carro le llega, **desde antes**.",p2:"El 80% de esa tarifa más alta es tuyo, así que ganas más por las mismas carreras que en las otras apps.",p3:"Te pagamos en pesos, directo a tu banco en Colombia. Es lo que estamos terminando antes de abrir.",p4:"Únete a la lista de espera para enterarte de todo.",
  qh:"¿Tienes preguntas?",qp:"Lee Frazier\nFundador, One World Labs",wa:"Escríbele al fundador",wt:"Hola Lee, vi OneRide y me interesa conducir.",
  sh:"Mira esto: OneRide, la nueva app para conductores premium. Únete a la lista de espera:",
  src:"Comparado con Uber en diez trayectos en Medellín, diciembre de 2026: nuestras tarifas quedaron en promedio entre 12 y 17% más altas, según el tipo de carro. Cambian con la distancia, la hora y el carro. Lo que ganas depende de los viajes que hagas."
 },en:{
  h1:"Earn more per ride.",sub:"The new ride platform for premium drivers in Medellín.",
- t1:"15% more",t1b:"per ride than on other ride apps, approx.",t2b:"You keep 80% of every fare",
+ t1:"~15% more",t1b:"per ride than other rideshare apps",t2b:"Keep 80% of every fare",
  fh:"Join the wait list",fp:"Stay in contact with us. When the app is ready, we let you know on WhatsApp.",
  ln:"First name",ll:"Last name",lp:"Your WhatsApp",go:"Notify me",going:"Sending…",
  fine:"We only use your number to write to you about OneRide.",priv:"Privacy",
@@ -146,7 +149,7 @@ var T={es:{
  save:"Save to my phone",share:"Share with another driver",
  bh:"Why drive with OneRide",
  li:[["Get paid through the app", "No more payments to figure out."], ["Clients choose you", "All clients have profiles and specifically choose you as their driver. Pickups happen on demand or at a scheduled time."], ["You set the price", "Requests come to you, and you adjust the price if you want."], ["Show off your car", "Clients see real photos of you and your car."], ["Your own business", "Your photo, your description and your own QR code to get more clients. No more need for business cards."], ["Your own rating", "Every good review raises your score and builds your credibility."]],
- ph:"How you get paid",p1:"Ride fares are about 15% higher than on other ride apps, because riders know exactly which driver and which car they are getting.",p2:"You keep 80% of the total. For the same ride, you should take home more than on other ride apps.",p3:"We pay you in pesos, to your local bank in Colombia. This is the part we are finishing before we go live.",
+ ph:"How you get paid",p1:"Fares are about 15% higher than on other rideshare apps, because riders know exactly which driver and which car they are getting, **ahead of time**.",p2:"You keep 80% of that higher fare, so you make more money for the same rides compared to the other apps.",p3:"We pay you in pesos, directly to your local bank in Colombia. This is the part we are finishing before we go live.",p4:"Join the wait list to stay in the loop.",
  qh:"Questions?",qp:"Lee Frazier\nFounder, One World Labs",wa:"Message the founder",wt:"Hi Lee, I saw OneRide and I am interested in driving.",
  sh:"Take a look: OneRide, the new app for premium drivers. Join the wait list:",
  src:"Compared with Uber on ten trips in Medellín, December 2026: our fares were 12 to 17% higher on average, depending on the type of car. They change with distance, time and car. What you earn depends on the rides you do."
@@ -154,7 +157,7 @@ var T={es:{
 try{var z=localStorage.getItem(K+"-l");if(!Q.get("lang")&&(z==="en"||z==="es"))L=z;done=localStorage.getItem(K+"-n");if(done===null&&Q.get("in")){done="";localStorage.setItem(K+"-n","")}if(L==="en")localStorage.setItem(K+"-l","en");R?localStorage.setItem(K+"-r",R):R=localStorage.getItem(K+"-r")||""}catch(e){}
 function say(id,k){var e=$(id);e.hidden=!k;e.textContent=k?T[L][k]:"";e.dataset.k=k||""}
 function draw(){var t=T[L];document.documentElement.lang=L==="es"?"es-CO":"en";document.title=L==="es"?"OneRide · Lista de espera para conductores":"OneRide · Driver wait list";
- $("lg").src="/oneridewaitlist/logo-"+L+".webp";document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=t[e.dataset.t]});
+ $("lg").src="/oneridewaitlist/logo-"+L+".webp";document.querySelectorAll("[data-t]").forEach(function(e){var v=t[e.dataset.t].split("**");e.textContent=v.length>2?"":v[0];if(v.length>2)v.forEach(function(x,i){e.appendChild(i%2?Object.assign(document.createElement("b"),{textContent:x}):document.createTextNode(x))})});
  document.querySelectorAll("[data-l]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.l===L)});
  $("li").innerHTML="";t.li.forEach(function(x,i){var li=document.createElement("li"),im=new Image(),d=document.createElement("div"),b=document.createElement("b"),s=document.createElement("span");im.src="/oneridewaitlist/i"+IC[i]+".webp";im.alt="";im.width=im.height=52;im.loading="lazy";b.textContent=x[0];s.textContent=x[1];d.append(b,s);li.append(im,d);$("li").append(li)});
  window.PHL&&PHL(L);$("wa").href="https://wa.me/17705521868?text="+encodeURIComponent(t.wt);
