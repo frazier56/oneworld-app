@@ -1,0 +1,83 @@
+/* pj1 (28 Dec 2026, Lee 8:01 p.m.): a OneJob job in pesos. One World sells it to the client and hires the professional as its subcontractor.
+   Every rule lives on the server (onejob_local_view); this file only shows the next step to the person whose turn it is. */
+import { a as r, j as h, aN as t, aK as useLang, s as db, L as Link, ai as PaySheet, cF as SplitResume } from "./index-DpAwH6VP.js";
+let onP = null, onV = null;
+export function localOn() { if (onV !== null) return Promise.resolve(onV); return onP ??= Promise.resolve(db.rpc("onejob_local_on")).then((x) => { onP = null; if (x && !x.error) onV = x.data === true; return onV === true; }, () => { onP = null; return false; }); }
+export function useLocalOn() { const [v, s] = r.useState(onV === true); r.useEffect(() => { let a = !0; localOn().then((x) => a && s(x)); return () => { a = !1; }; }, []); return v; }
+const cop = (n, l) => "$\u00a0" + Math.round(Number(n) || 0).toLocaleString("es-CO") + (l ? "\u00a0COP" : "");
+const es = (l) => l === "es" || l === "co";
+export const TERMS = {
+  en: ["Work terms for jobs in pesos", "Version OJS-CO-2026-12-28-v1. In Colombia the Spanish version prevails.",
+    ["Who this is between", "You and One World Labs, Inc., a Delaware corporation (“One World”). These terms add to the One World Terms of Service and the Privacy Policy."],
+    ["One World sells the job. You do it.", "When a job is priced in pesos and paid in the app, One World sells it to the client in its own name and hires you as an independent subcontractor to do it. The contract you accept is your work order: the work, the date, the place and the price."],
+    ["You are independent", "You are not our employee. You choose which jobs to accept, you may work with others, and you use your own tools. You pay your own taxes, health, pension and work-risk contributions, and you keep any license or insurance the law asks for your work."],
+    ["How you are paid", "We pay you the full job price in the contract, in pesos, after you and the client both mark the job complete. The client pays the service fee on top. It goes to a Nequi or bank account in your own name. We may ask for your RUT, and we withhold what the law requires."],
+    ["One payment only", "Do not charge the client for the same job outside the app."],
+    ["If something goes wrong", "If the work was not done as agreed, or there is a dispute, we may hold the payment while a person looks into it, and we tell you why. If a job is cancelled before the work, it is not paid. Write to support@oneworldlabs.ai."],
+    ["Your rights", "Rights the law gives you always come first. You can stop taking jobs at any time. We still pay what you are owed for finished jobs."]],
+  es: ["Condiciones de trabajo para trabajos en pesos", "Versión OJS-CO-2026-12-28-v1. En Colombia prevalece la versión en español.",
+    ["Entre quiénes es", "Usted y One World Labs, Inc., sociedad de Delaware (“One World”). Estas condiciones se suman a los Términos de Servicio y a la Política de Privacidad de One World."],
+    ["One World vende el trabajo. Usted lo hace.", "Cuando un trabajo tiene precio en pesos y se paga en la app, One World se lo vende al cliente en su propio nombre y lo contrata a usted como subcontratista independiente para hacerlo. El contrato que usted acepta es su orden de trabajo: la labor, la fecha, el lugar y el precio."],
+    ["Usted es independiente", "Usted no es nuestro empleado. Elige qué trabajos acepta, puede trabajar con otros y usa sus propias herramientas. Usted paga sus impuestos, salud, pensión y riesgos laborales, y mantiene las licencias o seguros que la ley exija para su labor."],
+    ["Cómo le pagamos", "Le pagamos el precio completo del trabajo que dice el contrato, en pesos, cuando usted y el cliente lo marcan como completado. El cliente paga aparte la tarifa de servicio. El dinero llega a un Nequi o una cuenta bancaria a su nombre. Podemos pedirle el RUT y retenemos lo que la ley exige."],
+    ["Un solo pago", "No le cobre al cliente el mismo trabajo por fuera de la app."],
+    ["Si algo sale mal", "Si el trabajo no se hizo como se acordó o hay una disputa, podemos retener el pago mientras una persona lo revisa, y le decimos por qué. Si el trabajo se cancela antes de hacerse, no se paga. Escriba a support@oneworldlabs.ai."],
+    ["Sus derechos", "Los derechos que le da la ley siempre van primero. Usted puede dejar de aceptar trabajos cuando quiera. Le pagamos lo que se le deba por trabajos terminados."]],
+};
+const VERSION = "OJS-CO-2026-12-28-v1";
+/* The line both people read on the contract itself. */
+export function PesoClause({ lang, className = "" }) {
+  return h.jsx("p", { "data-ow": "job-peso-clause", className: "rounded-xl bg-ink/[0.04] px-3.5 py-3 text-[12.5px] leading-relaxed dark:bg-white/[0.06] " + className,
+    children: t(lang, "This job is in pesos. One World sells it to the client in its own name and hires the professional as its subcontractor to do it. The client pays One World after the contract is accepted. The professional is paid when both mark the job complete.",
+      "Este trabajo es en pesos. One World se lo vende al cliente en su propio nombre y contrata al profesional como su subcontratista para hacerlo. El cliente le paga a One World cuando el contrato es aceptado. Al profesional se le paga cuando ambos marcan el trabajo como completado.") });
+}
+function TermsSheet({ lang, onClose, onDone }) {
+  const ref = r.useRef(null), [busy, setB] = r.useState(!1), [err, setE] = r.useState(""), T = TERMS[es(lang) ? "es" : "en"];
+  r.useEffect(() => { const d = ref.current; try { d && !d.open && d.showModal(); } catch { d && d.setAttribute("open", ""); } }, []);
+  const ok = async () => { if (busy) return; setB(!0); setE(""); let e = !0; try { const x = await db.rpc("onejob_local_accept_terms", { p_version: VERSION, p_lang: es(lang) ? "es" : "en" }); e = !!(x && x.error); } catch {} setB(!1);
+    e ? setE(t(lang, "It didn't save. Check your connection and try again.", "No se guardó. Revise su conexión e intente de nuevo.")) : onDone(); };
+  return h.jsxs("dialog", { ref, onCancel: (e) => { e.preventDefault(); onClose(); }, "aria-label": T[0], "data-ow": "job-terms", className: "bg-paper text-ink dark:bg-ink dark:text-paper", style: { position: "fixed", inset: 0, margin: "auto", width: "min(480px, calc(100vw - 24px))", maxWidth: "none", height: "fit-content", maxHeight: "calc(100dvh - 32px)", padding: 0, border: 0, borderRadius: 24, overflow: "hidden", boxShadow: "0 24px 70px -20px rgba(0,0,0,.55)" }, children: [
+    h.jsx("style", { children: "dialog[data-ow=job-terms]::backdrop{background:rgba(8,10,16,.55)}" }),
+    h.jsxs("div", { style: { display: "flex", flexDirection: "column", maxHeight: "calc(100dvh - 32px)" }, children: [
+      h.jsxs("div", { className: "flex items-start justify-between gap-3 px-5 pt-5", children: [h.jsx("h2", { className: "text-[19px] font-extrabold leading-tight", children: T[0] }), h.jsx("button", { type: "button", onClick: onClose, "aria-label": t(lang, "Close", "Cerrar"), className: "ow-tap grid shrink-0 place-items-center rounded-full bg-ink/[0.06] text-[20px] font-bold dark:bg-white/10", style: { width: 44, height: 44, marginTop: -8, marginRight: -8 }, children: "×" })] }),
+      h.jsxs("div", { tabIndex: 0, className: "px-5 pb-3 pt-1", style: { overflowY: "auto", overscrollBehavior: "contain" }, children: [h.jsx("p", { className: "text-[12px] opacity-60", children: T[1] }), T.slice(2).map((x) => h.jsxs("div", { className: "mt-3", children: [h.jsx("h3", { className: "text-[14.5px] font-bold", children: x[0] }), h.jsx("p", { className: "mt-0.5 text-[14px] leading-relaxed opacity-85", children: x[1] })] }, x[0]))] }),
+      h.jsxs("div", { className: "border-t border-ink/10 px-5 pb-5 pt-3 dark:border-white/10", children: [err && h.jsx("p", { role: "alert", className: "mb-2 text-[13px] font-semibold text-red-600 dark:text-red-400", children: err }), h.jsx("button", { type: "button", onClick: ok, disabled: busy, className: "btn-primary w-full disabled:opacity-60", style: { minHeight: 48 }, children: busy ? "…" : t(lang, "I accept", "Acepto") })] })] })] });
+}
+const Row = ({ k, v, strong }) => h.jsxs("div", { className: "flex items-baseline justify-between gap-3 " + (strong ? "border-t border-ink/10 pt-1.5 text-[15px] font-extrabold dark:border-white/10" : "text-[13.5px]"), children: [h.jsx("span", { className: strong ? "" : "opacity-70", children: k }), h.jsx("span", { className: "whitespace-nowrap tabular-nums", children: v })] });
+const Step = ({ done, n, label, children }) => h.jsxs("div", { className: "flex items-center gap-3", children: [h.jsx("span", { "aria-hidden": !0, className: "grid shrink-0 place-items-center rounded-full text-[13px] font-extrabold " + (done ? "bg-teal-deep text-white" : "bg-ink/10 dark:bg-white/15"), style: { width: 28, height: 28 }, children: done ? "✓" : n }), h.jsx("span", { className: "min-w-0 flex-1 text-[14px] font-bold leading-snug", children: label }), !done && children] });
+const go = "btn-primary shrink-0 inline-flex items-center justify-center whitespace-nowrap !px-4 text-[14px]";
+export function JobPesos({ id, other, onChanged, fallback = null }) {
+  const { lang } = useLang(), [v, setV] = r.useState(void 0), [pay, setPay] = r.useState(null), [terms, setTerms] = r.useState(!1), [tick, setTick] = r.useState(0), live = r.useRef(!0), was = r.useRef(null);
+  const load = async () => { let x = null, bad = !1; try { const q = await db.rpc("onejob_local_view", { p_agreement: id }); q && !q.error ? (x = q.data) : (bad = q && q.error && /PGRST202|42883/.test(q.error.code || "") ? !1 : !0); } catch { bad = !0; }
+    if (!live.current) return; if (bad) { setV((o) => (o && o.on ? o : { err: !0 })); return; } setV(x);
+    const now = x && x.on ? [!!x.paid_at, !!x.released_at, !!x.refunded_at].join() : ""; was.current !== null && was.current !== now && onChanged && onChanged(); was.current = now; };
+  r.useEffect(() => { live.current = !0; load(); const f = () => document.visibilityState !== "hidden" && load(); document.addEventListener("visibilitychange", f); window.addEventListener("focus", f); return () => { live.current = !1; document.removeEventListener("visibilitychange", f); window.removeEventListener("focus", f); }; }, [id]);
+  const wait = !!(v && v.on && !v.paid_at && !pay && (v.role === "client" ? v.why === "job_payee_not_ready" || v.why === "payment_in_progress" : v.pro_ready));
+  r.useEffect(() => { if (!wait) return; const i = setInterval(() => document.visibilityState !== "hidden" && load(), 15e3); return () => clearInterval(i); }, [wait, id]);
+  if (v === void 0) return h.jsx("div", { className: "h-16 animate-pulse rounded-2xl bg-ink/[0.05] dark:bg-white/[0.06]" });
+  if (v && v.err) return h.jsxs("div", { className: "flex items-center justify-between gap-3 rounded-2xl bg-ink/[0.04] px-3.5 py-2 text-[13px] font-semibold dark:bg-white/[0.06]", children: [t(lang, "Couldn't load the payment.", "No se pudo cargar el pago."), h.jsx("button", { type: "button", onClick: () => { setV(void 0); load(); }, className: "ow-tap font-extrabold underline", style: { minHeight: 44 }, children: t(lang, "Try again", "Reintentar") })] });
+  if (!v || !v.on) return fallback;
+  const box = (tone, kids) => h.jsx("section", { "data-ow": "job-pesos", className: "space-y-2.5 rounded-2xl p-3.5 " + (tone === "ok" ? "bg-teal/10" : "bg-ink/[0.04] dark:bg-white/[0.06]"), children: kids });
+  const H = (x) => h.jsx("p", { className: "text-[15px] font-extrabold leading-snug", children: x }), P = (x) => h.jsx("p", { className: "text-[13px] leading-relaxed opacity-80", children: x }), who = other || t(lang, "the professional", "el profesional");
+  if (v.refunded_at) return box("", H(t(lang, "This job was refunded.", "Este trabajo fue reembolsado.")));
+  if (v.role === "client") {
+    if (v.paid_at) return box("ok", h.jsxs(h.Fragment, { children: [H("✓ " + t(lang, "You paid ", "Usted pagó ") + cop(v.total, 1)), P(v.released_at ? t(lang, "You both marked it complete. One World pays " + who + ".", "Ambos lo marcaron como completado. One World le paga a " + who + ".") : t(lang, who + " is paid after you both mark the job complete.", "A " + who + " se le paga cuando ambos marquen el trabajo como completado."))] }));
+    if (v.why === "job_payee_not_ready") return box("", h.jsxs(h.Fragment, { children: [H(t(lang, "Almost ready to pay", "Casi listo para pagar")), P(t(lang, who + " is finishing two quick steps. We'll tell you when you can pay.", who + " está terminando dos pasos rápidos. Le avisamos cuando pueda pagar."))] }));
+    if (v.why && v.why !== "payment_in_progress") return fallback;
+    const prog = v.why === "payment_in_progress";
+    return box("", h.jsxs(h.Fragment, { children: [H(prog ? t(lang, "Your payment is in progress", "Su pago está en proceso") : t(lang, "Pay to start the job", "Pague para empezar el trabajo")),
+      h.jsxs("div", { className: "space-y-1.5", children: [h.jsx(Row, { k: t(lang, "Job", "Trabajo"), v: cop(v.amount) }), h.jsx(Row, { k: t(lang, "Service fee", "Tarifa de servicio"), v: cop(v.fee) }), h.jsx(Row, { strong: !0, k: t(lang, "You pay One World", "Le paga a One World"), v: cop(v.total, 1) })] }),
+      h.jsx(SplitResume, { purpose: "onejob", match: (s) => { var c; return ((c = s.context) == null ? void 0 : c.agreement_id) === id; }, returnPath: "/jobs/jobs", tick, onPaid: () => { setTick((n) => n + 1); load(); } }),
+      prog ? P(t(lang, "Finish it in your Nequi or bank app. This changes by itself when it arrives.", "Termínelo en su app de Nequi o del banco. Esto cambia solo cuando llegue.")) :
+        h.jsxs("div", { className: "grid grid-cols-2 gap-2", children: [h.jsx("button", { type: "button", onClick: () => setPay("NEQUI"), "data-ow": "job-pay-nequi", className: "btn-primary w-full whitespace-nowrap !px-1", style: { minHeight: 48, fontSize: "clamp(13px,4vw,15px)" }, children: "Nequi · PSE" }), h.jsx("button", { type: "button", onClick: () => setPay("CARD"), "data-ow": "job-pay-card", className: "ow-tap ow-edge w-full rounded-xl border text-[14.5px] font-bold", style: { minHeight: 48 }, children: t(lang, "Card", "Tarjeta") })] }),
+      h.jsx("p", { className: "text-[12.5px] leading-relaxed opacity-70", children: t(lang, "One World sells you this job and hires " + who + " to do it. " + who + " is paid after you both mark it complete.", "One World le vende este trabajo y contrata a " + who + " para hacerlo. A " + who + " se le paga cuando ambos lo marquen como completado.") }),
+      pay && h.jsx(PaySheet, { purpose: "onejob", extra: { agreement_id: id }, amountLabel: cop(v.total), method: pay, allowCard: !0, returnPath: "/jobs/jobs", onClose: () => { setPay(null); setTick((n) => n + 1); load(); }, onDone: (s) => { s && s.status === "APPROVED" && setPay(null); setTick((n) => n + 1); load(); } })] }));
+  }
+  if (v.paid_at) return box("ok", h.jsxs(h.Fragment, { children: [H(v.paid_out_at ? "✓ " + t(lang, "One World paid you ", "One World le pagó ") + cop(v.amount, 1) : v.released_at ? t(lang, cop(v.amount, 1) + " is on its way", cop(v.amount, 1) + " va en camino") : "✓ " + t(lang, "This job is paid", "Este trabajo ya está pagado")),
+    P(v.paid_out_at || v.released_at ? (v.sent_to ? t(lang, "To ", "A ") + v.sent_to : t(lang, "To your payout account.", "A su cuenta de cobro.")) : t(lang, "You get " + cop(v.amount, 1) + " after you both mark it complete.", "Usted recibe " + cop(v.amount, 1) + " cuando ambos lo marquen como completado."))] }));
+  return box(v.pro_ready ? "ok" : "", h.jsxs(h.Fragment, { children: [H(v.pro_ready ? "✓ " + t(lang, "You're ready to be paid", "Ya puede cobrar") : t(lang, "Two steps to be paid ", "Dos pasos para cobrar ") + cop(v.amount, 1)),
+    v.pro_ready ? P(t(lang, "The client can pay now. We'll tell you when it arrives.", "El cliente ya puede pagar. Le avisamos cuando llegue.")) : h.jsxs(h.Fragment, { children: [
+      h.jsx(Step, { n: 1, done: v.terms_ok, label: t(lang, "Work terms", "Condiciones de trabajo"), children: h.jsx("button", { type: "button", "data-ow": "job-terms-open", onClick: () => setTerms(!0), className: go, style: { minHeight: 44 }, children: t(lang, "Read", "Leer") }) }),
+      h.jsx(Step, { n: 2, done: v.account_ok, label: t(lang, "Your Nequi or bank", "Su Nequi o banco"), children: h.jsx(Link, { to: "/jobs/payout", "data-ow": "job-account", className: go, style: { minHeight: 44 }, children: t(lang, "Add", "Agregar") }) })] }),
+    terms && h.jsx(TermsSheet, { lang, onClose: () => setTerms(!1), onDone: () => { setTerms(!1); load(); } })] }));
+}
