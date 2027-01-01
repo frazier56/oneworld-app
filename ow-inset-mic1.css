@@ -5,7 +5,8 @@
    Every main-stylesheet rule that used env(safe-area-inset-bottom) is restated below with --ow-sab. */
 :root{--ow-sab:env(safe-area-inset-bottom,0px)}
 html.ow-native-android{--ow-sab:max(48px,env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
-.ow-floating-tabs{bottom:calc(8px + max(0px,var(--ow-sab,env(safe-area-inset-bottom,0px)) - 12px))}
+/* or72 (Lee, 1 Jan 2027): the footer sat 4px inside the phone's own buttons (44 against 48). 10px up: 6px of air in the app. */
+.ow-floating-tabs{bottom:calc(18px + max(0px,var(--ow-sab,env(safe-area-inset-bottom,0px)) - 12px))}
 .ow-floating-tabs-hidden{transform:translate(-50%) translateY(calc(100% + 32px + var(--ow-sab,env(safe-area-inset-bottom,0px))))}
 .bottom-\[calc\(102px\+env\(safe-area-inset-bottom\)\)\]{bottom:calc(102px + var(--ow-sab,env(safe-area-inset-bottom)))}
 .bottom-\[calc\(108px\+env\(safe-area-inset-bottom\)\)\]{bottom:calc(108px + var(--ow-sab,env(safe-area-inset-bottom)))}
